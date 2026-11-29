@@ -210,3 +210,6 @@ input.mg-auto{border-color:var(--ok);background:var(--ok-bg)}
 .vgrp>summary .vg-t{font-weight:700;font-size:15px}.vgrp>summary .vg-t::before{content:"›";display:inline-block;width:14px;color:var(--mut);transition:transform .15s}
 .vgrp[open]>summary .vg-t::before{transform:rotate(90deg)}
 .vg-ayuda{margin:0 2px 6px}
+/* Supuestos puestos a mano: resaltados (vaciar la celda vuelve al automático) */
+.tbl input.man{font-weight:700;border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}
+.man-dot{display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid var(--warn);background:color-mix(in srgb,var(--warn) 25%,transparent);vertical-align:-1px}

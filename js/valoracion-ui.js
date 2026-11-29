@@ -140,7 +140,13 @@
         (navigator.clipboard && navigator.clipboard.readText ? '<div class="aj-bt"><button class="btn" id="mg-pg">Pegar respuesta</button></div>' : '') + '<textarea id="mg-r" rows="3" placeholder="…o pégala aquí a mano"></textarea><div id="mg-res" aria-live="polite"></div></section>' +
       '<section class="aj"><h3><span class="paso">3</span>Revisa y guarda</h3><div class="f2">' + K.map(([k, n]) => U.campo('mg-' + k, n, m[k] != null && m[k] !== g[k] ? String(m[k]).replace('.', ',') : '', 'text', 'inputmode="decimal" autocomplete="off" placeholder="' + g[k] + ' (genérico)"')).join('') + '</div>' +
         '<p class="aj-ayuda">Vacío = se queda el genérico. Son prudentes para una empresa media; en una cíclica o de bajo crecimiento, mejor 2–3 puntos menos, nunca más sin un histórico que lo apoye.</p></section>' +
+      (f.mult_hist_manual ? '<p class="aj-ayuda">Ahora: puestos a mano el ' + esc(f.mult_hist_manual.fecha || '') + ' (' + esc(f.mult_hist_manual.fuente || '') + '). <button class="btn sec sm" id="mg-auto">Volver a los ' + (f.mult_hist_previo && f.mult_hist_previo.auto ? 'calculados' : f.mult_hist_previo && f.mult_hist_previo.mult ? 'anteriores' : 'genéricos') + '</button></p>' : '') +
       '<div class="aj-pie"><button class="btn sec" data-a="cerrar">Cancelar</button><button class="btn" id="mg-ok">Guardar</button></div>', dd => {
+      const au = dd.querySelector('#mg-auto'); if (au) au.onclick = () => U.conDeshacer(() => {
+        const ff = D().fichas[tk], pv = ff.mult_hist_previo; delete ff.mult_hist_manual; delete ff.mult_hist_previo;
+        if (pv && pv.mult) ff.mult_hist = pv.mult; else delete ff.mult_hist; if (pv && pv.auto) ff.mult_hist_auto = pv.auto;
+        return { ok: true, msg: 'Múltiplos: vuelven a los ' + (pv && pv.auto ? 'calculados' : pv && pv.mult ? 'anteriores' : 'genéricos') };
+      });
       const res = dd.querySelector('#mg-res');
       const leer = () => {
         const t = dd.querySelector('#mg-r').value; if (!t.trim()) { ia = null; res.innerHTML = ''; return; }
@@ -157,9 +163,14 @@
         if (!Object.keys(o).length) return U.toast('Escribe al menos un múltiplo o pega la respuesta de la IA');
         if (Object.keys(o).some(k => o[k] > 60)) return U.toast('Hay un múltiplo por encima de 60x: revísalo');
         const deIA = ia && K.some(([k]) => o[k] != null && ia.mult[k] && Math.abs(ia.mult[k].mediana - o[k]) < 1e-9);
-        f.mult_hist = Object.assign({}, g, f.mult_hist || {}, o);
-        f.mult_hist_manual = Object.assign({ fecha: hoy(), fuente: deIA ? 'medianas de una IA' + (ia.anios.length ? ' (' + ia.anios[0] + '–' + ia.anios[ia.anios.length - 1] + ')' : '') : 'introducidos a mano (medianas con fuente)' }, deIA && ia.fuentes.length ? { fuentes: ia.fuentes.slice(0, 20) } : {});
-        U.guardar({ ok: true, msg: 'Múltiplos guardados' });
+        U.conDeshacer(() => {
+          const ff = D().fichas[tk]; if (!ff.mult_hist_manual) ff.mult_hist_previo = { mult: ff.mult_hist ? clone(ff.mult_hist) : null, auto: ff.mult_hist_auto ? clone(ff.mult_hist_auto) : null };   // para «Volver a los automáticos»
+          ff.mult_hist = Object.assign({}, g, ff.mult_hist || {}, o);
+          ff.mult_hist_manual = Object.assign({ fecha: hoy(), fuente: deIA ? 'medianas de una IA' + (ia.anios.length ? ' (' + ia.anios[0] + '–' + ia.anios[ia.anios.length - 1] + ')' : '') : 'introducidos a mano (medianas con fuente)' }, deIA && ia.fuentes.length ? { fuentes: ia.fuentes.slice(0, 20) } : {});
+          let q = 0; if (ff.escenarios) ESC.forEach(x => { const ex = ff.escenarios[x]; if (!ex) return; Object.keys(o).forEach(c => { if (c in ex) { delete ex[c]; q++; } }); if (!Object.keys(ex).length) delete ff.escenarios[x]; });   // si no, un PER fijado a mano en los supuestos taparía el nuevo
+          if (ff.escenarios && !Object.keys(ff.escenarios).length) delete ff.escenarios;
+          return { ok: true, msg: 'Múltiplos guardados' + (q ? ' y aplicados a los escenarios (' + q + ' celda' + (q > 1 ? 's' : '') + ' a mano sustituida' + (q > 1 ? 's' : '') + ')' : '') };
+        });
       };
     });
   }
@@ -426,6 +437,7 @@
 
   /* ───── Detalle ───── */
   const sec = (id, t, cnt, body) => '<details class="card sec2" data-v-sec="' + id + '"' + (abiertos[id] ? ' open' : '') + '><summary><b>' + t + '</b> <span class="mut small">' + (cnt || '') + '</span></summary>' + body + '</details>';
+  const esManual = (f, s, k) => !!(f && f.escenarios && f.escenarios[s] && isN(f.escenarios[s][k]));
   function numIn(attrs, v, step) { return '<input type="number" step="' + (step || 'any') + '" inputmode="decimal" ' + attrs + ' value="' + (isN(v) ? +(+v).toFixed(3) : '') + '">'; }
   function vistaDetalle() {
     const d = D(), a = d.ajustes, f0 = d.fichas[sel]; if (!f0) { sel = null; return vistaLista(); }
@@ -472,10 +484,14 @@
     // escenarios
     const P = fc ? [['g', 'Crecimiento del FCFA2S (%/año)', 100, .5], ['acc', 'Variación acciones (%/año)', 100, .25], ['pfcf', 'P/FCFA2S de salida (x)', 1, 1]] : fin ? [['rote', 'ROTE (%)', 100, .5], ['pdiv', 'Dividendos (% beneficio)', 100, 2.5], ['prec', 'Recompras (% beneficio)', 100, 2.5], ['per', 'PER', 1, .5], ['ptbv', 'P/TBV', 1, .1], ['ke', 'Coste del capital (%)', 100, .5], ['gt', 'Crecimiento largo plazo (%)', 100, .5]] :
       [['g', 'Crecimiento ventas (%/año)', 100, .5], ...(mo ? [['m0', 'Margen EBIT inicial (%)', 100, .5], ['m', 'Margen EBIT objetivo año 5 (%)', 100, .5]] : [['m', 'Margen EBIT (%)', 100, .5]]), ['t', 'Tipo impositivo (%)', 100, .5], ['acc', 'Variación acciones (%/año)', 100, .25], ['per', 'PER', 1, .5], ['pfcf', 'P/FCF', 1, .5], ['ev_ebitda', 'EV/EBITDA', 1, .5], ['ev_ebit', 'EV/EBIT', 1, .5]];
-    const origenMult = fc || fin || mo ? '' : L.provisional(f) ? '<p class="small c-y" style="margin:0 0 6px">Múltiplos genéricos (15x/15x/9x/11x): provisional. <button class="btn sec sm" data-v="multpropios">Calcular múltiplos propios</button></p>' : f.mult_hist_auto ? '<p class="small mut" style="margin:0 0 6px">Múltiplos propios calculados el ' + esc(f.mult_hist_auto.fecha) + ' (mediana de ' + nf(Math.max.apply(null, [f.mult_hist_auto.n.per || 0, f.mult_hist_auto.n.pfcf || 0]), 0) + ' cierres de ejercicio).</p>' : '';
+    const fd = D().fichas[sel], DEF = V.defaults(f), nMan = ESC.reduce((t, s) => t + P.filter(([k]) => esManual(fd, s, k)).length, 0);
+    const btnMult = fc || fin || mo ? '' : '<button class="btn sec sm" data-v="multguia">Múltiplos históricos</button>';
+    const origenMult = (fc || fin || mo ? '' : L.provisional(f) ? '<p class="small c-y" style="margin:0 0 6px">Múltiplos genéricos (15x/15x/9x/11x): provisional. <button class="btn sec sm" data-v="multpropios">Calcular múltiplos propios</button></p>' : f.mult_hist_auto ? '<p class="small mut" style="margin:0 0 6px">Múltiplos propios calculados el ' + esc(f.mult_hist_auto.fecha) + ' (mediana de ' + nf(Math.max.apply(null, [f.mult_hist_auto.n.per || 0, f.mult_hist_auto.n.pfcf || 0]), 0) + ' cierres de ejercicio).</p>' : '') + (btnMult ? '<p class="small" style="margin:0 0 6px">' + btnMult + ' <span class="mut">PER, P/FCF, EV/EBITDA y EV/EBIT «de siempre»: corrígelos ahí y se aplican a los tres escenarios.</span></p>' : '');
     h += sec('esc', 'Escenarios y supuestos', 'edita cualquier celda', origenMult + (mo ? '' : '<p class="small"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-v-cic' + (f.ciclica ? ' checked' : '') + ' style="width:auto;min-height:0"> Tratar como cíclica (usa la media de todo el ciclo y restablece supuestos)</label></p>') +
       '<div class="tw"><table class="tbl"><thead><tr><th></th>' + ESC.map(s => '<th>' + ENAME[s] + '</th>').join('') + '</tr></thead><tbody>' +
-      P.map(([k, n, mul, st]) => '<tr><td>' + esc(n) + '</td>' + ESC.map(s => '<td>' + numIn('data-sc="' + s + '" data-k="' + k + '" data-mul="' + mul + '" aria-label="' + ENAME[s] + ' ' + esc(n) + '"', isN(sc[s][k]) ? sc[s][k] * mul : null, st) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>');
+      P.map(([k, n, mul, st]) => '<tr><td>' + esc(n) + '</td>' + ESC.map(s => { const man = esManual(fd, s, k), au = DEF[s] && isN(DEF[s][k]) ? +(DEF[s][k] * mul).toFixed(3) : null;
+        return '<td>' + numIn('data-sc="' + s + '" data-k="' + k + '" data-mul="' + mul + '" aria-label="' + ENAME[s] + ' ' + esc(n) + (man ? ' (puesto a mano)' : '') + '"' + (man ? ' class="man" title="Puesto a mano. Automático: ' + (au == null ? '—' : String(au).replace('.', ',')) + '. Vacía la celda para volver a él."' : '') + (au != null ? ' placeholder="' + au + '"' : ''), isN(sc[s][k]) ? sc[s][k] * mul : null, st) + '</td>'; }).join('') + '</tr>').join('') + '</tbody></table></div>' +
+      (nMan ? '<p class="small" style="margin:6px 0 0"><span class="man-dot"></span> ' + nMan + ' celda' + (nMan > 1 ? 's' : '') + ' puesta' + (nMan > 1 ? 's' : '') + ' a mano (resaltadas). Para corregir una, escribe el valor bueno; para volver al automático, <b>vacíala</b>. Cada cambio se puede deshacer.</p>' : '<p class="small mut" style="margin:6px 0 0">Todo automático. Si cambias una celda, solo esa queda fija; vaciarla la devuelve al automático.</p>'));
     // resultados
     const rows = fc ? [['P/FCFA2S (único método)', r => r.po[5].pfcf, 'po', 1], ['Referencia · 3 años', r => r.cagr[3].ref, 'c', 1], ['Referencia · 5 años', r => r.cagr[5].ref, 'c', 1]] : fin ? [['PER', r => r.po[5].per, 'po'], ['P/TBV (tope ROE)', r => r.po[5].ptbv, 'po'], ['Referencia', r => r.po[5].ref, 'po', 1], ['PER · 5 años', r => r.cagr[5].per, 'c'], ['P/TBV · 5 años', r => r.cagr[5].ptbv, 'c'], ['Referencia · 3 años', r => r.cagr[3].ref, 'c', 1], ['Referencia · 5 años', r => r.cagr[5].ref, 'c', 1]] :
       [['PER', r => r.po[5].per, 'po'], ['P/FCF', r => r.po[5].pfcf, 'po'], ['EV/EBITDA', r => r.po[5].ev_ebitda, 'po'], ['EV/EBIT', r => r.po[5].ev_ebit, 'po'], ['Referencia', r => r.po[5].ref, 'po', 1],
@@ -587,6 +603,7 @@
     else if (a === 'cal') accionCal(t.dataset.k, t.dataset.ac);
     else if (a === 'multglobal') calcularMult(null);
     else if (a === 'multpropios') calcularMult([sel]);
+    else if (a === 'multguia') multGuiaDlg(sel);
     else if (a === 'deshacermult') { const ks = L.deshacerMultiplos(d); Store.save(); restore(() => {}); U.toast('Deshechos los múltiplos automáticos de ' + ks.length + ' fichas'); }
     else if (a === 'releer') releerInformes();
     else if (a === 'abrir') { sel = t.dataset.k; U.render(); window.scrollTo(0, 0); }
@@ -597,7 +614,7 @@
     else if (a === 'nuevoej') nuevoEjercicio(sel);
     else if (a === 'lineasia') lineasIA(sel);
     else if (a === 'contraste') contrasteSEC(sel);
-    else if (a === 'reset') { delete d.fichas[sel].escenarios; Store.save(); restore(() => {}); U.toast('Supuestos restablecidos'); }
+    else if (a === 'reset') { const k = sel; U.conDeshacer(() => { delete D().fichas[k].escenarios; return { ok: true, msg: 'Supuestos restablecidos: todo automático' }; }); }
     else if (a === 'estado') { const f = d.fichas[sel], e0 = estadoDe(sel); if (e0 === 'cartera') U.toast('Está en tu cartera: se gestiona en la pestaña Cartera'); else { if (e0 === 'candidata') delete f.estado; else f.estado = 'candidata'; Store.save(); restore(() => {}); } }
     else if (a === 'copiar') { const t2 = JSON.stringify(d.fichas[sel], null, 1); (navigator.clipboard ? navigator.clipboard.writeText(t2) : Promise.reject()).then(() => U.toast('Ficha copiada'), () => U.toast('No se pudo copiar')); }
     else if (a === 'borrar') { if (enCartera(sel)) return U.toast('Está en tu cartera: no se puede borrar su ficha'), true; U.conDeshacer(() => { const k = sel; delete d.fichas[k]; delete d.precios[k + '@ficha']; sel = null; return { ok: true, msg: 'Ficha de ' + k + ' eliminada' }; }); }
@@ -609,8 +626,19 @@
     if (e.type === 'input' && t.id === 'v-q') { filtro = t.value; U.render(); const q = document.getElementById('v-q'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } return; }
     if (e.type !== 'change' || !sel || !D().fichas[sel]) return;
     const f = D().fichas[sel];
-    if (t.dataset && t.dataset.sc) { const v = parseFloat(String(t.value).replace(',', '.')); if (!isFinite(v)) return;
-      const fx = fichaCon(sel); f.escenarios = f.escenarios || {}; ESC.forEach(s => { if (!f.escenarios[s]) f.escenarios[s] = escDe(fx, s); }); f.escenarios[t.dataset.sc][t.dataset.k] = v / parseFloat(t.dataset.mul); Store.save(); restore(() => {}); }
+    if (t.dataset && t.dataset.sc) {
+      const s = t.dataset.sc, k = t.dataset.k, mul = parseFloat(t.dataset.mul), txt = String(t.value).trim(), v = parseFloat(txt.replace(',', '.'));
+      if (txt && !isFinite(v)) return U.toast('No es un número válido');
+      const aut = V.defaults(fichaCon(sel))[s][k], nom = (t.getAttribute('aria-label') || k).replace(/ \(puesto a mano\)$/, ''), y = window.scrollY;
+      U.conDeshacer(() => {
+        f.escenarios = f.escenarios || {}; const e = f.escenarios[s] = f.escenarios[s] || {}, nuevo = txt ? v / mul : null;
+        if (nuevo == null || (isN(aut) && Math.abs(nuevo - aut) * mul < 0.0005 + 1e-9)) delete e[k]; else e[k] = nuevo;   // misma precisión que se muestra (3 decimales)   // vacía o igual al automático: vuelve al automático
+        const D0 = V.defaults(fichaCon(sel));   // de paso, lo que coincide con el automático deja de estar fijo (fichas antiguas lo guardaban todo)
+        ESC.forEach(x => { const ex = f.escenarios[x]; if (!ex) return; Object.keys(ex).forEach(c => { if (!(x === s && c === k) && isN(ex[c]) && D0[x] && isN(D0[x][c]) && Math.abs(ex[c] - D0[x][c]) < 1e-9) delete ex[c]; }); if (!Object.keys(ex).length) delete f.escenarios[x]; }); if (!Object.keys(f.escenarios).length) delete f.escenarios;
+        return { ok: true, msg: nom + (nuevo == null || !esManual(f, s, k) ? ': vuelve al automático (' + (isN(aut) ? nf(aut * mul, 2) : '—') + ')' : ' = ' + nf(nuevo * mul, 2) + ' (a mano)') };
+      });
+      window.scrollTo(0, y);
+    }
     else if (t.hasAttribute && t.hasAttribute('data-v-cic')) { f.ciclica = t.checked; delete f.escenarios; Store.save(); restore(() => {}); }
   });
   document.addEventListener('toggle', e => { const s = e.target && e.target.dataset && e.target.dataset.vSec; if (s) abiertos[s] = e.target.open ? 1 : 0; }, true);
