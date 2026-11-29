@@ -3,7 +3,7 @@
  "nombre": "Frontdoor, Inc.",
  "cik": "0001727263",
  "divisa": "USD",
- "generado": "2026-11-22T14:36:21.797Z",
+ "generado": "2026-11-29T15:35:06.196Z",
  "fuente": "SEC EDGAR (XBRL, 10-K)",
  "anios": [
   2016,
@@ -284,8 +284,9 @@
  "precio": null,
  "notas": [
   "Datos automáticos de la SEC (XBRL de los 10-K). Revísalos contra el informe anual antes de decidir: pueden faltar líneas o haber reexpresiones.",
-  "Caja = efectivo + inversiones a corto plazo; deuda = deuda financiera (sin arrendamientos). Intereses = gasto bruto (no netos de ingresos). Minoritarios, otros y arrendamientos van a 0 o sin dato: complétalos si importan.",
-  "Líneas sin datos en la SEC: ebit."
+  "Caja = efectivo + inversiones a corto plazo; deuda = deuda financiera (sin arrendamientos). Intereses = gasto bruto (no netos de ingresos). Minoritarios de la SEC (atribuido a minoritarios, o beneficio total − el de la dominante); otros y arrendamientos van a 0 o sin dato: complétalos si importan.",
+  "Líneas sin datos en la SEC: ebit.",
+  "Caja 2025: efectivo 566 + «Marketable securities» 0, del balance del 10-K (https://www.sec.gov/Archives/edgar/data/1727263/000119312526076548/R3.htm); no estaba en los datos estructurados."
  ],
  "faltan": [
   "ebit"

@@ -3,7 +3,7 @@
  "nombre": "ACM Research, Inc.",
  "cik": "0001680062",
  "divisa": "USD",
- "generado": "2026-11-22T14:36:07.227Z",
+ "generado": "2026-11-29T15:34:41.276Z",
  "fuente": "SEC EDGAR (XBRL, 10-K)",
  "anios": [
   2016,
@@ -79,16 +79,16 @@
    13.299
   ],
   "minoritarios": [
+   1.356,
+   -0.554,
    0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0
+   0.564,
+   2.897,
+   5.164,
+   11.301,
+   19.503,
+   27.642,
+   27.815
   ],
   "otros": [
    0,
@@ -285,7 +285,7 @@
  "precio": null,
  "notas": [
   "Datos automáticos de la SEC (XBRL de los 10-K). Revísalos contra el informe anual antes de decidir: pueden faltar líneas o haber reexpresiones.",
-  "Caja = efectivo + inversiones a corto plazo; deuda = deuda financiera (sin arrendamientos). Intereses = gasto bruto (no netos de ingresos). Minoritarios, otros y arrendamientos van a 0 o sin dato: complétalos si importan.",
+  "Caja = efectivo + inversiones a corto plazo; deuda = deuda financiera (sin arrendamientos). Intereses = gasto bruto (no netos de ingresos). Minoritarios de la SEC (atribuido a minoritarios, o beneficio total − el de la dominante); otros y arrendamientos van a 0 o sin dato: complétalos si importan.",
   "Acciones y BPA anteriores a 2020 descartados: saltan de 19 a 64 millones (probable split sin reexpresar), así que no son comparables.",
   "Líneas sin datos en la SEC: goodwill, dividendos."
  ],

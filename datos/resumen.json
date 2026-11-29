@@ -1,5 +1,5 @@
 {
- "generado": "2026-11-22T14:36:07.091Z",
+ "generado": "2026-11-29T15:34:40.932Z",
  "nota": "Últimos 12 meses (10-Q) y último ejercicio anual (10-K) de la SEC. Solo empresas de EE. UU. con cuentas US-GAAP.",
  "empresas": {
   "ACMR": {
@@ -217,16 +217,16 @@
    "error": "No se encontraron ventas anuales (10-K) en la SEC."
   },
   "CRWD": {
-   "nombre": "CrowdStrike Holdings, Inc.",
+   "nombre": "CROWDSTRIKE HOLDINGS, INC.",
    "ultimo_ejercicio": {
     "anio": 2025,
     "fin": "2026-01-31"
    },
    "ttm": {
-    "fin": "2026-07-31",
-    "ventas": 5396.145,
-    "ebit": -119.489,
-    "ni_reportado": 58.46
+    "fin": "2026-10-31",
+    "ventas": 5745.32,
+    "ebit": -71.488,
+    "ni_reportado": 96.627
    },
    "anual": {
     "anios": [
@@ -819,7 +819,7 @@
    }
   },
   "MU": {
-   "nombre": "Micron Technology, Inc.",
+   "nombre": "Micron Technology, Inc.",
    "ultimo_ejercicio": {
     "anio": 2026,
     "fin": "2026-09-03"
@@ -1604,6 +1604,58 @@
     ]
    }
   },
+  "AVAV": {
+   "nombre": "AEROVIRONMENT, INC.",
+   "ultimo_ejercicio": {
+    "anio": 2026,
+    "fin": "2026-04-30"
+   },
+   "ttm": {
+    "fin": "2026-08-01",
+    "ventas": 2002.659,
+    "ebit": -252.594,
+    "ni_reportado": -202.818,
+    "da": 230.818
+   },
+   "anual": {
+    "anios": [
+     2017,
+     2018,
+     2019,
+     2020,
+     2021,
+     2022,
+     2023,
+     2024,
+     2025,
+     2026
+    ],
+    "ventas": [
+     228.94,
+     271.052,
+     314.274,
+     367.296,
+     394.912,
+     445.732,
+     540.536,
+     716.72,
+     820.627,
+     1976.845
+    ],
+    "ebit": [
+     20.766,
+     30.426,
+     33.826,
+     47.135,
+     43.313,
+     -9.887,
+     -178.663,
+     71.824,
+     40.795,
+     -310.995
+    ]
+   }
+  },
   "COLLEGIUM PHARMACEUTICAL": {
    "error": "Ticker no válido"
   },
@@ -1662,6 +1714,156 @@
      32972,
      81453,
      130387
+    ]
+   }
+  },
+  "VICI": {
+   "nombre": "VICI Properties Inc.",
+   "ultimo_ejercicio": {
+    "anio": 2025,
+    "fin": "2025-12-31"
+   },
+   "ttm": {
+    "fin": "2026-09-30",
+    "ventas": 4155.6,
+    "ni_reportado": 2346.212
+   },
+   "anual": {
+    "anios": [
+     2017,
+     2018,
+     2019,
+     2020,
+     2021,
+     2022,
+     2023,
+     2024,
+     2025
+    ],
+    "ventas": [
+     187.609,
+     897.977,
+     894.798,
+     1225.574,
+     1509.568,
+     2600.697,
+     3611.988,
+     3849.205,
+     4006.116
+    ],
+    "ebit": [
+     144.196,
+     140.023,
+     52.299,
+     321.018,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  "CTRE": {
+   "nombre": "CareTrust REIT, Inc.",
+   "ultimo_ejercicio": {
+    "anio": 2025,
+    "fin": "2025-12-31"
+   },
+   "ttm": {
+    "fin": "2026-09-30",
+    "ventas": 615.35,
+    "ni_reportado": 364.149,
+    "da": 120.192
+   },
+   "anual": {
+    "anios": [
+     2016,
+     2017,
+     2018,
+     2019,
+     2020,
+     2021,
+     2022,
+     2023,
+     2024,
+     2025
+    ],
+    "ventas": [
+     104.679,
+     132.982,
+     156.941,
+     163.401,
+     178.332,
+     192.351,
+     196.132,
+     217.77,
+     296.286,
+     476.393
+    ],
+    "ebit": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  "ADBE": {
+   "nombre": "ADOBE INC.",
+   "ultimo_ejercicio": {
+    "anio": 2025,
+    "fin": "2025-11-28"
+   },
+   "ttm": {
+    "fin": "2026-08-28",
+    "ventas": 25970,
+    "ebit": 9271,
+    "ni_reportado": 7284,
+    "da": 766
+   },
+   "anual": {
+    "anios": [
+     2016,
+     2017,
+     2018,
+     2019,
+     2020,
+     2021,
+     2022,
+     2023,
+     2024,
+     2025
+    ],
+    "ventas": [
+     5854.43,
+     7301.505,
+     9030,
+     11171,
+     12868,
+     15785,
+     17606,
+     19409,
+     21505,
+     23769
+    ],
+    "ebit": [
+     1493.602,
+     2168.095,
+     2840,
+     3268,
+     4237,
+     5802,
+     6098,
+     6650,
+     6741,
+     8706
     ]
    }
   }

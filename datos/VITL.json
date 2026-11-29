@@ -3,7 +3,7 @@
  "nombre": "Vital Farms, Inc.",
  "cik": "0001579733",
  "divisa": "USD",
- "generado": "2026-11-22T14:36:19.550Z",
+ "generado": "2026-11-29T15:35:01.304Z",
  "fuente": "SEC EDGAR (XBRL, 10-K)",
  "anios": [
   2018,
@@ -67,11 +67,11 @@
    24.982
   ],
   "minoritarios": [
-   0,
-   0,
-   0,
-   0,
-   0,
+   -0.168,
+   0.927,
+   0.084,
+   -0.047,
+   -0.021,
    0,
    0,
    0
@@ -241,7 +241,7 @@
  "precio": null,
  "notas": [
   "Datos automáticos de la SEC (XBRL de los 10-K). Revísalos contra el informe anual antes de decidir: pueden faltar líneas o haber reexpresiones.",
-  "Caja = efectivo + inversiones a corto plazo; deuda = deuda financiera (sin arrendamientos). Intereses = gasto bruto (no netos de ingresos). Minoritarios, otros y arrendamientos van a 0 o sin dato: complétalos si importan.",
+  "Caja = efectivo + inversiones a corto plazo; deuda = deuda financiera (sin arrendamientos). Intereses = gasto bruto (no netos de ingresos). Minoritarios de la SEC (atribuido a minoritarios, o beneficio total − el de la dominante); otros y arrendamientos van a 0 o sin dato: complétalos si importan.",
   "Líneas sin datos en la SEC: dividendos."
  ],
  "faltan": [
