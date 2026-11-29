@@ -1,0 +1,298 @@
+{
+ "ticker": "ADBE",
+ "nombre": "ADOBE INC.",
+ "cik": "0000796343",
+ "divisa": "USD",
+ "generado": "2026-11-29T07:25:37.104Z",
+ "fuente": "SEC EDGAR (XBRL, 10-K)",
+ "anios": [
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "hist": {
+  "ventas": [
+   5854.43,
+   7301.505,
+   9030,
+   11171,
+   12868,
+   15785,
+   17606,
+   19409,
+   21505,
+   23769
+  ],
+  "ebit": [
+   1493.602,
+   2168.095,
+   2840,
+   3268,
+   4237,
+   5802,
+   6098,
+   6650,
+   6741,
+   8706
+  ],
+  "da": [
+   331.535,
+   325.997,
+   346,
+   757,
+   757,
+   788,
+   856,
+   872,
+   857,
+   818
+  ],
+  "intereses": [
+   70.442,
+   74.402,
+   89,
+   157,
+   116,
+   113,
+   112,
+   113,
+   169,
+   263
+  ],
+  "impuestos": [
+   266.356,
+   443.687,
+   203,
+   254,
+   -1084,
+   883,
+   1252,
+   1371,
+   1371,
+   1604
+  ],
+  "minoritarios": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "otros": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "acciones": [
+   504.299,
+   501.123,
+   497.8,
+   491.6,
+   485.5,
+   481,
+   470.9,
+   459.1,
+   449.7,
+   427
+  ],
+  "capex": [
+   203.805,
+   178.122,
+   267,
+   395,
+   419,
+   348,
+   442,
+   360,
+   183,
+   179
+  ],
+  "leases": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "caja": [
+   4761.3,
+   5819.702,
+   3229.187,
+   4177,
+   5992,
+   5798,
+   6096,
+   7842,
+   7886,
+   6595
+  ],
+  "deuda": [
+   1892.2,
+   1881.421,
+   4124.8,
+   4138,
+   4117,
+   4123,
+   4129,
+   3634,
+   5629,
+   6210
+  ],
+  "leases_deuda": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "goodwill": [
+   5406.474,
+   5821.561,
+   10581,
+   10691,
+   10742,
+   12668,
+   12787,
+   12805,
+   12788,
+   12857
+  ],
+  "equity": [
+   7424.835,
+   8459,
+   9362,
+   10530,
+   13264,
+   14797,
+   14051,
+   16518,
+   14105,
+   11623
+  ],
+  "ni_reportado": [
+   1168.782,
+   1693.954,
+   2591,
+   2951,
+   5260,
+   4822,
+   4756,
+   5428,
+   5560,
+   7130
+  ],
+  "fco": [
+   2199.728,
+   2912.853,
+   4029,
+   4422,
+   5727,
+   7230,
+   7838,
+   7302,
+   8056,
+   10031
+  ],
+  "sbc": [
+   349.297,
+   454.472,
+   610,
+   788,
+   909,
+   1069,
+   1440,
+   1718,
+   1833,
+   1942
+  ],
+  "dividendos": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "recompras": [
+   1075,
+   1100,
+   2050,
+   2750,
+   3050,
+   3950,
+   6550,
+   4400,
+   9500,
+   11281
+  ],
+  "bpa": [
+   2.32,
+   3.38,
+   5.2,
+   6,
+   10.83,
+   10.02,
+   10.1,
+   11.82,
+   12.36,
+   16.7
+  ]
+ },
+ "ttm": {
+  "fin": "2026-08-28",
+  "ventas": 25970,
+  "ebit": 9271,
+  "ni_reportado": 7284,
+  "da": 766
+ },
+ "ultimo_ejercicio": {
+  "anio": 2025,
+  "fin": "2025-11-28"
+ },
+ "precio": {
+  "precio": 234.79,
+  "divisa": "USD",
+  "fecha": "2026-11-27"
+ },
+ "notas": [
+  "Datos automáticos de la SEC (XBRL de los 10-K). Revísalos contra el informe anual antes de decidir: pueden faltar líneas o haber reexpresiones.",
+  "Caja = efectivo + inversiones a corto plazo; deuda = deuda financiera (sin arrendamientos). Intereses = gasto bruto (no netos de ingresos). Minoritarios de la SEC (atribuido a minoritarios, o beneficio total − el de la dominante); otros y arrendamientos van a 0 o sin dato: complétalos si importan.",
+  "Líneas sin datos en la SEC: dividendos."
+ ],
+ "faltan": [
+  "dividendos"
+ ]
+}
