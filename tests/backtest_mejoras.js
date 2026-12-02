@@ -109,7 +109,8 @@ const MALLA = [
   ['2a Ventana: ignora año previo a la caída', { ventana: 'sinPrevio' }], ['2b Ventana: crecimiento desde 2021', { ventana: 'post2021' }],
   ['3 Balance dinámico (deuda neta e intereses)', { dyn: true }],
   ['4a Tope PER/P·FCF 28x si g5<10 %', { capPer: 28 }], ['4b Tope PER/P·FCF 30x si g5<10 %', { capPer: 30 }],
-  ['5 CapEx normalizado (capex>1,5×D&A, sin flotas)', { capex: { ratio: 1.5 } }]
+  ['5 CapEx normalizado (capex>1,5×D&A, sin flotas)', { capex: { ratio: 1.5 } }],
+  ['6 Crecimiento por acción (ampliaciones > 5 %/año)', { gdil: true }]
 ];
 const SUB = {
   todas: () => true, 'cíclicas': o => o.cic, 'cortes ≥2022': o => o.y >= 2022, 'capex>1,5×D&A': o => o.capHi,

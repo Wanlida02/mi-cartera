@@ -26,7 +26,7 @@ const Val = (function () {
      APAGADAS (el backtest las rechaza, se dejan como interruptor): cicG (g ≤ 4 % en cíclicas: 6 / 14), dyn (balance dinámico: 28 / 52), capPer (tope de PER de salida: 6 / 15). ventana: sin evidencia (solo 12 filas); AIR se resuelve con crec_desde_previo: false en su ficha.
      cicMed: margen de las cíclicas = mediana (no media) · cicG: tope al crecimiento de las cíclicas · ventana: 'sinPrevio' (ignora el año previo a la caída) | 'post2021' (crecimiento desde 2021)
      dyn: deuda neta y gasto financiero dinámicos · capPer: tope de PER/P·FCF de salida si g_5 < 10 % (EV/EBITDA y EV/EBIT escalados) · capex: {ratio, fin}: capex/ventas converge a 1,15×D&A/ventas si capex > ratio×D&A (no flotas) */
-  const EXP = { cicMed: true, capex: { ratio: 1.5 } };   // gpre y el aviso de trampa de valor se probaron y NO mejoraron en la muestra de validación   // mejoras del backtest (21/10/2026): normalizar años de crisis y escenarios más anchos
+  const EXP = { cicMed: true, capex: { ratio: 1.5 } };   // gdil (2-dic-2026, crecimiento por acción si las ventas crecieron a base de ampliaciones): el backtest lo rechaza (9 empresas: 2 mejoran / 7 empeoran) → solo aviso   // gpre y el aviso de trampa de valor se probaron y NO mejoraron en la muestra de validación   // mejoras del backtest (21/10/2026): normalizar años de crisis y escenarios más anchos
   const median = a => { const x = a.filter(isN).sort((p, q) => p - q); return x.length ? (x.length % 2 ? x[(x.length - 1) / 2] : (x[x.length / 2 - 1] + x[x.length / 2]) / 2) : null; };
   /* Años de crisis †: ventas más de un 10 % por debajo del año anterior, o margen EBIT recurrente por debajo de la mitad de la mediana del resto de años */
   function crisisYears(h) {
@@ -65,13 +65,20 @@ const Val = (function () {
     const cic = !!f.ciclica && !esMO(f), gCic = cic ? cagr(h.ventas, n) : null;   // cíclica †: crecimiento de toda la serie y margen medio del ciclo
     let jPre = -1; if (CFG.crisis === 'ventas' && cr[n - 1]) for (let j = n - 2; j >= 0; j--) if (!cr[j]) { jPre = j; break; }
     const gPre = CFG.gpre && jPre > 0 ? cagr(h.ventas.slice(0, jPre + 1), 5) : null;   // año base en crisis: crecimiento histórico hasta el año previo a la crisis
-    const gBase = gPre != null ? clamp(gPre, 0, 0.25) : cic ? (gCic == null ? 0.03 : Math.min(clamp(gCic, 0, 0.25), EXP.cicG != null ? EXP.cicG : 1)) : g5 == null ? 0.03 : clamp(gAlt != null ? Math.min(g5, gAlt) : g5, 0, 0.25);
+    const gBase0 = gPre != null ? clamp(gPre, 0, 0.25) : cic ? (gCic == null ? 0.03 : Math.min(clamp(gCic, 0, 0.25), EXP.cicG != null ? EXP.cicG : 1)) : g5 == null ? 0.03 : clamp(gAlt != null ? Math.min(g5, gAlt) : g5, 0, 0.25);
     const mBase = cic ? ((EXP.cicMed ? median(margen) : avg(margen)) == null ? 0.1 : (EXP.cicMed ? median(margen) : avg(margen))) : m3 == null ? 0.1 : Math.min(m3, mUlt == null ? m3 : mUlt);
     const mo = esMO(f) ? (f.margen_objetivo || {}) : null, mc = mo ? (f.mult_comp || {}) : null;   // margen objetivo †: empresas sin beneficio
     const tBase = avg(tasa.slice(-3).filter(t => t != null && t > 0.05 && t < 0.4)); // media últimos 3 años, sin atípicos
+    /* Crecimiento comprado con acciones nuevas †: si las acciones crecieron más del 5 % anual en 5 años (sin contar splits; el 3-5 % de compensación en acciones o de acciones liberadas no cuenta) (ampliaciones para comprar empresas, REIT…),
+       ese crecimiento de las ventas no es «por acción». Se proyecta el crecimiento por acción más la dilución que ya se proyecta (acc, con tope del 2 %). */
+    const mesC = f.mes_cierre || 12, accAj = accAjustadas(h, inferirSplits(h.acciones, f.anios || [], mesC), f.anios || [], mesC).acc;   // sin splits (NVIDIA 4:1 y 10:1 no son ampliaciones)
+    const a5 = cagr(accAj, 5), accP = a3 == null ? 0 : clamp(a3, -0.04, 0.02);
+    const gDil = a5 != null && a5 > 0.05 && !esFC(f) ? Math.max(0, (1 + gBase0) / (1 + a5) * (1 + accP) - 1) : null;
+    const gBase = EXP.gdil && gDil != null && gDil < gBase0 ? gDil : gBase0;
+    const gAcc = gDil != null && gBase0 - gDil >= 0.05 ? { g0: gBase0, a5, gps: gDil } : null;   // solo aviso: diferencia de 5 puntos o más
     const mh = (mo ? mc : f.mult_hist) || {};
     const mk = (kg, km, kM, esc) => ({
-      g: gBase * kg, fade: true, m: mo ? (isN(mo[esc]) ? mo[esc] : mBase * km) : mBase * km,
+      g: gBase * kg, fade: true, ...(gAcc ? { g_acc: Object.assign({ g: gBase * kg }, gAcc) } : {}), m: mo ? (isN(mo[esc]) ? mo[esc] : mBase * km) : mBase * km,
       ...(mo ? { m0: isN(last(margen)) ? last(margen) : 0 } : {}),
       ...(v0 ? { v0 } : {}),
       t: tBase == null ? 0.22 : clamp(tBase, 0.12, 0.30),
@@ -123,6 +130,38 @@ const Val = (function () {
     const r1 = mh.per > 0 && a0.per > 0 ? mh.per / a0.per : mh.ev_ebitda > 0 && a0.ev_ebitda > 0 ? mh.ev_ebitda / a0.ev_ebitda : null;
     const raro = r1 == null ? null : r1 > 1.4 ? 'alto' : r1 < 0.7 ? 'bajo' : null;
     return { valor: val, porMetodo: v, descuento: desc, doce, raro, ratioHist: r1, nivel: desc == null ? null : desc >= 0.2 ? 'chollo' : desc >= 0 ? 'debajo' : desc > -0.2 ? 'encima' : 'cara' };
+  }
+
+  /* ---- Restricciones económicas (2-dic-2026): McKinsey (múltiplo justificado por el ROIC) y Greenwald (EPV, crecimiento cero) ----
+     Coste del capital r = 10 % y crecimiento a largo plazo 3 % (los mismos del DCF inverso). Solo contrastes y un aviso: no cambian la proyección. */
+  const R_EXIG = 0.10, G_LP = 0.03;
+  /* ROIC después de impuestos, media de los 3 últimos años: EBIT recurrente × (1 − tipo efectivo) / (patrimonio + deuda + arrendamientos − caja) */
+  function roicMedio(f) {
+    const h = asegurar(f), n = h.ventas.length, v = [];
+    for (let j = Math.max(0, n - 3); j < n; j++) {
+      const ic = z(h.equity[j]) + z(h.deuda[j]) + z(h.leases_deuda[j]) - z(h.caja[j]), eb = ebitR(h, j), pt = z(h.ebit[j]) - z(h.intereses[j]);
+      const t = pt > 0 && isN(h.impuestos[j]) ? clamp(taxR(h, j) / (pt - z(h.extra && h.extra[j]) || pt), 0, 0.4) : 0.22;
+      if (ic > 0 && isN(eb)) v.push(eb * (1 - t) / ic);
+    }
+    return v.length ? avg(v) : null;
+  }
+  /* PER de salida justificado (fórmula impulsora del valor de McKinsey en dos etapas): tras el año 5 el crecimiento baja en línea recta del g del año 5
+     al 3 % en 10 años; cada año se reinvierte g/ROIC del beneficio (lo que hace falta para crecer) y se reparte el resto; valor terminal con g = 3 % */
+  function perJustificado(f, sc) {
+    const roic = roicMedio(f); if (!(roic > 0)) return null;
+    const R = Math.min(roic, 1), g0 = Math.max(gAnio(sc, 5), G_LP), N = 10; let v = 0, e = 1;
+    for (let t = 1; t <= N; t++) { const g = g0 + (G_LP - g0) * t / N; e *= 1 + g; v += e * Math.max(0, 1 - g / R) / Math.pow(1 + R_EXIG, t); }
+    v += e * (1 + G_LP) * Math.max(0, 1 - G_LP / R) / ((R_EXIG - G_LP) * Math.pow(1 + R_EXIG, N));
+    return { per: v, roic, g: g0 };
+  }
+  /* EPV de Greenwald: el negocio de hoy sin crecer. Ventas del año base × margen normalizado (el del escenario) × (1 − t) − minoritarios, a perpetuidad al 10 %;
+     el capex de mantenimiento se toma igual a la D&A (no suman ni restan). Se resta la deuda neta. Por acción. */
+  function epv(f, sc) {
+    if (isFin(f) || esFC(f) || esMO(f)) return null;
+    const h = asegurar(f), v0 = last(h.ventas), acc = last(h.acciones); if (!(v0 > 0) || !(acc > 0) || !isN(sc.m) || !isN(sc.t)) return null;
+    const nopat = v0 * sc.m * (1 - sc.t) - z(last(h.minoritarios)), nd = z(last(h.deuda)) + z(last(h.leases_deuda)) - z(last(h.caja));
+    const valor = (nopat / R_EXIG - nd) / acc;
+    return { valor, respaldo: f.precio > 0 ? valor / f.precio : null, nopat };
   }
 
   /* ---- Proyección de un escenario a 5 años (réplica de las 4 pestañas del Excel) ---- */
@@ -348,6 +387,10 @@ const Val = (function () {
     if (EXP.capex && !f.flota && !mo && nombre === 'conservador') { const n0 = h.ventas.length - 1; if (h.ventas[n0] > 0 && z(last(h.da)) > 0 && z(last(h.capex)) / h.ventas[n0] > EXP.capex.ratio * z(last(h.da)) / h.ventas[n0]) add('y', 'CapEx normalizado †: el último año invierte más de 1,5 veces su amortización; se proyecta que la inversión sobre ventas converja a 1,15 veces la amortización en el año 5 (backtest 13-11-2026: 13 empresas mejoran, 4 empeoran). No aplica a flotas (ficha.flota).'); }
     if (sc.t < 0.12 || sc.t > 0.32) add('y', `Tipo impositivo ${(sc.t * 100).toFixed(0)} % fuera de lo normal (12–32 %).`);
     if (sc.acc < -0.04) add('y', `Recompra de acciones del ${(-sc.acc * 100).toFixed(1)} % anual: muy agresiva.`);
+    /* Restricciones económicas (2-dic-2026): solo en el conservador y solo cuando hay un problema claro */
+    if (nombre === 'conservador' && !mo && sc.g_acc && Math.abs(sc.g - sc.g_acc.g) < 1e-9) add('y', `Crecimiento comprado con acciones: las ventas crecieron un ${(sc.g_acc.g0 * 100).toFixed(1)} % al año, pero las acciones un ${(sc.g_acc.a5 * 100).toFixed(1)} % (compras o inversiones pagadas con acciones nuevas). Por acción serían un ${(sc.g_acc.gps * 100).toFixed(1)} %: si no va a seguir ampliando, baja el crecimiento.`);
+    if (nombre === 'conservador' && !mo) { const j = perJustificado(f, sc);
+      if (j && isN(sc.per) && sc.per > 1.25 * j.per && act && act.per > 0 && sc.per > 1.5 * act.per) out.push({ nivel: 'r', cod: 'prima', txt: `PER de salida ${sc.per.toFixed(1)}x frente a ${act.per.toFixed(1)}x hoy y ${j.per.toFixed(1)}x justificado por su rentabilidad (ROIC ${(j.roic * 100).toFixed(0)} %, crecimiento ${(j.g * 100).toFixed(1)} % al salir, 10 % exigido): la valoración cuenta con que el mercado vuelva a pagar una prima que hoy no paga. Si el negocio ha madurado, baja los múltiplos en «Múltiplos históricos».` }); }
     return out;
   }
 
@@ -520,7 +563,7 @@ const Val = (function () {
   const M14 = { defaults, proyectar, dcfInverso, actuales, realismo, fiabilidad, margenImplicito, trampa, valorMultiplo };
   const pick = nombre => function (f) { return (isFin(f) ? Fin : M14)[nombre].apply(null, arguments); };
 
-  return { CFG, EXP, crisisYears, gAnio, valorMultiplo: (f, aj) => (isFin(f) || esMO(f) || esFC(f) ? null : valorMultiplo(f, aj)), defaults: pick('defaults'), proyectar: pick('proyectar'), precioEntrada, dcfInverso: pick('dcfInverso'), actuales: pick('actuales'), realismo: pick('realismo'), margenImplicito: pick('margenImplicito'), trampa: f => (isFin(f) ? [] : trampa(f)), esMO, esFC, matrizEntrada, multiplosHistoricos, accAjustadas, inferirSplits, fiabilidad: pick('fiabilidad'), cagr, avg, isN, isFin, Fin,
+  return { CFG, EXP, crisisYears, gAnio, roicMedio, perJustificado: (f, sc) => (isFin(f) || esFC(f) || esMO(f) ? null : perJustificado(f, sc)), epv, valorMultiplo: (f, aj) => (isFin(f) || esMO(f) || esFC(f) ? null : valorMultiplo(f, aj)), defaults: pick('defaults'), proyectar: pick('proyectar'), precioEntrada, dcfInverso: pick('dcfInverso'), actuales: pick('actuales'), realismo: pick('realismo'), margenImplicito: pick('margenImplicito'), trampa: f => (isFin(f) ? [] : trampa(f)), esMO, esFC, matrizEntrada, multiplosHistoricos, accAjustadas, inferirSplits, fiabilidad: pick('fiabilidad'), cagr, avg, isN, isFin, Fin,
     soportado: f => !(f && f.tipo === 'reit') };
 })();
 if (typeof module !== 'undefined') module.exports = Val;
