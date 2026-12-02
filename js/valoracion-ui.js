@@ -462,6 +462,8 @@
     else if (ref5 >= m / 100) { t = 'y'; title = 'Watchlist: buena empresa, precio justo'; sub = 'Rentabilidad esperada ' + pc(ref5) + ': sobre tu mínimo (' + nf(m, 0) + ' %) pero bajo el objetivo. Compra por debajo de ' + nf(pe, 2) + '.'; }
     else if (!isN(ref5)) { t = 'y'; title = 'No valorable con estos supuestos'; sub = 'En el escenario conservador el valor teórico a 5 años no es positivo (pérdidas o EBIT negativo), así que no hay rentabilidad calculable. Revisa los márgenes o descarta la empresa: una valoración value necesita beneficios.'; }
     else sub = 'Rentabilidad esperada ' + pc(ref5) + ', bajo tu mínimo del ' + nf(m, 0) + ' %. Si la tienes, candidata a vender por sobrevaloración.';
+    const prima = t === 'g' ? V.realismo(f, sc.conservador, 'conservador', act).find(x => x.cod === 'prima') : null;   // «Compra» que depende de volver a una prima de múltiplo que el mercado ya no paga
+    if (prima) { t = 'y'; title = 'Revisar: la compra depende de recuperar un múltiplo alto'; sub = sub + ' ' + prima.txt; }
     const ssp = L.sospechaSplit ? L.sospechaSplit(D(), sel) : null; if (ssp) { t = 'y'; title = 'Revisar antes de decidir: ¿split?'; sub = ssp + ' ' + (sub || ''); }
     if (fi.graves) sub += ' Provisional: hay avisos graves en los datos.';
     if (fi.nivel !== 'profunda') sub += ' Valoración rápida: ' + (fi.nP + fi.nE) + ' de ' + (fi.nA + fi.nP + fi.nE) + ' líneas críticas sin contrastar con el informe anual.';
@@ -505,6 +507,8 @@
     if (!fin) {
       const dcf = V.dcfInverso(f, 0.10, 0.03), gh = V.cagr(f.hist.ventas, 5);
       if (dcf) extra += '<li id="v-dcf" class="y"><b>DCF inverso</b>: con 10 % exigido y 3 % a perpetuidad, el precio descuenta un crecimiento del FCF de ' + (dcf.g == null ? 'más de un 60 %' : pc(dcf.g)) + ' anual 10 años. Ventas históricas a 5 años: ' + pc(gh) + '. Solo contraste.</li>';
+      const ep = V.epv ? V.epv(f, sc.conservador) : null;
+      if (ep && isN(ep.respaldo)) extra += '<li class="y"><b>Sin crecimiento (EPV)</b>: con el margen del conservador (' + pc(sc.conservador.m) + ') y un 10 % exigido, el negocio de hoy vale ' + nf(ep.valor, 2) + ' por acción: respalda el ' + nf(Math.max(0, ep.respaldo) * 100, 0) + ' % del precio; el resto lo paga el crecimiento. Solo contraste.</li>';
       if (vm && !vm.sinBeneficio) extra += '<li class="y"><b>Valor a su múltiplo histórico</b>: ' + [['per', 'PER'], ['pfcf', 'P/FCF'], ['ev_ebitda', 'EV/EBITDA'], ['ev_ebit', 'EV/EBIT']].filter(([k]) => isN(vm.porMetodo[k])).map(([k, n]) => n + ' ' + nf(vm.porMetodo[k], 2)).join(' · ') + ' → mediana ' + nf(vm.valor, 2) + '. Si el último ejercicio fue excepcional (bueno o malo) o los múltiplos históricos son de años raros, esta lectura engaña: mira el objetivo a 5 años.</li>';
       const mio = V.margenImplicito(f, sc.conservador, o / 100);
       extra += '<li class="y"><b>Margen implícito</b>: para ganar un ' + nf(o, 0) + ' % anual el margen EBIT tendría que ser ' + (mio == null ? 'imposible (>95 %)' : pc(mio)) + '. Solo contraste.</li>';

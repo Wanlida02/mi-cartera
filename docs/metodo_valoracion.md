@@ -1,6 +1,6 @@
 # Mi Cartera · Método de valoración (módulo Valoración)
 
-Versión del motor: v84 (`js/val.js`), 2 de diciembre de 2026. Fórmulas tal como están en el código.
+Versión del motor: v85 (`js/val.js`), 2 de diciembre de 2026. Fórmulas tal como están en el código.
 Importes en millones; precios y valores por acción en la divisa de la ficha.
 
 ---
@@ -48,6 +48,12 @@ Cada supuesto se puede cambiar a mano en la tabla «Escenarios y supuestos». So
 | **Tipo impositivo** $t$ | media de los 3 últimos tipos efectivos entre 5 % y 40 %, acotada a $[12\,\%, 30\,\%]$; si no hay datos, 22 % |
 | **Variación de acciones** $a$ | $\text{CAGR}_{3}(\text{Acciones})$; si el último año ya recompró, $\min(a, 0)$; acotada a $[-4\,\%, +2\,\%]$ |
 | **Múltiplos de salida** | los «Múltiplos históricos» de la ficha (sección 6) o, si no hay, genéricos: PER 15, P/FCF 15, EV/EBITDA 9, EV/EBIT 11 |
+
+**Crecimiento comprado con acciones (v85, Damodaran, solo aviso).** Si las acciones, sin contar splits, crecieron más del 5 % al año en 5 años y el crecimiento por acción queda 5 puntos o más por debajo de $g$, se avisa:
+
+$$g_{\text{por acción}} = \frac{1+g}{1+a_5}\,(1+a) - 1$$
+
+No se aplica solo: el backtest (99 empresas, cifras tal como se publicaron) lo rechazó, porque en las 9 empresas afectadas mejoraban 2 y empeoraban 7.
 
 Un **año de crisis** es aquel con ventas más de un 10 % por debajo del año anterior, o con un margen inferior a la mitad de la mediana del resto de años.
 
@@ -154,6 +160,18 @@ $$\sum_{t=1}^{10}\frac{\text{FCF}_0(1+g)^t}{(1+r)^t} + \frac{\text{FCF}_0(1+g)^{
 
 Ese $g$ se compara con el CAGR de ventas de 5 años.
 
+**EPV, sin crecimiento (v85, Greenwald).** Con el margen y el tipo del escenario Conservador, un coste del capital $r = 10\,\%$ y el capex de mantenimiento igual a la D&A:
+
+$$\text{EPV} = \frac{\text{Ventas}_0\cdot m\cdot(1-t) - \text{Min}}{r} - \text{DN}\qquad \text{Respaldo} = \frac{\text{EPV}/A}{\text{Precio}}$$
+
+Indica qué parte del precio está respaldada por el negocio actual, sin crecer.
+
+**PER de salida justificado (v85, McKinsey).** $\text{ROIC}$ = media de 3 años de $\text{EBIT}_R(1-t)/(\text{Patrimonio}+\text{Deuda}+\text{Arrendamientos}-\text{Caja})$. El crecimiento baja en línea recta desde el del año 5 hasta el 3 % en 10 años, y cada año se reinvierte $g/\text{ROIC}$:
+
+$$\text{PER}_{\text{just}} = \sum_{t=1}^{10}\frac{E_t\,(1-g_t/\text{ROIC})}{(1+r)^t} + \frac{E_{10}(1+g_L)(1-g_L/\text{ROIC})}{(r-g_L)(1+r)^{10}},\qquad E_t=\prod_{j\le t}(1+g_j),\ g_L = 3\,\%$$
+
+**Aviso «prima»** (solo en el Conservador): salta si el PER de salida supera 1,25 veces el justificado **y** 1,5 veces el PER de hoy. Es decir, la valoración cuenta con que el mercado vuelva a pagar una prima que ya no paga (ADBE con PER 46,5 frente a ~15). En ese caso, una «Compra» pasa a «Revisar». Una empresa de calidad que ya cotiza a su múltiplo de siempre no avisa.
+
 ---
 
 ## 6. Múltiplos históricos («de siempre»)
@@ -220,32 +238,26 @@ Leyenda: ✅ lo usamos igual · 🟡 parecido o parcial · ❌ no está.
 | **Buffett · descuento de Owner Earnings** | No se descuentan flujos: se usa un **múltiplo de salida + TIR**. El margen de seguridad sale del umbral de rentabilidad exigida (15 %), no de una tasa. | ❌ (otro enfoque) |
 | **Buffett · test del 1 $ (ROIIC)** | Solo un aviso de «trampa de valor» si la rentabilidad del capital cae más de un 30 % en 3 años. No mide el ROIC incremental. | ❌ |
 | **Damodaran · FCFF / FCFE** | El FCF se parece al FCFE (después de intereses), **sin ΔCirculante ni flujos de deuda**; la deuda neta se mantiene constante. | 🟡 |
-| **Damodaran · g = Reinversión × ROIC** | **No se aplica.** El crecimiento sale del histórico (tope 25 %, desvanecido) y no se contrasta con lo que la empresa reinvierte ni con su ROIC. | ❌ |
+| **Damodaran · g = Reinversión × ROIC** | **v85, en parte (aviso)**: avisa cuando el crecimiento se pagó con acciones nuevas (más del 5 % al año, sin splits). No lo cambia solo, porque el backtest lo rechazó. La fórmula completa (capex neto + circulante) / NOPAT × ROIC no se aplica: sin el circulante ni las compras de empresas, marcaría a casi toda empresa de software o servicios. | 🟡 |
 | **Damodaran · DCF en dos etapas** | No hay DCF directo. El valor terminal es un **múltiplo de salida**, no una perpetuidad con $g \le r_f$. | ❌ |
 | **McKinsey · ROIC y NOPLAT** | El ROIC solo se calcula en el Cribado: EBIT(1−t)/(patrimonio + deuda − caja). La valoración no lo usa. | 🟡 |
-| **McKinsey · fórmula impulsora del valor** $\frac{\text{NOPLAT}(1-g/\text{ROIC})}{\text{WACC}-g}$ | **Sí en financieras**: el tope $\text{P/TBV} = (\text{ROTE}-g)/(K_e-g)$ es esta misma fórmula aplicada al capital. **No en industriales**: no se limita el múltiplo de salida al que justifica su ROIC. | 🟡 |
+| **McKinsey · fórmula impulsora del valor** $\frac{\text{NOPLAT}(1-g/\text{ROIC})}{\text{WACC}-g}$ | **Sí en financieras** (tope del P/TBV). **v85 en industriales**: PER justificado en dos etapas; avisa y cambia «Compra» por «Revisar» si el múltiplo de salida supera 1,25 veces el justificado y 1,5 veces el de hoy. No limita el múltiplo solo, porque el backtest rechazó un tope fijo. | ✅ |
 | **McKinsey · beneficio económico (EVA)** | No está. | ❌ |
 | **Greenwald · valor de los activos** | No está. | ❌ |
-| **Greenwald · EPV (g = 0)** | Lo más parecido es «Valor a su múltiplo de siempre» (beneficio de hoy × múltiplo histórico, sin crecimiento), pero con múltiplos de mercado, no con BN/WACC. | 🟡 |
+| **Greenwald · EPV (g = 0)** | **v85**: EPV con el margen normalizado, r = 10 % y capex de mantenimiento = D&A; muestra el % del precio que respalda el negocio actual. Es una línea de contraste. | ✅ |
 | **Greenwald · valor del crecimiento** | No se separa la parte del valor que viene del crecimiento. | ❌ |
 | **Mauboussin · Reverse DCF** | **Sí**, el «DCF inverso»: 10 años, r 10 %, g terminal 3 %, a nivel accionista (capitalización, no EV). Despeja el crecimiento del **FCF**, no los tres disparadores (ventas, margen, inversión). El valor residual es de Gordon con 3 %, no NOPLAT/WACC. | 🟡 |
 
 ## Conclusión
 
-El modelo de la app es un **modelo de múltiplos con horizonte de 5 años** (escuela práctica tipo Paramés/Lynch). Sus puntos fuertes, que no están en las obras:
-- escenarios;
-- avisos de realismo;
-- múltiplos propios por empresa;
-- años de crisis;
-- capex normalizado;
-- validación con backtest.
+El modelo de la app es un **modelo de múltiplos con horizonte de 5 años**. Desde la v85 incluye las tres restricciones económicas que faltaban, aplicadas **sin pasos nuevos**:
+1. **Múltiplo de salida justificado** (McKinsey): un aviso, y «Revisar» en vez de «Compra» solo cuando la compra depende de volver a una prima perdida.
+2. **Crecimiento comprado con acciones** (Damodaran): un aviso, sin cambiar el supuesto, porque el backtest rechazó aplicarlo solo.
+3. **EPV** (Greenwald): una línea más en el control de realismo.
 
-Le faltan las **restricciones económicas** de Damodaran, McKinsey y Greenwald. En la práctica hay tres huecos que explican los errores vistos (ADBE con múltiplos de su década de prima, crecimientos del 25 % por compras):
-
-1. **Múltiplo de salida justificado.** Limitar o avisar si $\text{PER}_{\text{salida}} > \frac{1 - g/\text{ROIC}}{r - g}$ (McKinsey). Así se habría detectado lo de ADBE sin intervención manual.
-2. **Crecimiento sostenible.** Avisar si $g > \text{Reinversión} \times \text{ROIC}$ (Damodaran). Así se habría detectado lo de VICI.
-3. **EPV con g = 0** (Greenwald): qué parte del precio está respaldada por el negocio de hoy, como cuarta línea de contraste.
-
-Otras mejoras posibles:
-- un **FCF con ΔCirculante** cuando la ficha trae el flujo de caja operativo (FCO − capex − arrendamientos − minoritarios);
-- el **DCF inverso en EV** con los tres disparadores de Mauboussin.
+Siguen fuera, a propósito:
+- NCAV y valor de reproducción de activos, porque la ficha no tiene el balance detallado.
+- EVA.
+- DCF directo.
+- Reverse DCF en EV con los tres disparadores de Mauboussin.
+- FCF con circulante.
