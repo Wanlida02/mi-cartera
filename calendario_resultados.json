@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-07",
+ "generado": "2026-12-08",
  "nota": "Fechas públicas de próximos resultados. confirmada=true: anunciada por la empresa. false: estimada (Nasdaq, o misma presentación del año anterior según la SEC); verifícala en la web de la empresa.",
  "fechas": {
   "CRWD": {
@@ -12,7 +12,7 @@
    "fecha": "2026-12-08",
    "confirmada": false,
    "fuente": "SEC: misma fecha del año anterior",
-   "ultima": "2026-09-22"
+   "ultima": "2026-12-08"
   },
   "MU": {
    "fecha": "2026-12-16",
