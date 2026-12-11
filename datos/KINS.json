@@ -1,0 +1,298 @@
+{
+ "ticker": "KINS",
+ "nombre": "KINGSTONE COMPANIES, INC.",
+ "cik": "0000033992",
+ "divisa": "USD",
+ "generado": "2026-12-11T00:30:38.756Z",
+ "fuente": "SEC EDGAR (XBRL, 10-K)",
+ "anios": [
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "hist": {
+  "ventas": [
+   77.437,
+   92.769,
+   113.772,
+   145.12,
+   131.37,
+   161.231,
+   130.159,
+   144.191,
+   155.142,
+   214.867
+  ],
+  "ebit": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "da": [
+   1.125,
+   1.403,
+   1.787,
+   2.546,
+   2.865,
+   3.29,
+   3.3,
+   2.973,
+   2.449,
+   2.56
+  ],
+  "intereses": [
+   0,
+   0.06,
+   1.822,
+   1.826,
+   1.826,
+   1.826,
+   2.019,
+   4.003,
+   null,
+   null
+  ],
+  "impuestos": [
+   4.519,
+   4.323,
+   -0.086,
+   -1.816,
+   -2.26,
+   -2.031,
+   -5.418,
+   -1.197,
+   4.93,
+   10.279
+  ],
+  "minoritarios": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "otros": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "acciones": [
+   7.807,
+   10.582,
+   10.717,
+   10.774,
+   10.731,
+   10.588,
+   10.645,
+   10.756,
+   12.424,
+   14.143
+  ],
+  "capex": [
+   0.576,
+   2.824,
+   2.732,
+   3.94,
+   3.327,
+   4.499,
+   4.551,
+   1.827,
+   2.337,
+   2.808
+  ],
+  "leases": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "caja": [
+   12.045,
+   48.382,
+   21.138,
+   32.391,
+   19.464,
+   24.291,
+   11.958,
+   8.977,
+   28.669,
+   12.179
+  ],
+  "deuda": [
+   0,
+   29.127,
+   29.295,
+   29.471,
+   59.296,
+   47.077,
+   50.318,
+   25.243,
+   11.171,
+   4.4399999999999995
+  ],
+  "leases_deuda": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "goodwill": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "equity": [
+   56.681,
+   94.578,
+   88.666,
+   88.222,
+   92.8,
+   75.672,
+   36.169,
+   34.504,
+   66.708,
+   122.731
+  ],
+  "ni_reportado": [
+   8.9,
+   9.986,
+   3.093,
+   -5.966,
+   0.972,
+   -7.378,
+   -22.525,
+   -6.168,
+   18.358,
+   40.767
+  ],
+  "fco": [
+   15.201,
+   28.046,
+   22.295,
+   29.859,
+   -10.235,
+   24.346,
+   -0.916,
+   -11.327,
+   57.948,
+   75.86
+  ],
+  "sbc": [
+   0.107,
+   0.27,
+   0.703,
+   1.501,
+   1.77,
+   1.905,
+   1.393,
+   0.833,
+   1.383,
+   1.482
+  ],
+  "dividendos": [
+   1.941,
+   3.214,
+   4.279,
+   3.501,
+   1.957,
+   1.694,
+   1.277,
+   0,
+   0,
+   1.414
+  ],
+  "recompras": [
+   0.113,
+   0.177,
+   0.54,
+   0,
+   1.183,
+   1.672,
+   0,
+   null,
+   null,
+   null
+  ],
+  "bpa": [
+   1.14,
+   0.94,
+   0.29,
+   -0.55,
+   0.09,
+   -0.7,
+   -2.12,
+   -0.57,
+   1.48,
+   2.88
+  ]
+ },
+ "ttm": {
+  "fin": "2026-09-30",
+  "ventas": 249.594,
+  "ni_reportado": 42.006,
+  "da": 2.961
+ },
+ "ultimo_ejercicio": {
+  "anio": 2025,
+  "fin": "2025-12-31"
+ },
+ "precio": {
+  "precio": 20.7,
+  "divisa": "USD",
+  "fecha": "2026-12-10"
+ },
+ "notas": [
+  "Datos automáticos de la SEC (XBRL de los 10-K). Revísalos contra el informe anual antes de decidir: pueden faltar líneas o haber reexpresiones.",
+  "Caja = efectivo + inversiones a corto plazo; deuda = deuda financiera (sin arrendamientos). Intereses = gasto bruto (no netos de ingresos). Minoritarios de la SEC (atribuido a minoritarios, o beneficio total − el de la dominante); otros y arrendamientos van a 0 o sin dato: complétalos si importan.",
+  "Líneas sin datos en la SEC: ebit, goodwill."
+ ],
+ "faltan": [
+  "ebit",
+  "goodwill"
+ ]
+}
