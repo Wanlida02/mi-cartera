@@ -1,0 +1,299 @@
+{
+ "ticker": "HCI",
+ "nombre": "HCI Group, Inc.",
+ "cik": "0001400810",
+ "divisa": "USD",
+ "generado": "2026-12-11T00:36:58.686Z",
+ "fuente": "SEC EDGAR (XBRL, 10-K)",
+ "anios": [
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "hist": {
+  "ventas": [
+   264.446,
+   244.406,
+   231.292,
+   242.474,
+   310.437,
+   407.915,
+   499.563,
+   550.67,
+   750.051,
+   900.946
+  ],
+  "ebit": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "da": [
+   1.272,
+   1.238,
+   1.369,
+   1.55,
+   1.853,
+   2.184,
+   4.779,
+   5.722,
+   6.185,
+   6.633
+  ],
+  "intereses": [
+   11.079,
+   16.767,
+   18.096,
+   13.055,
+   11.734,
+   6.4,
+   7.768,
+   0.15,
+   0.002,
+   9.156
+  ],
+  "impuestos": [
+   17.835,
+   -8.731,
+   9.177,
+   9.517,
+   9.348,
+   3.991,
+   -13.815,
+   28.393,
+   45.846,
+   108.935
+  ],
+  "minoritarios": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   5.386,
+   3.908,
+   10.223,
+   17.628,
+   21.39
+  ],
+  "otros": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "acciones": [
+   null,
+   null,
+   null,
+   null,
+   9.694,
+   8.58,
+   8.817,
+   11.044,
+   12.686,
+   12.878
+  ],
+  "capex": [
+   0.865,
+   2.34,
+   2.187,
+   2.887,
+   6.437,
+   3.318,
+   6.341,
+   6.502,
+   4.052,
+   3.633
+  ],
+  "leases": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "caja": [
+   280.531,
+   255.884,
+   305.937,
+   229.218,
+   431.341,
+   628.943,
+   234.863,
+   536.478,
+   532.471,
+   1210.126
+  ],
+  "deuda": [
+   138.863,
+   237.835,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "leases_deuda": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "goodwill": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "equity": [
+   243.746,
+   193.975,
+   181.441,
+   185.543,
+   201.136,
+   323.365,
+   162.596,
+   324.843,
+   453.333,
+   1041.077
+  ],
+  "ni_reportado": [
+   29.021,
+   -6.893,
+   17.725,
+   26.576,
+   27.58,
+   1.856,
+   -58.511,
+   79.034,
+   109.953,
+   299.005
+  ],
+  "fco": [
+   88.275,
+   16.635,
+   28.595,
+   54.047,
+   77.311,
+   96.503,
+   -0.012,
+   230.658,
+   331.816,
+   444.449
+  ],
+  "sbc": [
+   4.198,
+   4.523,
+   4.632,
+   6.46,
+   8.133,
+   13.754,
+   15.107,
+   9.348,
+   10.189,
+   10.97
+  ],
+  "dividendos": [
+   12.438,
+   13.906,
+   11.318,
+   13.012,
+   12.694,
+   14.065,
+   15.233,
+   13.719,
+   16.598,
+   19.289
+  ],
+  "recompras": [
+   0.464,
+   30.718,
+   1.151,
+   1.203,
+   1.547,
+   1.314,
+   71.242,
+   0.784,
+   1.037,
+   1.524
+  ],
+  "bpa": [
+   null,
+   null,
+   null,
+   null,
+   3.49,
+   0.21,
+   -6.24,
+   7.62,
+   8.89,
+   22.72
+  ]
+ },
+ "ttm": {
+  "fin": "2026-09-30",
+  "ventas": 980.687,
+  "ni_reportado": 328.357,
+  "da": 5.446
+ },
+ "ultimo_ejercicio": {
+  "anio": 2025,
+  "fin": "2025-12-31"
+ },
+ "precio": {
+  "precio": 183.28,
+  "divisa": "USD",
+  "fecha": "2026-12-10"
+ },
+ "notas": [
+  "Datos automáticos de la SEC (XBRL de los 10-K). Revísalos contra el informe anual antes de decidir: pueden faltar líneas o haber reexpresiones.",
+  "Caja = efectivo + inversiones a corto plazo; deuda = deuda financiera (sin arrendamientos). Intereses = gasto bruto (no netos de ingresos). Minoritarios de la SEC (atribuido a minoritarios, o beneficio total − el de la dominante); otros y arrendamientos van a 0 o sin dato: complétalos si importan.",
+  "Acciones y BPA anteriores a 2020 descartados: saltan de 0 a 10 millones (probable split sin reexpresar), así que no son comparables.",
+  "Líneas sin datos en la SEC: ebit, goodwill."
+ ],
+ "faltan": [
+  "ebit",
+  "goodwill"
+ ]
+}
