@@ -3,7 +3,7 @@
  "nombre": "AEROVIRONMENT, INC.",
  "cik": "0001368622",
  "divisa": "USD",
- "generado": "2026-12-06T15:40:37.991Z",
+ "generado": "2026-12-13T21:38:46.431Z",
  "fuente": "SEC EDGAR (XBRL, 10-K)",
  "anios": [
   2017,
@@ -272,11 +272,11 @@
   ]
  },
  "ttm": {
-  "fin": "2026-08-01",
-  "ventas": 2002.659,
-  "ebit": -252.594,
-  "ni_reportado": -202.818,
-  "da": 230.818
+  "fin": "2026-10-31",
+  "ventas": 2079.621,
+  "ebit": -215.225,
+  "ni_reportado": -172.888,
+  "da": 227.45
  },
  "ultimo_ejercicio": {
   "anio": 2026,

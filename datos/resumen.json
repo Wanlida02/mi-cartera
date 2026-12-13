@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-06T15:40:13.542Z",
+ "generado": "2026-12-13T21:38:20.164Z",
  "nota": "Últimos 12 meses (10-Q) y último ejercicio anual (10-K) de la SEC. Solo empresas de EE. UU. con cuentas US-GAAP.",
  "empresas": {
   "ACMR": {
@@ -1611,11 +1611,11 @@
     "fin": "2026-04-30"
    },
    "ttm": {
-    "fin": "2026-08-01",
-    "ventas": 2002.659,
-    "ebit": -252.594,
-    "ni_reportado": -202.818,
-    "da": 230.818
+    "fin": "2026-10-31",
+    "ventas": 2079.621,
+    "ebit": -215.225,
+    "ni_reportado": -172.888,
+    "da": 227.45
    },
    "anual": {
     "anios": [
@@ -1672,11 +1672,11 @@
     "fin": "2026-01-25"
    },
    "ttm": {
-    "fin": "2026-07-26",
-    "ventas": 302969,
-    "ebit": 197579,
-    "ni_reportado": 192879,
-    "da": 3687
+    "fin": "2026-10-25",
+    "ventas": 361807,
+    "ebit": 239089,
+    "ni_reportado": 226256,
+    "da": 4190
    },
    "anual": {
     "anios": [

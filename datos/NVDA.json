@@ -3,7 +3,7 @@
  "nombre": "NVIDIA CORP",
  "cik": "0001045810",
  "divisa": "USD",
- "generado": "2026-12-06T15:40:39.277Z",
+ "generado": "2026-12-13T21:38:47.573Z",
  "fuente": "SEC EDGAR (XBRL, 10-K)",
  "anios": [
   2016,
@@ -272,11 +272,11 @@
   ]
  },
  "ttm": {
-  "fin": "2026-07-26",
-  "ventas": 302969,
-  "ebit": 197579,
-  "ni_reportado": 192879,
-  "da": 3687
+  "fin": "2026-10-25",
+  "ventas": 361807,
+  "ebit": 239089,
+  "ni_reportado": 226256,
+  "da": 4190
  },
  "ultimo_ejercicio": {
   "anio": 2025,
