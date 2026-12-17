@@ -1,11 +1,11 @@
 {
- "generado": "2026-12-16T18:17:32.034Z",
+ "generado": "2026-12-17T14:33:47.385Z",
  "sonda": {
   "google": {
    "status": 200,
-   "url": "https://www.google.com/sgsync?url=https://www.google.com/finance/quote/AAPL:NASDAQ?hl%3Den&sig=1797445189_AeR99zlwe74eq658SryS3pJI0LHkVHXGjUQWNjDnNahI_4ld_w&sg_fe=finance&ei=RdYia8WyLPCkpb0P28n0yAM",
-   "largo": 82722,
-   "inicio": "<html lang=\"en\"><head><title>Verifying...</title><style>.vVcr7c{animation-name:sgsync-verification-message-fade-in;animation-duration:200ms;animation-delay:2s;animation-fill-mode:both}@keyframes sgsync-verification-message-fade-in {from{opacity:0}to{opacity:1}}</style><script nonce=\"zt8Df2BCGKBATkOf",
+   "url": "https://www.google.com/sgsync?url=https://www.google.com/finance/quote/AAPL:NASDAQ?hl%3Den&sig=1797518218_AeR99zmMfrb2pPX2mp3HPZKY564RnM-gT1oAJoWVzCKGRk8g6g&sg_fe=finance&ei=ivMja7LHLbbAr8oPpuL12QQ",
+   "largo": 83265,
+   "inicio": "<html lang=\"en\"><head><title>Verifying...</title><style>.vVcr7c{animation-name:sgsync-verification-message-fade-in;animation-duration:200ms;animation-delay:2s;animation-fill-mode:both}@keyframes sgsync-verification-message-fade-in {from{opacity:0}to{opacity:1}}</style><script nonce=\"4ONHJIt_cfx9Dbqr",
    "atributos": [],
    "tiene_consent": false
   },
@@ -26,37 +26,37 @@
    "tiene_consent": false
   },
   "yahoo": {
-   "status": 200,
+   "status": 429,
    "url": "https://query1.finance.yahoo.com/v8/finance/chart/AAPL?range=5d&interval=1d",
-   "largo": 1749,
-   "inicio": "{\"chart\":{\"result\":[{\"meta\":{\"currency\":\"USD\",\"symbol\":\"AAPL\",\"exchangeName\":\"NMS\",\"isCMEFuture\":false,\"fullExchangeName\":\"NasdaqGS\",\"instrumentType\":\"EQUITY\",\"firstTradeDate\":345479400,\"regularMarketTime\":1797445184,\"hasPrePostMarketData\":true,\"gmtoffset\":-18000,\"timezone\":\"EST\",\"exchangeTimezoneNa",
+   "largo": 19,
+   "inicio": "Too Many Requests\r\n",
    "atributos": [],
    "tiene_consent": false
   },
   "cnbc": {
    "status": 200,
    "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=AAPL&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1",
-   "largo": 1857,
-   "inicio": "{\"FormattedQuoteResult\":{\"FormattedQuote\":[{\"symbol\":\"AAPL\",\"symbolType\":\"symbol\",\"code\":0,\"name\":\"Apple Inc.\",\"shortName\":\"AAPL\",\"onAirName\":\"Apple Inc.\",\"altName\":\"Apple Inc.\",\"last\":\"326.63\",\"last_timedate\":\"1:19 PM EST\",\"last_time\":\"2026-12-16T13:19:46.017-0500\",\"changetype\":\"DOWN\",\"type\":\"STOCK\",\"subType\":\"Common Stock\",\"exchange\":\"NASDAQ\",\"source\":\"Last NYSE, VOL From CTA\",\"open\":\"326.58\",\"high\":\"327.55\",\"low\":\"323.20\",\"change\":\"-1.05\",\"change_pct\":\"-0.32%\",\"currencyCode\":\"USD\",\"volume\":\"20,730,160\",\"volume_alt\":\"20.7M\",\"provider\":\"CNBC QUOTE CACHE\",\"previous_day_closing\":\"327.68\",\"altSymbol\":\"AAPL.O\",\"realTime\":\"true\",\"curmktstatus\":\"REG_MKT\",\"pe\":\"36.40\",\"mktcapView\":\"4.747T\",\"divide",
+   "largo": 1865,
+   "inicio": "{\"FormattedQuoteResult\":{\"FormattedQuote\":[{\"symbol\":\"AAPL\",\"symbolType\":\"symbol\",\"code\":0,\"name\":\"Apple Inc.\",\"shortName\":\"AAPL\",\"onAirName\":\"Apple Inc.\",\"altName\":\"Apple Inc.\",\"last\":\"325.35\",\"last_timedate\":\"9:36 AM EST\",\"last_time\":\"2026-12-17T09:36:56.856-0500\",\"changetype\":\"DOWN\",\"type\":\"STOCK\",\"subType\":\"Common Stock\",\"exchange\":\"NASDAQ\",\"source\":\"Last NASDAQ LS, VOL From CTA\",\"open\":\"326.05\",\"high\":\"326.95\",\"low\":\"324.96\",\"change\":\"-1.22\",\"change_pct\":\"-0.37%\",\"currencyCode\":\"USD\",\"volume\":\"2,122,145\",\"volume_alt\":\"2.1M\",\"provider\":\"CNBC QUOTE CACHE\",\"previous_day_closing\":\"326.57\",\"altSymbol\":\"AAPL.O\",\"realTime\":\"true\",\"curmktstatus\":\"REG_MKT\",\"pe\":\"36.25\",\"mktcapView\":\"4.728T\",\"div",
    "atributos": [],
    "tiene_consent": false
   },
   "nasdaq": {
    "status": 200,
    "url": "https://api.nasdaq.com/api/quote/AAPL/info?assetclass=stocks",
-   "largo": 1184,
-   "inicio": "{\"data\":{\"symbol\":\"AAPL\",\"companyName\":\"Apple Inc. Common Stock\",\"stockType\":\"Common Stock\",\"exchange\":\"NASDAQ-GS\",\"isNasdaqListed\":true,\"isNasdaq100\":true,\"isHeld\":false,\"primaryData\":{\"lastSalePrice\":\"$326.63\",\"netChange\":\"-1.05\",\"percentageChange\":\"-0.32%\",\"deltaIndicator\":\"down\",\"lastTradeTimest",
+   "largo": 1181,
+   "inicio": "{\"data\":{\"symbol\":\"AAPL\",\"companyName\":\"Apple Inc. Common Stock\",\"stockType\":\"Common Stock\",\"exchange\":\"NASDAQ-GS\",\"isNasdaqListed\":true,\"isNasdaq100\":true,\"isHeld\":false,\"primaryData\":{\"lastSalePrice\":\"$325.28\",\"netChange\":\"-1.29\",\"percentageChange\":\"-0.40%\",\"deltaIndicator\":\"down\",\"lastTradeTimest",
    "atributos": [],
    "tiene_consent": false
   },
   "stockanalysis": {
    "status": 200,
    "url": "https://stockanalysis.com/stocks/aapl/",
-   "largo": 152262,
+   "largo": 151760,
    "inicio": "<!doctype html>\n<html lang=\"en\">\n\t<head>\n\t\t<meta charset=\"utf-8\" />\n\t\t<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n\t\t<!-- Stop iOS Safari turning numbers into phone links: it rewrites the server HTML before Svelte\n\t\t     hydrates it, a hydration mismatch (STO-3675) -->\n\t\t<m",
    "contexto": [
-    "s-end space-x-2 xs:space-x-3 bp:space-x-5\"><div><div class=\"text-4xl font-bold transition-colors duration-300 inline-block\">326.58</div> <!----><div class=\"font-semibold inline-block text-2xl text-red-vivid\">-1.10 (-0.34%)</div>",
-    "-default\">Price Target</div> <div class=\"mb-0.5 text-center text-4xl font-semibold text-green-vivid\"><!--[0-->$350.33<!--]--></div> <!--[0--><div class=\"mb-1.5 text-center text-xl\">(7.27% upside)</div><!--]--> <!--[0--><div clas"
+    "s-end space-x-2 xs:space-x-3 bp:space-x-5\"><div><div class=\"text-4xl font-bold transition-colors duration-300 inline-block\">325.30</div> <!----><div class=\"font-semibold inline-block text-2xl text-red-vivid\">-1.27 (-0.39%)</div>",
+    "-default\">Price Target</div> <div class=\"mb-0.5 text-center text-4xl font-semibold text-green-vivid\"><!--[0-->$350.33<!--]--></div> <!--[0--><div class=\"mb-1.5 text-center text-xl\">(7.69% upside)</div><!--]--> <!--[0--><div clas"
    ],
    "atributos": [],
    "tiene_consent": false
@@ -65,7 +65,7 @@
    "status": 401,
    "url": "https://www.marketwatch.com/investing/stock/aapl",
    "largo": 459,
-   "inicio": "{\"url\":\"https://geo.captcha-delivery.com/interstitial/?initialCid=AHrlqAAAAAMAvWSdf5ZzUckAgFWYzg==&cid=XxBY0RCpgqn8n0~ajYg~z7iH_QeiyYSEnduDIYGY_dfA4_7GvyCuNy7ONqRRZMgkBvuzlUrIFnfTsmwMXX~IaGpsGf5VTg5hP3~bU51twh3MkQHHmMrEB~i4btnKtTGs&referer=http%3A%2F%2Fwww.marketwatch.com%2Finvesting%2Fstock%2Faapl&",
+   "inicio": "{\"url\":\"https://geo.captcha-delivery.com/interstitial/?initialCid=AHrlqAAAAAMA92sRPvLD7FEArIbcIQ==&cid=h6A5~lmnIDzvAqdxmi8mvOOngLA_tXDLcOIjVHERatosyFvuDCJgybCdpu0Js25FvJlQqeGLbP9OYbiVt6qUrERsynFq5oWptW30IBDNVXCj0QbGlCUo_OYh~cV703lm&referer=http%3A%2F%2Fwww.marketwatch.com%2Finvesting%2Fstock%2Faapl&",
    "atributos": [],
    "tiene_consent": false
   },
@@ -73,7 +73,7 @@
    "status": 200,
    "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=AIR-FR&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1",
    "largo": 1371,
-   "inicio": "{\"FormattedQuoteResult\":{\"FormattedQuote\":[{\"symbol\":\"AIR-FR\",\"symbolType\":\"symbol\",\"code\":0,\"name\":\"Airbus SE\",\"shortName\":\"AIR\",\"onAirName\":\"Airbus SE\",\"altName\":\"Airbus SE\",\"last\":\"195.72\",\"last_timedate\":\"5:35 PM CET\",\"last_time\":\"2026-12-16T17:35:21.000+0100\",\"changetype\":\"DOWN\",\"type\":\"STOCK\",\"subType\":\"Common Stock\",\"exchange\":\"Euronext Paris\",\"source\":\"Exchange\",\"open\":\"197.08\",\"high\":\"199.08\",\"low\":\"194.48\",\"change\":\"-4.38\",\"change_pct\":\"-2.19%\",\"currencyCode\":\"EUR\",\"volume\":\"1,538,623\",\"volume_alt\":\"1.5M\",\"provider\":\"CNBC Quote Cache\",\"previous_day_closing\":\"200.10\",\"altSymbol\":\"AIR.PA\",\"realTime\":\"false\",\"curmktstatus\":\"REG_MKT\",\"pe\":\"25.02\",\"mktcapView\":\"155.066B\",\"dividend\":\"3.2",
+   "inicio": "{\"FormattedQuoteResult\":{\"FormattedQuote\":[{\"symbol\":\"AIR-FR\",\"symbolType\":\"symbol\",\"code\":0,\"name\":\"Airbus SE\",\"shortName\":\"AIR\",\"onAirName\":\"Airbus SE\",\"altName\":\"Airbus SE\",\"last\":\"194.52\",\"last_timedate\":\"3:22 PM CET\",\"last_time\":\"2026-12-17T15:22:05.000+0100\",\"changetype\":\"DOWN\",\"type\":\"STOCK\",\"subType\":\"Common Stock\",\"exchange\":\"Euronext Paris\",\"source\":\"Exchange\",\"open\":\"197.18\",\"high\":\"197.26\",\"low\":\"193.12\",\"change\":\"-1.20\",\"change_pct\":\"-0.61%\",\"currencyCode\":\"EUR\",\"volume\":\"235,162\",\"volume_alt\":\"235.2K\",\"provider\":\"CNBC Quote Cache\",\"previous_day_closing\":\"195.72\",\"altSymbol\":\"AIR.PA\",\"realTime\":\"false\",\"curmktstatus\":\"REG_MKT\",\"pe\":\"24.87\",\"mktcapView\":\"154.115B\",\"dividend\":\"3.2",
    "atributos": [],
    "tiene_consent": false
   },
@@ -81,7 +81,7 @@
    "status": 200,
    "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=AENA-ES&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1",
    "largo": 1299,
-   "inicio": "{\"FormattedQuoteResult\":{\"FormattedQuote\":[{\"symbol\":\"AENA-ES\",\"symbolType\":\"symbol\",\"code\":0,\"name\":\"Aena SME SA\",\"shortName\":\"AENA\",\"onAirName\":\"AENA SA\",\"altName\":\"Aena SME SA\",\"last\":\"27.86\",\"last_timedate\":\"5:35 PM CET\",\"last_time\":\"2026-12-16T17:35:05.000+0100\",\"changetype\":\"DOWN\",\"type\":\"STOCK\",\"subType\":\"Common Stock\",\"exchange\":\"Mercado Continuo\",\"source\":\"Exchange\",\"open\":\"28.26\",\"high\":\"28.28\",\"low\":\"27.78\",\"change\":\"-0.54\",\"change_pct\":\"-1.90%\",\"currencyCode\":\"EUR\",\"volume\":\"1,507,592\",\"volume_alt\":\"1.5M\",\"provider\":\"CNBC Quote Cache\",\"previous_day_closing\":\"28.40\",\"altSymbol\":\"AENA.MC\",\"realTime\":\"false\",\"curmktstatus\":\"REG_MKT\",\"pe\":\"17.92\",\"mktcapView\":\"41.79B\",\"dividend\":\"1.0",
+   "inicio": "{\"FormattedQuoteResult\":{\"FormattedQuote\":[{\"symbol\":\"AENA-ES\",\"symbolType\":\"symbol\",\"code\":0,\"name\":\"Aena SME SA\",\"shortName\":\"AENA\",\"onAirName\":\"AENA SA\",\"altName\":\"Aena SME SA\",\"last\":\"27.70\",\"last_timedate\":\"3:19 PM CET\",\"last_time\":\"2026-12-17T15:19:02.000+0100\",\"changetype\":\"DOWN\",\"type\":\"STOCK\",\"subType\":\"Common Stock\",\"exchange\":\"Mercado Continuo\",\"source\":\"Exchange\",\"open\":\"27.94\",\"high\":\"27.96\",\"low\":\"27.66\",\"change\":\"-0.16\",\"change_pct\":\"-0.57%\",\"currencyCode\":\"EUR\",\"volume\":\"182,946\",\"volume_alt\":\"182.9K\",\"provider\":\"CNBC Quote Cache\",\"previous_day_closing\":\"27.86\",\"altSymbol\":\"AENA.MC\",\"realTime\":\"false\",\"curmktstatus\":\"REG_MKT\",\"pe\":\"17.82\",\"mktcapView\":\"41.55B\",\"dividend\":\"1.0",
    "atributos": [],
    "tiene_consent": false
   },
@@ -89,7 +89,7 @@
    "status": 200,
    "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=KRI-GR&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1",
    "largo": 1395,
-   "inicio": "{\"FormattedQuoteResult\":{\"FormattedQuote\":[{\"symbol\":\"KRI-GR\",\"symbolType\":\"symbol\",\"code\":0,\"name\":\"KRI-KRI Milk Industry S.A.\",\"shortName\":\"KRI\",\"onAirName\":\"KRI-KRI Milk Industry S.A.\",\"altName\":\"KRI-KRI Milk Industry S.A.\",\"last\":\"41.40\",\"last_timedate\":\"5:10 PM EET\",\"last_time\":\"2026-12-16T17:10:03.493+0200\",\"changetype\":\"UP\",\"type\":\"STOCK\",\"subType\":\"Common Stock\",\"exchange\":\"Athens Stock Exchange\",\"source\":\"Exchange\",\"open\":\"40.15\",\"high\":\"41.95\",\"low\":\"40.15\",\"change\":\"+0.20\",\"change_pct\":\"+0.49%\",\"currencyCode\":\"EUR\",\"volume\":\"29,333\",\"volume_alt\":\"29.3K\",\"provider\":\"CNBC Quote Cache\",\"previous_day_closing\":\"41.20\",\"altSymbol\":\"KRIr.AT\",\"realTime\":\"false\",\"curmktstatus\":\"REG_MKT\",\"p",
+   "inicio": "{\"FormattedQuoteResult\":{\"FormattedQuote\":[{\"symbol\":\"KRI-GR\",\"symbolType\":\"symbol\",\"code\":0,\"name\":\"KRI-KRI Milk Industry S.A.\",\"shortName\":\"KRI\",\"onAirName\":\"KRI-KRI Milk Industry S.A.\",\"altName\":\"KRI-KRI Milk Industry S.A.\",\"last\":\"41.80\",\"last_timedate\":\"4:21 PM EET\",\"last_time\":\"2026-12-17T16:21:49.442+0200\",\"changetype\":\"UP\",\"type\":\"STOCK\",\"subType\":\"Common Stock\",\"exchange\":\"Athens Stock Exchange\",\"source\":\"Exchange\",\"open\":\"41.20\",\"high\":\"42.20\",\"low\":\"41.20\",\"change\":\"+0.40\",\"change_pct\":\"+0.97%\",\"currencyCode\":\"EUR\",\"volume\":\"23,570\",\"volume_alt\":\"23.6K\",\"provider\":\"CNBC Quote Cache\",\"previous_day_closing\":\"41.40\",\"altSymbol\":\"KRIr.AT\",\"realTime\":\"false\",\"curmktstatus\":\"REG_MKT\",\"p",
    "atributos": [],
    "tiene_consent": false
   },
@@ -97,7 +97,7 @@
    "status": 200,
    "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=2330-TW&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1",
    "largo": 1436,
-   "inicio": "{\"FormattedQuoteResult\":{\"FormattedQuote\":[{\"symbol\":\"2330-TW\",\"symbolType\":\"symbol\",\"code\":0,\"name\":\"Taiwan Semiconductor Manufacturing Company Limited\",\"shortName\":\"2330\",\"onAirName\":\"Taiwan Semiconductor Manufacturing Company Limited\",\"altName\":\"Taiwan Semiconductor Manufacturing Company Limited\",\"last\":\"2,020.00\",\"last_timedate\":\"2:30 PM CTT\",\"last_time\":\"2026-12-16T14:30:00.000+0800\",\"changetype\":\"UP\",\"type\":\"STOCK\",\"subType\":\"Common Stock\",\"exchange\":\"Taiwan Stock Exchange\",\"source\":\"Exchange\",\"open\":\"1,980.00\",\"high\":\"2,025.00\",\"low\":\"1,960.00\",\"change\":\"+20.00\",\"change_pct\":\"+1.00%\",\"currencyCode\":\"TWD\",\"volume\":\"41,136,712\",\"volume_alt\":\"41.1M\",\"provider\":\"CNBC Quote Cache\",\"previou",
+   "inicio": "{\"FormattedQuoteResult\":{\"FormattedQuote\":[{\"symbol\":\"2330-TW\",\"symbolType\":\"symbol\",\"code\":0,\"name\":\"Taiwan Semiconductor Manufacturing Company Limited\",\"shortName\":\"2330\",\"onAirName\":\"Taiwan Semiconductor Manufacturing Company Limited\",\"altName\":\"Taiwan Semiconductor Manufacturing Company Limited\",\"last\":\"2,090.00\",\"last_timedate\":\"2:30 PM CTT\",\"last_time\":\"2026-12-17T14:30:00.000+0800\",\"changetype\":\"UP\",\"type\":\"STOCK\",\"subType\":\"Common Stock\",\"exchange\":\"Taiwan Stock Exchange\",\"source\":\"Exchange\",\"open\":\"2,080.00\",\"high\":\"2,105.00\",\"low\":\"2,060.00\",\"change\":\"+70.00\",\"change_pct\":\"+3.47%\",\"currencyCode\":\"TWD\",\"volume\":\"34,041,689\",\"volume_alt\":\"34.0M\",\"provider\":\"CNBC Quote Cache\",\"previou",
    "atributos": [],
    "tiene_consent": false
   },
@@ -105,7 +105,7 @@
    "status": 200,
    "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=3750-HK&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1",
    "largo": 1443,
-   "inicio": "{\"FormattedQuoteResult\":{\"FormattedQuote\":[{\"symbol\":\"3750-HK\",\"symbolType\":\"symbol\",\"code\":0,\"name\":\"Contemporary Amperex Technology Co., Limited\",\"shortName\":\"3750\",\"onAirName\":\"Contemporary Amperex Technology Co., Limited\",\"altName\":\"Contemporary Amperex Technology Co., Limited\",\"last\":\"297.60\",\"last_timedate\":\"4:08 PM CTT\",\"last_time\":\"2026-12-16T16:08:24.000+0800\",\"changetype\":\"UP\",\"type\":\"STOCK\",\"subType\":\"Common Stock\",\"exchange\":\"Hong Kong Stock Exchange\",\"source\":\"Exchange\",\"open\":\"290.20\",\"high\":\"299.40\",\"low\":\"288.00\",\"change\":\"+2.60\",\"change_pct\":\"+0.88%\",\"currencyCode\":\"HKD\",\"volume\":\"1,961,112\",\"volume_alt\":\"2.0M\",\"provider\":\"CNBC Quote Cache\",\"previous_day_closing\":\"295.00\",\"a",
+   "inicio": "{\"FormattedQuoteResult\":{\"FormattedQuote\":[{\"symbol\":\"3750-HK\",\"symbolType\":\"symbol\",\"code\":0,\"name\":\"Contemporary Amperex Technology Co., Limited\",\"shortName\":\"3750\",\"onAirName\":\"Contemporary Amperex Technology Co., Limited\",\"altName\":\"Contemporary Amperex Technology Co., Limited\",\"last\":\"302.80\",\"last_timedate\":\"4:09 PM CTT\",\"last_time\":\"2026-12-17T16:09:08.000+0800\",\"changetype\":\"UP\",\"type\":\"STOCK\",\"subType\":\"Common Stock\",\"exchange\":\"Hong Kong Stock Exchange\",\"source\":\"Exchange\",\"open\":\"299.00\",\"high\":\"306.60\",\"low\":\"297.60\",\"change\":\"+5.20\",\"change_pct\":\"+1.75%\",\"currencyCode\":\"HKD\",\"volume\":\"2,519,881\",\"volume_alt\":\"2.5M\",\"provider\":\"CNBC Quote Cache\",\"previous_day_closing\":\"297.60\",\"a",
    "atributos": [],
    "tiene_consent": false
   },
@@ -113,34 +113,34 @@
    "status": 200,
    "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=300750-CN&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1",
    "largo": 1135,
-   "inicio": "{\"FormattedQuoteResult\":{\"FormattedQuote\":[{\"symbol\":\"300750-CN\",\"symbolType\":\"symbol\",\"code\":0,\"name\":\"Contemporary Amperex Technology Co., Limited\",\"shortName\":\"300750\",\"onAirName\":\"Contemporary Amperex Technology Co., Limited\",\"altName\":\"Contemporary Amperex Technology Co., Limited\",\"last\":\"206.16\",\"last_timedate\":\"3:00 PM CTT\",\"last_time\":\"2026-12-16T15:00:00.000+0800\",\"changetype\":\"UP\",\"type\":\"STOCK\",\"subType\":\"Common Stock\",\"exchange\":\"Shenzhen Stock Exchange\",\"source\":\"Exchange\",\"open\":\"204.20\",\"high\":\"207.99\",\"low\":\"202.89\",\"change\":\"+0.86\",\"change_pct\":\"+0.42%\",\"currencyCode\":\"CNY\",\"volume\":\"29,877,216\",\"volume_alt\":\"29.9M\",\"provider\":\"CNBC Quote Cache\",\"previous_day_closing\":\"205.3",
+   "inicio": "{\"FormattedQuoteResult\":{\"FormattedQuote\":[{\"symbol\":\"300750-CN\",\"symbolType\":\"symbol\",\"code\":0,\"name\":\"Contemporary Amperex Technology Co., Limited\",\"shortName\":\"300750\",\"onAirName\":\"Contemporary Amperex Technology Co., Limited\",\"altName\":\"Contemporary Amperex Technology Co., Limited\",\"last\":\"206.73\",\"last_timedate\":\"3:00 PM CTT\",\"last_time\":\"2026-12-17T15:00:00.000+0800\",\"changetype\":\"UP\",\"type\":\"STOCK\",\"subType\":\"Common Stock\",\"exchange\":\"Shenzhen Stock Exchange\",\"source\":\"Exchange\",\"open\":\"207.00\",\"high\":\"209.66\",\"low\":\"205.48\",\"change\":\"+0.57\",\"change_pct\":\"+0.28%\",\"currencyCode\":\"CNY\",\"volume\":\"27,039,936\",\"volume_alt\":\"27.0M\",\"provider\":\"CNBC Quote Cache\",\"previous_day_closing\":\"206.1",
    "atributos": [],
    "tiene_consent": false
   },
   "cnbc_IDR-ES": {
    "status": 200,
    "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=IDR-ES&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1",
-   "largo": 1316,
-   "inicio": "{\"FormattedQuoteResult\":{\"FormattedQuote\":[{\"symbol\":\"IDR-ES\",\"symbolType\":\"symbol\",\"code\":0,\"name\":\"Indra Sistemas SA\",\"shortName\":\"IDR\",\"onAirName\":\"Indra Sistemas SA\",\"altName\":\"Indra Sistemas SA\",\"last\":\"66.12\",\"last_timedate\":\"5:36 PM CET\",\"last_time\":\"2026-12-16T17:36:18.000+0100\",\"changetype\":\"DOWN\",\"type\":\"STOCK\",\"subType\":\"Common Stock\",\"exchange\":\"Mercado Continuo\",\"source\":\"Exchange\",\"open\":\"68.14\",\"high\":\"69.60\",\"low\":\"66.12\",\"change\":\"-2.02\",\"change_pct\":\"-2.96%\",\"currencyCode\":\"EUR\",\"volume\":\"1,154,435\",\"volume_alt\":\"1.2M\",\"provider\":\"CNBC Quote Cache\",\"previous_day_closing\":\"68.14\",\"altSymbol\":\"IDR.MC\",\"realTime\":\"false\",\"curmktstatus\":\"REG_MKT\",\"pe\":\"23.22\",\"mktcapView\":\"11.6",
+   "largo": 1315,
+   "inicio": "{\"FormattedQuoteResult\":{\"FormattedQuote\":[{\"symbol\":\"IDR-ES\",\"symbolType\":\"symbol\",\"code\":0,\"name\":\"Indra Sistemas SA\",\"shortName\":\"IDR\",\"onAirName\":\"Indra Sistemas SA\",\"altName\":\"Indra Sistemas SA\",\"last\":\"66.30\",\"last_timedate\":\"3:22 PM CET\",\"last_time\":\"2026-12-17T15:22:05.000+0100\",\"changetype\":\"UP\",\"type\":\"STOCK\",\"subType\":\"Common Stock\",\"exchange\":\"Mercado Continuo\",\"source\":\"Exchange\",\"open\":\"67.00\",\"high\":\"67.26\",\"low\":\"66.28\",\"change\":\"+0.18\",\"change_pct\":\"+0.27%\",\"currencyCode\":\"EUR\",\"volume\":\"215,070\",\"volume_alt\":\"215.1K\",\"provider\":\"CNBC Quote Cache\",\"previous_day_closing\":\"66.12\",\"altSymbol\":\"IDR.MC\",\"realTime\":\"false\",\"curmktstatus\":\"REG_MKT\",\"pe\":\"23.28\",\"mktcapView\":\"11.712",
    "atributos": [],
    "tiene_consent": false
   },
   "cnbc_SAF-FR": {
    "status": 200,
    "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=SAF-FR&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1",
-   "largo": 1352,
-   "inicio": "{\"FormattedQuoteResult\":{\"FormattedQuote\":[{\"symbol\":\"SAF-FR\",\"symbolType\":\"symbol\",\"code\":0,\"name\":\"Safran SA\",\"shortName\":\"SAF\",\"onAirName\":\"Safran SA\",\"altName\":\"Safran SA\",\"last\":\"307.30\",\"last_timedate\":\"5:35 PM CET\",\"last_time\":\"2026-12-16T17:35:26.000+0100\",\"changetype\":\"DOWN\",\"type\":\"STOCK\",\"subType\":\"Common Stock\",\"exchange\":\"Euronext Paris\",\"source\":\"Exchange\",\"open\":\"311.30\",\"high\":\"312.40\",\"low\":\"306.40\",\"change\":\"-7.70\",\"change_pct\":\"-2.44%\",\"currencyCode\":\"EUR\",\"volume\":\"650,271\",\"volume_alt\":\"650.3K\",\"provider\":\"CNBC Quote Cache\",\"previous_day_closing\":\"315.00\",\"altSymbol\":\"SAF.PA\",\"realTime\":\"false\",\"curmktstatus\":\"REG_MKT\",\"pe\":\"32.99\",\"mktcapView\":\"128.557B\",\"dividend\":\"3.3",
+   "largo": 1350,
+   "inicio": "{\"FormattedQuoteResult\":{\"FormattedQuote\":[{\"symbol\":\"SAF-FR\",\"symbolType\":\"symbol\",\"code\":0,\"name\":\"Safran SA\",\"shortName\":\"SAF\",\"onAirName\":\"Safran SA\",\"altName\":\"Safran SA\",\"last\":\"309.30\",\"last_timedate\":\"3:22 PM CET\",\"last_time\":\"2026-12-17T15:22:05.000+0100\",\"changetype\":\"UP\",\"type\":\"STOCK\",\"subType\":\"Common Stock\",\"exchange\":\"Euronext Paris\",\"source\":\"Exchange\",\"open\":\"308.40\",\"high\":\"310.90\",\"low\":\"307.20\",\"change\":\"+2.00\",\"change_pct\":\"+0.65%\",\"currencyCode\":\"EUR\",\"volume\":\"111,201\",\"volume_alt\":\"111.2K\",\"provider\":\"CNBC Quote Cache\",\"previous_day_closing\":\"307.30\",\"altSymbol\":\"SAF.PA\",\"realTime\":\"false\",\"curmktstatus\":\"REG_MKT\",\"pe\":\"33.21\",\"mktcapView\":\"128.153B\",\"dividend\":\"3.35\"",
    "atributos": [],
    "tiene_consent": false
   },
   "sa_epa/AIR": {
    "status": 200,
    "url": "https://stockanalysis.com/quote/epa/AIR/",
-   "largo": 144704,
+   "largo": 146195,
    "inicio": "<!doctype html>\n<html lang=\"en\">\n\t<head>\n\t\t<meta charset=\"utf-8\" />\n\t\t<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n\t\t<!-- Stop iOS Safari turning numbers into phone links: it rewrites the server HTML before Svelte\n\t\t     hydrates it, a hydration mismatch (STO-3675) -->\n\t\t<m",
    "contexto": [
-    "s-end space-x-2 xs:space-x-3 bp:space-x-5\"><div><div class=\"text-4xl font-bold transition-colors duration-300 inline-block\">195.72</div> <!----><div class=\"font-semibold inline-block text-2xl text-red-vivid\">-4.38 (-2.19%)</div>",
-    "-default\">Price Target</div> <div class=\"mb-0.5 text-center text-4xl font-semibold text-green-vivid\"><!--[0-->€233.17<!--]--></div> <!--[0--><div class=\"mb-1.5 text-center text-xl\">(19.13% upside)</div><!--]--> <!--[0--><div cla"
+    "s-end space-x-2 xs:space-x-3 bp:space-x-5\"><div><div class=\"text-4xl font-bold transition-colors duration-300 inline-block\">194.56</div> <!----><div class=\"font-semibold inline-block text-2xl text-red-vivid\">-1.16 (-0.59%)</div>",
+    "-default\">Price Target</div> <div class=\"mb-0.5 text-center text-4xl font-semibold text-green-vivid\"><!--[0-->€232.96<!--]--></div> <!--[0--><div class=\"mb-1.5 text-center text-xl\">(19.74% upside)</div><!--]--> <!--[0--><div cla"
    ],
    "atributos": [],
    "tiene_consent": false
@@ -148,11 +148,11 @@
   "sa_bme/AENA": {
    "status": 200,
    "url": "https://stockanalysis.com/quote/bme/AENA/",
-   "largo": 147018,
+   "largo": 146289,
    "inicio": "<!doctype html>\n<html lang=\"en\">\n\t<head>\n\t\t<meta charset=\"utf-8\" />\n\t\t<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n\t\t<!-- Stop iOS Safari turning numbers into phone links: it rewrites the server HTML before Svelte\n\t\t     hydrates it, a hydration mismatch (STO-3675) -->\n\t\t<m",
    "contexto": [
-    "s-end space-x-2 xs:space-x-3 bp:space-x-5\"><div><div class=\"text-4xl font-bold transition-colors duration-300 inline-block\">27.86</div> <!----><div class=\"font-semibold inline-block text-2xl text-red-vivid\">-0.54 (-1.90%)</div><",
-    "-default\">Price Target</div> <div class=\"mb-0.5 text-center text-4xl font-semibold text-green-vivid\"><!--[0-->€27.90<!--]--></div> <!--[0--><div class=\"mb-1.5 text-center text-xl\">(0.14% upside)</div><!--]--> <!--[0--><div class"
+    "s-end space-x-2 xs:space-x-3 bp:space-x-5\"><div><div class=\"text-4xl font-bold transition-colors duration-300 inline-block\">27.70</div> <!----><div class=\"font-semibold inline-block text-2xl text-red-vivid\">-0.16 (-0.57%)</div><",
+    "-default\">Price Target</div> <div class=\"mb-0.5 text-center text-4xl font-semibold text-green-vivid\"><!--[0-->€27.90<!--]--></div> <!--[0--><div class=\"mb-1.5 text-center text-xl\">(0.72% upside)</div><!--]--> <!--[0--><div class"
    ],
    "atributos": [],
    "tiene_consent": false
@@ -160,11 +160,11 @@
   "sa_ath/KRI": {
    "status": 200,
    "url": "https://stockanalysis.com/quote/ath/KRI/",
-   "largo": 147493,
+   "largo": 146760,
    "inicio": "<!doctype html>\n<html lang=\"en\">\n\t<head>\n\t\t<meta charset=\"utf-8\" />\n\t\t<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n\t\t<!-- Stop iOS Safari turning numbers into phone links: it rewrites the server HTML before Svelte\n\t\t     hydrates it, a hydration mismatch (STO-3675) -->\n\t\t<m",
    "contexto": [
-    "s-end space-x-2 xs:space-x-3 bp:space-x-5\"><div><div class=\"text-4xl font-bold transition-colors duration-300 inline-block\">41.40</div> <!----><div class=\"font-semibold inline-block text-2xl text-green-vivid\">+0.20 (0.49%)</div>",
-    "-default\">Price Target</div> <div class=\"mb-0.5 text-center text-4xl font-semibold text-red-vivid\"><!--[0-->€37.73<!--]--></div> <!--[0--><div class=\"mb-1.5 text-center text-xl\">(8.86% downside)</div><!--]--> <!--[0--><div class"
+    "s-end space-x-2 xs:space-x-3 bp:space-x-5\"><div><div class=\"text-4xl font-bold transition-colors duration-300 inline-block\">41.85</div> <!----><div class=\"font-semibold inline-block text-2xl text-green-vivid\">+0.45 (1.09%)</div>",
+    "-default\">Price Target</div> <div class=\"mb-0.5 text-center text-4xl font-semibold text-red-vivid\"><!--[0-->€37.73<!--]--></div> <!--[0--><div class=\"mb-1.5 text-center text-xl\">(9.84% downside)</div><!--]--> <!--[0--><div class"
    ],
    "atributos": [],
    "tiene_consent": false
@@ -172,11 +172,11 @@
   "sa_tpe/2330": {
    "status": 200,
    "url": "https://stockanalysis.com/quote/tpe/2330/",
-   "largo": 141537,
+   "largo": 139464,
    "inicio": "<!doctype html>\n<html lang=\"en\">\n\t<head>\n\t\t<meta charset=\"utf-8\" />\n\t\t<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n\t\t<!-- Stop iOS Safari turning numbers into phone links: it rewrites the server HTML before Svelte\n\t\t     hydrates it, a hydration mismatch (STO-3675) -->\n\t\t<m",
    "contexto": [
-    "s-end space-x-2 xs:space-x-3 bp:space-x-5\"><div><div class=\"text-4xl font-bold transition-colors duration-300 inline-block\">2,020.00</div> <!----><div class=\"font-semibold inline-block text-2xl text-green-vivid\">+20.00 (1.00%)</",
-    "-default\">Price Target</div> <div class=\"mb-0.5 text-center text-4xl font-semibold text-green-vivid\"><!--[0-->$3,423<!--]--></div> <!--[0--><div class=\"mb-1.5 text-center text-xl\">(69.44% upside)</div><!--]--> <!--[0--><div clas"
+    "s-end space-x-2 xs:space-x-3 bp:space-x-5\"><div><div class=\"text-4xl font-bold transition-colors duration-300 inline-block\">2,090.00</div> <!----><div class=\"font-semibold inline-block text-2xl text-green-vivid\">+70.00 (3.47%)</",
+    "-default\">Price Target</div> <div class=\"mb-0.5 text-center text-4xl font-semibold text-green-vivid\"><!--[0-->$3,423<!--]--></div> <!--[0--><div class=\"mb-1.5 text-center text-xl\">(63.77% upside)</div><!--]--> <!--[0--><div clas"
    ],
    "atributos": [],
    "tiene_consent": true
