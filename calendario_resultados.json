@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-17",
+ "generado": "2026-12-18",
  "nota": "Fechas públicas de próximos resultados. confirmada=true: anunciada por la empresa. false: estimada (Nasdaq, o misma presentación del año anterior según la SEC); verifícala en la web de la empresa.",
  "fechas": {
   "CRWD": {
@@ -18,7 +18,7 @@
    "fecha": "2027-03-17",
    "confirmada": false,
    "fuente": "SEC: misma fecha del año anterior",
-   "ultima": "2026-09-30"
+   "ultima": "2026-12-17"
   },
   "TSM": {
    "fecha": "2027-01-14",
@@ -223,7 +223,7 @@
    "ultima": "2026-11-17"
   },
   "FDX": {
-   "fecha": "2026-12-17",
+   "fecha": "2027-03-18",
    "confirmada": false,
    "fuente": "SEC: misma fecha del año anterior",
    "ultima": "2026-10-28"
