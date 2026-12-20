@@ -1,9 +1,9 @@
 {
  "ticker": "AZO",
- "nombre": "AutoZone, Inc.",
+ "nombre": "AUTOZONE INC",
  "cik": "0000866787",
  "divisa": "USD",
- "generado": "2026-12-13T21:38:22.542Z",
+ "generado": "2026-12-20T12:18:13.259Z",
  "fuente": "SEC EDGAR (XBRL, 10-K)",
  "anios": [
   2017,
@@ -272,11 +272,11 @@
   ]
  },
  "ttm": {
-  "fin": "2026-08-29",
-  "ventas": 20338.556,
-  "ebit": 3723.35,
-  "ni_reportado": 2572.777,
-  "da": 684.265
+  "fin": "2026-11-21",
+  "ventas": 20671.461,
+  "ebit": 3838.536,
+  "ni_reportado": 2657.714,
+  "da": 702.466
  },
  "ultimo_ejercicio": {
   "anio": 2026,

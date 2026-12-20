@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-13T21:38:20.164Z",
+ "generado": "2026-12-20T12:18:11.744Z",
  "nota": "Últimos 12 meses (10-Q) y último ejercicio anual (10-K) de la SEC. Solo empresas de EE. UU. con cuentas US-GAAP.",
  "empresas": {
   "ACMR": {
@@ -110,17 +110,17 @@
    }
   },
   "AZO": {
-   "nombre": "AutoZone, Inc.",
+   "nombre": "AUTOZONE INC",
    "ultimo_ejercicio": {
     "anio": 2026,
     "fin": "2026-08-29"
    },
    "ttm": {
-    "fin": "2026-08-29",
-    "ventas": 20338.556,
-    "ebit": 3723.35,
-    "ni_reportado": 2572.777,
-    "da": 684.265
+    "fin": "2026-11-21",
+    "ventas": 20671.461,
+    "ebit": 3838.536,
+    "ni_reportado": 2657.714,
+    "da": 702.466
    },
    "anual": {
     "anios": [
@@ -819,17 +819,17 @@
    }
   },
   "MU": {
-   "nombre": "Micron Technology, Inc.",
+   "nombre": "MICRON TECHNOLOGY INC",
    "ultimo_ejercicio": {
     "anio": 2026,
     "fin": "2026-09-03"
    },
    "ttm": {
-    "fin": "2026-09-03",
-    "ventas": 133188,
-    "ebit": 99340,
-    "ni_reportado": 84969,
-    "da": 9503
+    "fin": "2026-12-03",
+    "ventas": 183158,
+    "ebit": 145967,
+    "ni_reportado": 126940,
+    "da": 9886
    },
    "anual": {
     "anios": [

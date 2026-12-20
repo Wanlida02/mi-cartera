@@ -1,9 +1,9 @@
 {
  "ticker": "MU",
- "nombre": "Micron Technology, Inc.",
+ "nombre": "MICRON TECHNOLOGY INC",
  "cik": "0000723125",
  "divisa": "USD",
- "generado": "2026-12-13T21:38:34.176Z",
+ "generado": "2026-12-20T12:18:21.358Z",
  "fuente": "SEC EDGAR (XBRL, 10-K)",
  "anios": [
   2017,
@@ -272,11 +272,11 @@
   ]
  },
  "ttm": {
-  "fin": "2026-09-03",
-  "ventas": 133188,
-  "ebit": 99340,
-  "ni_reportado": 84969,
-  "da": 9503
+  "fin": "2026-12-03",
+  "ventas": 183158,
+  "ebit": 145967,
+  "ni_reportado": 126940,
+  "da": 9886
  },
  "ultimo_ejercicio": {
   "anio": 2026,
