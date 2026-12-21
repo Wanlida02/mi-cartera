@@ -549,15 +549,24 @@
       '<div class="tw"><table class="tbl"><thead><tr><th>Línea</th>' + an.map(a => '<th>' + a + '</th>').join('') + '<th>Origen</th></tr></thead><tbody>' +
       linesOf(f).map(([k, n]) => '<tr><td style="min-width:150px">' + esc(n) + '</td>' + an.map((a, j) => '<td>' + numIn('class="hc" data-k="' + k + '" data-j="' + j + '" style="min-width:78px"', h[k] && h[k][j]) + '</td>').join('') + '<td><select data-cf="' + k + '">' + CR.map(([c, t]) => '<option value="' + c + '"' + ((f.conf || {})[k] === c ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></td></tr>').join('') + '</tbody></table></div>' +
       '<div class="acts"><button class="btn sec" data-a="cerrar">Cancelar</button><button class="btn" id="v-ds">Guardar</button></div>', dd => {
-      dd.querySelector('#v-ds').onclick = () => {
+      /* Lo cambiado no se pierde: si cierras con la ✕, «atrás» o fuera de la ventana (o sales de la app) con cambios, se guardan solos (con Deshacer).
+         Solo «Cancelar» los descarta. */
+      let sucio = false, hecho = false;
+      dd.addEventListener('input', e => { if (e.target.closest('.dlg-in')) sucio = true; }); dd.addEventListener('change', e => { if (e.target.closest('.dlg-in')) sucio = true; });
+      const canc = dd.querySelector('.acts [data-a="cerrar"]'); if (canc) canc.addEventListener('click', () => { hecho = true; }, true);
+      const alCerrar = () => { U.alOcultar = (U.alOcultar || []).filter(x => x !== alOcultar); if (hecho || !sucio) return; hecho = true; U.conDeshacer(() => guardarDatos('Cambios guardados al cerrar')); };
+      const alOcultar = () => { if (!hecho && sucio) { hecho = true; U.conDeshacer(() => guardarDatos('Cambios guardados')); } };
+      dd.addEventListener('close', alCerrar, { once: true }); U.alOcultar = (U.alOcultar || []).concat([alOcultar]);
+      const guardarDatos = msg => {
         const tkNuevo = (U.val('v-tk') || sel).trim().toUpperCase();
-        if (tkNuevo !== sel) { if (!L.tickerValido(tkNuevo)) return U.toast('Ticker no válido: letras, números, punto o guion (ej. NRO.PA)'); if (D().fichas[tkNuevo] || (D().cribado || {})[tkNuevo]) return U.toast('Ya existe el ticker ' + tkNuevo); }
+        if (tkNuevo !== sel) { if (!L.tickerValido(tkNuevo)) return { ok: false, msg: 'Ticker no válido: letras, números, punto o guion (ej. NRO.PA)' }; if (D().fichas[tkNuevo] || (D().cribado || {})[tkNuevo]) return { ok: false, msg: 'Ya existe el ticker ' + tkNuevo }; }
         const g = clone(f); g.nombre = U.val('v-nom') || g.nombre; const dy = parseFloat(U.val('v-div').replace(',', '.')); if (isFinite(dy)) g.dividend_yield = dy / 100; else delete g.dividend_yield;
         dd.querySelectorAll('.hc').forEach(el => { const k = el.dataset.k, j = +el.dataset.j, v = el.value.trim() === '' ? null : parseFloat(el.value.replace(',', '.')); if (!g.hist[k]) g.hist[k] = an.map(() => null); g.hist[k][j] = isFinite(v) ? v : null; });
         g.conf = g.conf || {}; dd.querySelectorAll('[data-cf]').forEach(el => { g.conf[el.dataset.cf] = el.value; });
         g.fecha_datos = hoy(); delete g._borrador; D().fichas[sel] = g;
-        if (tkNuevo !== sel) { const viejo = sel, r = L.renombrarTicker(D(), viejo, tkNuevo); if (!r.ok) return U.toast(r.error); sel = tkNuevo; if (U.tickerRenombrado) U.tickerRenombrado(viejo, tkNuevo); simboloRenombrado(viejo, tkNuevo); return U.guardar({ ok: true, msg: 'Ticker cambiado: ' + viejo + ' → ' + tkNuevo }); }
-        U.guardar({ ok: true, msg: 'Datos guardados' }); };
+        if (tkNuevo !== sel) { const viejo = sel, r = L.renombrarTicker(D(), viejo, tkNuevo); if (!r.ok) return { ok: false, msg: r.error }; sel = tkNuevo; if (U.tickerRenombrado) U.tickerRenombrado(viejo, tkNuevo); simboloRenombrado(viejo, tkNuevo); return { ok: true, msg: 'Ticker cambiado: ' + viejo + ' → ' + tkNuevo }; }
+        return { ok: true, msg: msg || 'Datos guardados' }; };
+      dd.querySelector('#v-ds').onclick = () => { hecho = true; const r = guardarDatos(); if (!r || !r.ok) { hecho = false; return U.toast((r && r.msg) || 'No se pudo guardar'); } U.guardar(r); };
     });
   }
   const KEYS = f => linesOf(f).map(x => x[0]);
