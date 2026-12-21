@@ -421,7 +421,7 @@
       if (v.noSoportado || v.error) return '<div class="row click" data-v="abrir" data-k="' + esc(k) + '"><div class="main"><div class="name">' + esc(v.nombre) + extra + '</div><div class="meta">' + esc(k) + (v.incompleta ? ' · <span class="pill warn">ficha incompleta</span> faltan ' + esc(v.incompleta.join(', ')) : v.error ? ' · error: ' + esc(v.error) : ' · tipo sin método') + '</div></div></div>';
       return '<div class="row click" data-v="abrir" data-k="' + esc(k) + '"><div class="main"><div class="name">' + esc(v.nombre) + extra + calPill(k) + (v.graves ? ' <span class="pill warn">datos dudosos</span>' : '') + ((secDe(k, d.fichas[k]) || {}).nuevo ? ' <span class="pill">ejercicio ' + secDe(k, d.fichas[k]).nuevo + ' publicado</span>' : '') + '</div>' +
         '<div class="meta">' + esc(k) + ' · ' + nf(v.precio, 2) + ' ' + esc(v.divisa) + (v.entrada ? ' · entrada ' + nf(v.entrada, 2) : '') + '</div></div>' +
-        '<div class="num"><span class="pill ' + tono(v.ref, a) + '">' + (v.ref == null ? '—' : pc(v.ref)) + '</span><div class="meta">anual · 5 años</div></div></div>';
+        '<div class="num"><span class="pill ' + tono(v.ref, a) + '">' + (v.ref == null ? '—' : pc(v.ref)) + '</span><div class="meta">anual · 5 años' + (v.refUsuario != null ? '<br>tu PER ' + nf(v.perUsuario, 0) + ': <b>' + pc(v.refUsuario) + '</b>' : '') + '</div></div></div>';
     };
     grupos.forEach(([g, t, ayuda]) => {
       const rows = filas.filter(x => grupoDe(x) === g).sort((x, y) => (y.v.ref == null ? -9 : y.v.ref) - (x.v.ref == null ? -9 : x.v.ref));
@@ -438,6 +438,15 @@
   /* ───── Detalle ───── */
   const sec = (id, t, cnt, body) => '<details class="card sec2" data-v-sec="' + id + '"' + (abiertos[id] ? ' open' : '') + '><summary><b>' + t + '</b> <span class="mut small">' + (cnt || '') + '</span></summary>' + body + '</details>';
   const esManual = (f, s, k) => !!(f && f.escenarios && f.escenarios[s] && isN(f.escenarios[s][k]));
+  /* «Tu PER»: un campo; si tiene valor, segunda lectura con ese PER de salida (resto de múltiplos en proporción) junto a la del sistema */
+  function tuPerHtml(f, sc0, cons) {
+    const fd = D().fichas[sel], A = D().ajustes; if (!fd || V.esMO(f)) return '';
+    const vu = L.valoracionUsuario(D(), sel, f, sc0), sist = isN(sc0.per) && sc0.per > 0 ? sc0.per : sc0.pfcf, fpS = x => (isN(x) ? String(+x.toFixed(1)).replace('.', ',') : '—');
+    const inp = '<label class="tuper"><span>Tu PER</span><input type="number" inputmode="decimal" step="0.5" min="1" max="100" data-v-peru value="' + (fd.per_usuario && fd.per_usuario.per > 0 ? fd.per_usuario.per : '') + '" placeholder="' + (isN(sist) ? +sist.toFixed(1) : '') + '" aria-label="Tu PER de salida"></label>';
+    if (!vu) return '<div class="tuper-b small">' + inp + '<span class="mut">El sistema sale a PER ' + fpS(sist) + '. Si tras investigar (competidores, perspectivas) crees que es otro, escríbelo y verás también tu valoración.</span></div>';
+    const fp = x => (isN(x) ? String(+x.toFixed(1)).replace('.', ',') : '—'), tn = v => (v == null ? '' : v >= A.objetivo / 100 ? 'ok' : v >= A.minimo / 100 ? 'warn' : 'bad');
+    return '<div class="tuper-b small">' + inp + '<span><b>Con tu PER ' + fp(vu.per) + '</b> (sistema ' + fp(sist) + '): <span class="pill ' + tn(vu.ref) + '">' + pc(vu.ref) + ' anual</span> frente a ' + pc(cons.cagr[5].ref) + '. Objetivo a 5 años ' + (vu.objetivo > 0 ? nf(vu.objetivo, 2) : '—') + '; entrada para tu ' + nf(A.objetivo, 0) + ' %: ' + (vu.entrada ? nf(vu.entrada, 2) : '—') + '; máximo para tu ' + nf(A.minimo, 0) + ' %: ' + (vu.max ? nf(vu.max, 2) : '—') + '. Mismo crecimiento y margen; P/FCF y EV/EBITDA en la misma proporción. Vacía el campo para quitarla.</span></div>';
+  }
   function numIn(attrs, v, step) { return '<input type="number" step="' + (step || 'any') + '" inputmode="decimal" ' + attrs + ' value="' + (isN(v) ? +(+v).toFixed(3) : '') + '">'; }
   function vistaDetalle() {
     const d = D(), a = d.ajustes, f0 = d.fichas[sel]; if (!f0) { sel = null; return vistaLista(); }
@@ -479,6 +488,7 @@
       (vm && vm.sinBeneficio ? ' <b>¿Chollo ahora?</b> No hay lectura: en los últimos 12 meses (hasta ' + esc(vm.doce.fin) + ') el EBIT es negativo.' : '') +
       (vm && !vm.sinBeneficio ? ' <b>¿Chollo ahora?</b> Con las cifras ' + (vm.doce ? 'de los últimos 12 meses (hasta ' + esc(vm.doce.fin) + ')' : 'del último año') + ' a sus múltiplos de siempre valdría ' + nf(vm.valor, 2) + ': cotiza ' + nf(Math.abs(vm.descuento) * 100, 0) + ' % ' + (vm.descuento >= 0 ? 'por debajo' : 'por encima') + '. Lectura a corto plazo: supone que esas cifras se mantienen y el múltiplo vuelve a su media.' +
         (vm.raro ? ' <span class="c-y">Ojo: su múltiplo de siempre es ' + nf(vm.ratioHist, 1) + ' veces el de hoy' + (vm.raro === 'alto' ? ' (años de rampa o de euforia en la media): la lectura exagera el chollo.' : ' (años más baratos en la media): la lectura exagera lo cara.') + '</span>' : '') : '') + '</p>' +
+      tuPerHtml(f, sc.conservador, cons) +
       (sd && sd.doce ? '<p id="v-doce" class="small' + (Math.abs(sd.doce.de) > 0.25 ? ' c-y' : ' mut') + '" style="margin:6px 0 0"><b>Últimos 12 meses</b> (' + esc(sd.doce.fuente === 'SEC' ? 'SEC' : 'IA, sin verificar') + ', hasta ' + esc(sd.doce.fin) + '): ventas ' + nf(sd.doce.ventas, 0) + ' M' + (isN(sd.doce.dv) ? ' (' + (sd.doce.dv >= 0 ? '+' : '') + nf(sd.doce.dv * 100, 0) + ' %)' : '') + ', EBIT ' + (isN(sd.doce.ebit) && isN(sd.doce.de) ? nf(sd.doce.ebit, 0) + ' M (' + (sd.doce.de >= 0 ? '+' : '') + nf(sd.doce.de * 100, 0) + ' %)' : 'n/d') + ' frente a ' + sd.doce.anio + '.' + (Math.abs(sd.doce.de) > 0.25 ? ' El negocio se ha movido mucho desde el año base: el objetivo a 5 años parte de cifras desfasadas.' : '') + (c12 && isN(c12.antes) && isN(c12.despues) ? ' <b>Contraste</b>: partiendo de esas cifras la rentabilidad esperada a 5 años saldría ' + nf(c12.despues * 100, 1) + ' % frente a ' + nf(c12.antes * 100, 1) + ' % con el año base (solo informativo; la valoración sigue usando el año base).' : '') + '</p>' : '') +
       avisoTipos(f) + (sd && sd.nuevo ? '<div class="alert warn" style="margin-top:8px">La SEC ya tiene el ejercicio ' + sd.nuevo + ' y esta ficha llega a ' + f.anio_base + '. <button class="btn sm" data-v="nuevoej">' + (sd.nuevo - f.anio_base > 1 || f.anio_base < 2020 ? 'Sustituir por los datos de la SEC' : 'Añadir ' + sd.nuevo + ' desde la SEC') + '</button></div>' : '') + '</div>' +
       '<div class="tools"><button class="btn sm" data-v="precio">Precio</button><button class="btn sec sm" data-v="datos">Editar datos</button>' + (f.divisa === 'USD' && !fin ? '<button class="btn sec sm" data-v="contraste">Contrastar con la SEC</button>' : '') + '<button class="btn sec sm" data-v="reset">Restablecer supuestos</button></div>';
@@ -641,6 +651,12 @@
         ESC.forEach(x => { const ex = f.escenarios[x]; if (!ex) return; Object.keys(ex).forEach(c => { if (!(x === s && c === k) && isN(ex[c]) && D0[x] && isN(D0[x][c]) && Math.abs(ex[c] - D0[x][c]) < 1e-9) delete ex[c]; }); if (!Object.keys(ex).length) delete f.escenarios[x]; }); if (!Object.keys(f.escenarios).length) delete f.escenarios;
         return { ok: true, msg: nom + (nuevo == null || !esManual(f, s, k) ? ': vuelve al automático (' + (isN(aut) ? nf(aut * mul, 2) : '—') + ')' : ' = ' + nf(nuevo * mul, 2) + ' (a mano)') };
       });
+      window.scrollTo(0, y);
+    }
+    else if (t.hasAttribute && t.hasAttribute('data-v-peru')) {
+      const txt = String(t.value).trim(), v = parseFloat(txt.replace(',', '.')), k = sel, y = window.scrollY;
+      if (txt && !(v > 0 && v <= 100)) return U.toast('Escribe un PER entre 1 y 100');
+      U.conDeshacer(() => { const ff = D().fichas[k]; if (txt) ff.per_usuario = { per: v, fecha: hoy() }; else delete ff.per_usuario; return { ok: true, msg: txt ? 'Tu PER ' + nf(v, 1) + ' guardado' : 'Tu PER quitado: solo la valoración del sistema' }; });
       window.scrollTo(0, y);
     }
     else if (t.hasAttribute && t.hasAttribute('data-v-cic')) { f.ciclica = t.checked; delete f.escenarios; Store.save(); restore(() => {}); }

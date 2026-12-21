@@ -213,3 +213,7 @@ input.mg-auto{border-color:var(--ok);background:var(--ok-bg)}
 /* Supuestos puestos a mano: resaltados (vaciar la celda vuelve al automático) */
 .tbl input.man{font-weight:700;border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}
 .man-dot{display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid var(--warn);background:color-mix(in srgb,var(--warn) 25%,transparent);vertical-align:-1px}
+/* «Tu PER»: segunda valoración con el PER que pone el usuario */
+.tuper-b{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;padding:8px 10px;border:1px dashed var(--line,#c9d2dc);border-radius:10px}
+.tuper{display:flex;flex-direction:column;gap:2px;flex:0 0 auto;font-weight:600}
+.tuper input{width:74px;min-height:34px;padding:4px 6px;text-align:right}
