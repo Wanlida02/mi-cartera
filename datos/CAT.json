@@ -1,0 +1,298 @@
+{
+ "ticker": "CAT",
+ "nombre": "CATERPILLAR INC",
+ "cik": "0000018230",
+ "divisa": "USD",
+ "generado": "2026-12-21T15:39:46.122Z",
+ "fuente": "SEC EDGAR (XBRL, 10-K)",
+ "anios": [
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "hist": {
+  "ventas": [
+   38537,
+   45462,
+   54722,
+   53800,
+   41748,
+   50971,
+   59427,
+   67060,
+   64809,
+   67589
+  ],
+  "ebit": [
+   1162,
+   4460,
+   8293,
+   8290,
+   4553,
+   6878,
+   7904,
+   12966,
+   13072,
+   11151
+  ],
+  "da": [
+   3034,
+   2877,
+   2766,
+   2577,
+   2432,
+   2352,
+   2219,
+   2144,
+   2153,
+   2262
+  ],
+  "intereses": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "impuestos": [
+   192,
+   3339,
+   1698,
+   1746,
+   1006,
+   1742,
+   2067,
+   2781,
+   2629,
+   2768
+  ],
+  "minoritarios": [
+   8,
+   5,
+   1,
+   1,
+   5,
+   4,
+   -1,
+   -3,
+   -4,
+   -2
+  ],
+  "otros": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "acciones": [
+   584.3,
+   599.3,
+   599.4,
+   567.5,
+   548.6,
+   548.5,
+   530.4,
+   513.6,
+   489.4,
+   472.3
+  ],
+  "capex": [
+   1109,
+   898,
+   1276,
+   1056,
+   978,
+   1093,
+   1296,
+   1597,
+   1988,
+   2821
+  ],
+  "leases": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "caja": [
+   7199,
+   8320,
+   7890,
+   8292,
+   9352,
+   9254,
+   7004,
+   6978,
+   6889,
+   9980
+  ],
+  "deuda": [
+   22818,
+   23847,
+   25000,
+   26281,
+   25999,
+   26033,
+   25714,
+   24472,
+   27351,
+   30696
+  ],
+  "leases_deuda": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "goodwill": [
+   6020,
+   6200,
+   6217,
+   6196,
+   6394,
+   6324,
+   5288,
+   5308,
+   5241,
+   5321
+  ],
+  "equity": [
+   13228,
+   13719,
+   14315,
+   14629,
+   15378,
+   16516,
+   15891,
+   19503,
+   19494,
+   21318
+  ],
+  "ni_reportado": [
+   -59,
+   759,
+   6148,
+   6094,
+   3003,
+   6493,
+   6704,
+   10332,
+   10788,
+   8882
+  ],
+  "fco": [
+   null,
+   5706,
+   6558,
+   6912,
+   6327,
+   7198,
+   7766,
+   12885,
+   12035,
+   11739
+  ],
+  "sbc": [
+   218,
+   206,
+   197,
+   205,
+   202,
+   200,
+   193,
+   208,
+   223,
+   242
+  ],
+  "dividendos": [
+   1799,
+   1831,
+   1951,
+   2132,
+   2243,
+   2332,
+   2440,
+   2563,
+   2646,
+   2749
+  ],
+  "recompras": [
+   0,
+   0,
+   3798,
+   4047,
+   1130,
+   2668,
+   4230,
+   4975,
+   7697,
+   5190
+  ],
+  "bpa": [
+   -0.11,
+   1.26,
+   10.26,
+   10.74,
+   5.46,
+   11.83,
+   12.64,
+   20.12,
+   22.05,
+   18.81
+  ]
+ },
+ "ttm": {
+  "fin": "2026-09-30",
+  "ventas": 77773,
+  "ebit": 14254,
+  "ni_reportado": 11828,
+  "da": 2424
+ },
+ "ultimo_ejercicio": {
+  "anio": 2025,
+  "fin": "2025-12-31"
+ },
+ "precio": {
+  "precio": 579.25,
+  "divisa": "USD",
+  "fecha": "2026-12-21"
+ },
+ "notas": [
+  "Datos automáticos de la SEC (XBRL de los 10-K). Revísalos contra el informe anual antes de decidir: pueden faltar líneas o haber reexpresiones.",
+  "Caja = efectivo + inversiones a corto plazo; deuda = deuda financiera (sin arrendamientos). Intereses = gasto bruto (no netos de ingresos). Minoritarios de la SEC (atribuido a minoritarios, o beneficio total − el de la dominante); otros y arrendamientos van a 0 o sin dato: complétalos si importan.",
+  "Líneas sin datos en la SEC: intereses."
+ ],
+ "faltan": [
+  "intereses"
+ ]
+}
