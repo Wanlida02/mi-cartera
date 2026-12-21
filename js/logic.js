@@ -904,6 +904,23 @@ const Logic = (function () {
     cache.clear && cache.clear();
     return { ok: true, viejo, nuevo, cambios: c };
   }
+  /* «Tu PER» (21-dic-2026): el usuario pone el PER de salida que cree razonable (competidores, su propia investigación). Se rehace el escenario conservador
+     con ese PER y el resto de múltiplos de salida en la misma proporción (P/FCF, EV/EBITDA, EV/EBIT; P/TBV en financieras; P/FCFA2S en compounders).
+     Crecimiento, margen, impuestos y recompras no cambian. Es una segunda lectura junto a la del sistema: no sustituye al veredicto. */
+  function escConPer(sc, per) {
+    if (!(per > 0) || !sc) return null;
+    const base = isN(sc.per) && sc.per > 0 ? sc.per : isN(sc.pfcf) && sc.pfcf > 0 ? sc.pfcf : null; if (!base) return null;
+    const k = per / base, o = Object.assign({}, sc);
+    ['per', 'pfcf', 'ev_ebitda', 'ev_ebit', 'ptbv'].forEach(c => { if (isN(sc[c]) && sc[c] > 0) o[c] = sc[c] * k; });
+    if (isN(sc.per) && sc.per > 0) o.per = per;
+    return o;
+  }
+  function valoracionUsuario(d, tk, f, sc) {
+    const pu = f && f.per_usuario; if (!pu || !(pu.per > 0) || !sc) return null;
+    const s2 = escConPer(sc, pu.per); if (!s2) return null;
+    const r = V.proyectar(f, s2), ref = r.cagr[5].ref, o = d.ajustes.objetivo, m = d.ajustes.minimo;
+    return { per: pu.per, ref: isN(ref) ? ref : null, objetivo: r.po[5].ref, entrada: V.precioEntrada(f, r, o / 100), max: V.precioEntrada(f, r, m / 100), esc: s2 };
+  }
   function valoracion(d, tk, hoy) {
     const f0 = d.fichas[tk]; if (!f0) return null;
     hoy = hoy || today();
@@ -917,8 +934,9 @@ const Logic = (function () {
       const esc = Object.assign({}, V.defaults(f).conservador, (f.escenarios || {}).conservador || {});
       const res = V.proyectar(f, esc), ref = res.cagr[5].ref;
       const ent = V.precioEntrada(f, res, d.ajustes.objetivo / 100), max = V.precioEntrada(f, res, d.ajustes.minimo / 100);
-      const fi = V.fiabilidad(f, hoy) || {};
+      const fi = V.fiabilidad(f, hoy) || {}, vu = valoracionUsuario(d, tk, f, esc);
       return {
+        perUsuario: vu ? vu.per : null, refUsuario: vu ? vu.ref : null,
         tk, nombre: f0.nombre || tk, divisa: f0.divisa, precio: pf.precio, fechaPrecio: pf.fecha, diasPrecio: diasDesde(pf.fecha, hoy),
         ref: isN(ref) ? ref : null, entrada: isN(ent) ? ent : null, max: isN(max) ? max : null,
         distEntrada: isN(ent) && ent > 0 ? pf.precio / ent - 1 : null, distMax: isN(max) && max > 0 ? pf.precio / max - 1 : null,
@@ -1180,7 +1198,7 @@ const Logic = (function () {
     };
   }
 
-  return { aplicarSplits, sospechaSplit, desfaseSEC, estuvoEnCartera, diagnosticoPrecio, promptPreciosIA, leerPreciosIA, corregirSimbolos, jsonDeIA, resolverFuentes, urlOk, multiplosDeIA, objetosJSON, fotoDiaria, unirHistorico, isN, today, clone, nuevoDatos, normalizar, norm, coreName, sameCompany, findExisting, tickerDe, fxPorEur, aEur, precioPos, costeEur, mercadoEur, valorEur, variacion, diasDesde,
+  return { escConPer, valoracionUsuario, aplicarSplits, sospechaSplit, desfaseSEC, estuvoEnCartera, diagnosticoPrecio, promptPreciosIA, leerPreciosIA, corregirSimbolos, jsonDeIA, resolverFuentes, urlOk, multiplosDeIA, objetosJSON, fotoDiaria, unirHistorico, isN, today, clone, nuevoDatos, normalizar, norm, coreName, sameCompany, findExisting, tickerDe, fxPorEur, aEur, precioPos, costeEur, mercadoEur, valorEur, variacion, diasDesde,
     compra, venta, editar, eliminar, borrarMov, reverseMov, precioManual, precioFicha, matrizEntrada, auditoriaDivisas, provisional, promptBusqueda, extraerJSON, aplicarBusqueda, pendientesBusqueda, deshacerBusqueda, promptFase2, proponerMultiplos, aplicarMultiplos, deshacerMultiplos, calidadFichas, distorsion, previsualizarSoloFcf, aplicarSoloFcf, valoracion, renombrarTicker, tickerValido, claves, divisaCotizacion, mezclarManual, contrastar, lineasFaltantes, revision, precioRef, pesos, dashboard, informes, V };
 })();
 if (typeof module !== 'undefined') module.exports = Logic;
