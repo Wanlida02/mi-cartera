@@ -29,3 +29,9 @@ const srv = http.createServer((q, r) => { const p = path.join(root, q.url.split(
   } catch (e) { console.error('FALLO', e.message); process.exitCode = 1; }
   await b.close(); srv.close();
 });
+/* v89: «Tu PER» propuesto en las fichas que no tenían uno; el que ya hubieras puesto no se toca */
+{
+  const x = L.normalizar(null); delete x.ajustes.parches; x.fichas = { MU: { nombre: 'Micron', anios: [2025], hist: { ventas: [1] } }, RGLD: { nombre: 'Royal Gold', anios: [2025], hist: { ventas: [1] }, per_usuario: { per: 30 } } };
+  const y = L.normalizar(x); assert.equal(y.fichas.MU.per_usuario.per, 10); assert.equal(y.fichas.RGLD.per_usuario.per, 30, 'el tuyo se respeta');
+  console.log('tu per v89 ok');
+}
