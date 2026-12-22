@@ -142,11 +142,11 @@
         '<p class="aj-ayuda">Vacío = se queda el genérico. Son prudentes para una empresa media; en una cíclica o de bajo crecimiento, mejor 2–3 puntos menos, nunca más sin un histórico que lo apoye.</p></section>' +
       (f.mult_hist_manual ? '<p class="aj-ayuda">Ahora: puestos a mano el ' + esc(f.mult_hist_manual.fecha || '') + ' (' + esc(f.mult_hist_manual.fuente || '') + '). <button class="btn sec sm" id="mg-auto">Volver a los ' + (f.mult_hist_previo && f.mult_hist_previo.auto ? 'calculados' : f.mult_hist_previo && f.mult_hist_previo.mult ? 'anteriores' : 'genéricos') + '</button></p>' : '') +
       '<div class="aj-pie"><button class="btn sec" data-a="cerrar">Cancelar</button><button class="btn" id="mg-ok">Guardar</button></div>', dd => {
-      const au = dd.querySelector('#mg-auto'); if (au) au.onclick = () => U.conDeshacer(() => {
+      const au = dd.querySelector('#mg-auto'); if (au) au.onclick = () => { ctrl.listo(); U.conDeshacer(() => {
         const ff = D().fichas[tk], pv = ff.mult_hist_previo; delete ff.mult_hist_manual; delete ff.mult_hist_previo;
         if (pv && pv.mult) ff.mult_hist = pv.mult; else delete ff.mult_hist; if (pv && pv.auto) ff.mult_hist_auto = pv.auto;
         return { ok: true, msg: 'Múltiplos: vuelven a los ' + (pv && pv.auto ? 'calculados' : pv && pv.mult ? 'anteriores' : 'genéricos') };
-      });
+      }); };
       const res = dd.querySelector('#mg-res');
       const leer = () => {
         const t = dd.querySelector('#mg-r').value; if (!t.trim()) { ia = null; res.innerHTML = ''; return; }
@@ -158,19 +158,21 @@
       K.forEach(([k]) => dd.querySelector('#mg-' + k).addEventListener('input', e => e.target.classList.remove('mg-auto')));
       const pg = dd.querySelector('#mg-pg'); if (pg) pg.onclick = async () => { try { const t = await navigator.clipboard.readText(); if (!t) return U.toast('El portapapeles está vacío'); dd.querySelector('#mg-r').value = t; leer(); } catch (e) { U.toast('No se pudo leer el portapapeles: pégala a mano en la caja'); dd.querySelector('#mg-r').focus(); } };
       dd.querySelector('#mg-cp').onclick = async () => { try { await navigator.clipboard.writeText(prompt); U.toast('Prompt copiado: pégalo en la IA'); } catch (e) { const det = dd.querySelector('.mg-txt'); det.open = true; dd.querySelector('#mg-p').select(); U.toast('Selecciona el texto y cópialo'); } };
-      dd.querySelector('#mg-ok').onclick = () => {
-        const o = {}; for (const [k, n] of K) { const t = String(U.val('mg-' + k)).trim(); if (!t) continue; const v = parseFloat(t.replace(',', '.')); if (!(v > 0)) return U.toast(n + ': no es un número válido'); o[k] = v; }
-        if (!Object.keys(o).length) return U.toast('Escribe al menos un múltiplo o pega la respuesta de la IA');
-        if (Object.keys(o).some(k => o[k] > 60)) return U.toast('Hay un múltiplo por encima de 60x: revísalo');
+      const leerMult = () => { const o = {}; for (const [k, n] of K) { const t = String(U.val('mg-' + k)).trim(); if (!t) continue; const v = parseFloat(t.replace(',', '.')); if (!(v > 0)) return { error: n + ': no es un número válido' }; o[k] = v; }
+        if (!Object.keys(o).length) return { error: 'Escribe al menos un múltiplo o pega la respuesta de la IA' };
+        if (Object.keys(o).some(k => o[k] > 60)) return { error: 'Hay un múltiplo por encima de 60x: revísalo' }; return { o }; };
+      const ctrl = U.autoguardar(dd, { guardar: () => { const l = leerMult(); if (l.error) return { ok: false, msg: 'No se guardaron los múltiplos: ' + l.error }; const r = aplicar(l.o); ctrl.listo(); return r; } });
+      dd.querySelector('#mg-ok').onclick = () => { const l = leerMult(); if (l.error) return U.toast(l.error); ctrl.listo(); U.conDeshacer(() => aplicar(l.o)); };
+      const aplicar = o => {
         const deIA = ia && K.some(([k]) => o[k] != null && ia.mult[k] && Math.abs(ia.mult[k].mediana - o[k]) < 1e-9);
-        U.conDeshacer(() => {
+        return (() => {
           const ff = D().fichas[tk]; if (!ff.mult_hist_manual) ff.mult_hist_previo = { mult: ff.mult_hist ? clone(ff.mult_hist) : null, auto: ff.mult_hist_auto ? clone(ff.mult_hist_auto) : null };   // para «Volver a los automáticos»
           ff.mult_hist = Object.assign({}, g, ff.mult_hist || {}, o);
           ff.mult_hist_manual = Object.assign({ fecha: hoy(), fuente: deIA ? 'medianas de una IA' + (ia.anios.length ? ' (' + ia.anios[0] + '–' + ia.anios[ia.anios.length - 1] + ')' : '') : 'introducidos a mano (medianas con fuente)' }, deIA && ia.fuentes.length ? { fuentes: ia.fuentes.slice(0, 20) } : {});
           let q = 0; if (ff.escenarios) ESC.forEach(x => { const ex = ff.escenarios[x]; if (!ex) return; Object.keys(o).forEach(c => { if (c in ex) { delete ex[c]; q++; } }); if (!Object.keys(ex).length) delete ff.escenarios[x]; });   // si no, un PER fijado a mano en los supuestos taparía el nuevo
           if (ff.escenarios && !Object.keys(ff.escenarios).length) delete ff.escenarios;
           return { ok: true, msg: 'Múltiplos guardados' + (q ? ' y aplicados a los escenarios (' + q + ' celda' + (q > 1 ? 's' : '') + ' a mano sustituida' + (q > 1 ? 's' : '') + ')' : '') };
-        });
+        })();
       };
     });
   }
@@ -538,8 +540,10 @@
     const d = D(), f = d.fichas[sel], p = L.precioFicha(d, sel);
     U.dlg('<h2>Precio · ' + esc(sel) + '</h2><p class="small mut">Ahora: ' + nf(p.precio, 2) + ' ' + esc(f.divisa) + (p.fecha ? ' (' + esc(p.fecha) + ')' : '') + '. El precio automático se actualiza solo; uno manual vale hasta que haya otro más reciente.</p>' + U.campo('v-px', 'Precio (' + esc(f.divisa) + ')', '', 'number') +
       '<div class="acts"><button class="btn sec" data-a="cerrar">Cancelar</button><button class="btn" id="v-px-ok">Guardar</button></div>', dd => {
-      dd.querySelector('#v-px-ok').onclick = () => { const v = parseFloat(U.val('v-px').replace(',', '.')); if (!(v > 0)) return U.toast('Precio no válido');
-        d.precios[sel + '@ficha'] = { ticker: sel, precio: v, divisa: f.divisa, fecha_precio: hoy(), fuente: 'manual', actualizado: new Date().toISOString() }; f.precio = v; f.fecha_precio = hoy(); U.guardar({ ok: true, msg: 'Precio guardado' }); }; });
+      const k = sel, acc = () => { const v = parseFloat(U.val('v-px').replace(',', '.')); if (!(v > 0)) return { ok: false, msg: 'Precio no válido' }; const dd2 = D(), ff = dd2.fichas[k];
+        dd2.precios[k + '@ficha'] = { ticker: k, precio: v, divisa: ff.divisa, fecha_precio: hoy(), fuente: 'manual', actualizado: new Date().toISOString() }; ff.precio = v; ff.fecha_precio = hoy(); return { ok: true, msg: 'Precio guardado' }; };
+      const ctrl = U.autoguardar(dd, { guardar: () => { const r = acc(); if (r.ok) ctrl.listo(); return r; } });
+      dd.querySelector('#v-px-ok').onclick = () => { const r = acc(); if (!r.ok) return U.toast(r.msg); ctrl.listo(); U.guardar(r); }; });
   }
   function datosDlg() {
     const f = D().fichas[sel], h = f.hist, an = f.anios || [];
