@@ -32,6 +32,26 @@ const srv = http.createServer((q, r) => { const p = path.join(root, q.url.split(
     /* 5 · y sigue ahí al volver a abrir */
     await pg.reload(); await pg.waitForTimeout(700); await abrir();
     assert.equal(await pg.inputValue('#vista input[data-sc="conservador"][data-k="per"]'), '13'); assert.equal(await pg.inputValue('[data-v-peru]'), '16'); assert.equal(await ventas(), v0 + 333);
+    /* 6 · Precio de la ficha y Múltiplos históricos: se guardan al cerrar sin pulsar «Guardar» */
+    await abrir(); await pg.click('[data-v="precio"]'); await pg.waitForTimeout(200); await pg.fill('#v-px', '31.5'); await pg.keyboard.press('Escape'); await pg.waitForTimeout(400);
+    assert.equal(await pg.evaluate(() => Store.get().precios['TST@ficha'].precio), 31.5, 'precio guardado al cerrar');
+    await abrir(); await pg.click('[data-v="multguia"]'); await pg.waitForTimeout(200); await pg.fill('#mg-per', '18'); await pg.keyboard.press('Escape'); await pg.waitForTimeout(400);
+    assert.equal(await pg.evaluate(() => Store.get().fichas.TST.mult_hist.per), 18, 'múltiplos guardados al cerrar'); assert(/Cambios guardados al cerrar/.test(await pg.textContent('#toast')));
+    /* múltiplo no válido: no se guarda y se avisa */
+    await abrir(); await pg.click('[data-v="multguia"]'); await pg.waitForTimeout(200); await pg.fill('#mg-per', '99'); await pg.keyboard.press('Escape'); await pg.waitForTimeout(400);
+    assert.equal(await pg.evaluate(() => Store.get().fichas.TST.mult_hist.per), 18); assert(/No se guardaron los múltiplos/.test(await pg.textContent('#toast')));
+    /* 7 · Compra: cerrar a medias no registra nada, pero se recupera al volver a abrir; «Cancelar» borra el borrador */
+    await pg.evaluate(() => UI.irA('cartera')); await pg.waitForTimeout(300);
+    const nPos = await pg.evaluate(() => Store.get().posiciones.length);
+    await pg.evaluate(() => document.querySelector('[data-a="compra"]') ? document.querySelector('[data-a="compra"]').click() : null); await pg.waitForTimeout(300);
+    if (!(await pg.$('#c-emp'))) throw new Error('no se abrió la ventana de compra');
+    await pg.fill('#c-emp', 'Zeta Corp'); await pg.fill('#c-q', '7'); await pg.keyboard.press('Escape'); await pg.waitForTimeout(300);
+    assert.equal(await pg.evaluate(() => Store.get().posiciones.length), nPos, 'no se registra sola'); assert(/borrador/.test(await pg.textContent('#toast')));
+    await pg.evaluate(() => document.querySelector('[data-a="compra"]').click()); await pg.waitForTimeout(300);
+    assert.equal(await pg.inputValue('#c-emp'), 'Zeta Corp'); assert.equal(await pg.inputValue('#c-q'), '7'); assert(/Recuperado/.test(await pg.textContent('#toast')));
+    await pg.click('#dlg .acts [data-a="cerrar"]'); await pg.waitForTimeout(300);
+    await pg.evaluate(() => document.querySelector('[data-a="compra"]').click()); await pg.waitForTimeout(300);
+    assert.equal(await pg.inputValue('#c-emp'), '', 'Cancelar borra el borrador'); await pg.click('#dlg .acts [data-a="cerrar"]');
     assert.deepEqual(errs, []); console.log('guardar al salir ok');
   } catch (e) { console.error('FALLO', e.message); process.exitCode = 1; }
   await b.close(); srv.close();

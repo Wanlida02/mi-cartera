@@ -35,6 +35,32 @@
     return d;
   }
   const cerrar = () => { const d = $('#dlg'); if (d.open) d.close(); };
+  /* Ventanas que no pierden lo escrito (v88). Con cambios sin guardar, al cerrarlas (✕, atrás, fuera, Escape) o al salir de la app:
+     · modo «guardar» (datos, múltiplos, precio, editar posición): se guardan solas, con Deshacer;
+     · modo «borrador» (compra, venta: no se registran solas): lo escrito se guarda aparte y se recupera al volver a abrir esa ventana.
+     «Cancelar» descarta (y borra el borrador). La acción de guardar de la ventana llama a ctrl.listo() cuando ya ha guardado. */
+  function autoguardar(dd, o) {
+    let sucio = false, hecho = false;
+    const ctrl = { listo: () => { hecho = true; if (o.borrador) borrarBorrador(o.borrador); }, sucio: () => sucio };
+    const campos = () => [...dd.querySelectorAll('.dlg-in input[id], .dlg-in select[id], .dlg-in textarea[id]')].filter(el => !el.readOnly && el.type !== 'file');
+    if (o.borrador) { const b = leerBorrador(o.borrador);
+      if (b) { campos().forEach(el => { if (b.v[el.id] != null) el.value = b.v[el.id]; }); sucio = true; toast('Recuperado lo que estabas escribiendo (borrador del ' + new Date(b.t).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ')'); } }
+    const marca = e => { if (e.target.closest && e.target.closest('.dlg-in')) sucio = true; };
+    dd.addEventListener('input', marca); dd.addEventListener('change', marca);
+    const canc = dd.querySelector('.acts [data-a="cerrar"]'); if (canc) canc.addEventListener('click', () => { hecho = true; if (o.borrador) borrarBorrador(o.borrador); }, true);
+    const resolver = (alSalir) => {
+      if (hecho || !sucio) return; hecho = true;
+      if (o.borrador) { const v = {}; campos().forEach(el => { v[el.id] = el.value; }); try { localStorage.setItem(BORR + o.borrador, JSON.stringify({ t: Date.now(), v })); } catch (e) { } if (!alSalir) toast('Guardado como borrador: lo recuperas al volver a abrir esta ventana'); return; }
+      conDeshacer(() => { const r = o.guardar(); return r && r.ok ? Object.assign({}, r, { msg: (alSalir ? 'Cambios guardados' : 'Cambios guardados al cerrar') + (r.msg ? ' · ' + r.msg : '') }) : (r || { ok: false, msg: 'No se pudo guardar' }); });
+    };
+    const alOcultar = () => resolver(true);
+    dd.addEventListener('close', () => { UI.alOcultar = (UI.alOcultar || []).filter(x => x !== alOcultar); resolver(false); }, { once: true });
+    UI.alOcultar = (UI.alOcultar || []).concat([alOcultar]);
+    return ctrl;
+  }
+  const BORR = 'mi-cartera:borrador:';
+  const leerBorrador = k => { try { const b = JSON.parse(localStorage.getItem(BORR + k) || 'null'); return b && Date.now() - b.t < 7 * 864e5 ? b : null; } catch (e) { return null; } };
+  const borrarBorrador = k => { try { localStorage.removeItem(BORR + k); } catch (e) { } };
   const UI = window.UI = { vistas: {}, clicks: [], changes: [], pies: {}, trasRender: [] };   // enganches para módulos que añaden pestañas (cribado, valoración…)
   function guardar(res, ok) {
     if (!res.ok) { toast(res.msg); return false; }
@@ -335,7 +361,8 @@
           if (ex) { if (!val('c-tk')) $('#c-tk').value = ex.ticker || ''; if (!val('c-br')) $('#c-br').value = ex.broker || ''; $('#c-m').value = ex.moneda || 'USD'; }
           else if (f) { if (!val('c-tk')) $('#c-tk').value = tk; $('#c-m').value = f.divisa || 'USD'; if (!val('c-s')) $('#c-s').value = f.sector || ''; }
         });
-        dd.querySelector('#ok').onclick = () => guardar(L.compra(d, { empresa: val('c-emp'), ticker: val('c-tk'), broker: val('c-br'), cantidad: val('c-q'), precio: val('c-p'), moneda: val('c-m'), fecha: val('c-f'), sector: val('c-s'), notas: val('c-n') }));
+        const ctrl = autoguardar(dd, { borrador: 'compra' + (x.ticker || x.empresa ? ':' + (x.ticker || x.empresa) : '') });
+        dd.querySelector('#ok').onclick = () => { const r = L.compra(d, { empresa: val('c-emp'), ticker: val('c-tk'), broker: val('c-br'), cantidad: val('c-q'), precio: val('c-p'), moneda: val('c-m'), fecha: val('c-f'), sector: val('c-s'), notas: val('c-n') }); if (r.ok) ctrl.listo(); guardar(r); };
       });
   }
   function formVenta(i) {
@@ -343,7 +370,7 @@
     dlg('<h2>Vender · ' + esc(p.empresa) + '</h2><p class="mut small">Tienes ' + nf(p.cantidad, 4) + ' acciones en ' + esc(p.broker || '') + '. Si vendes todas se cierra la posición.</p>' +
       '<div class="f2">' + campo('v-q', 'Acciones a vender', p.cantidad, 'number') + campo('v-p', 'Precio de venta (' + p.moneda + ')', '', 'number') + '</div>' + campo('v-f', 'Fecha', L.today(), 'date') +
       '<div class="acts"><button class="btn sec" data-a="cerrar">Cancelar</button><button class="btn bad" id="ok">Registrar venta</button></div>',
-      dd => { dd.querySelector('#ok').onclick = () => guardar(L.venta(d, i, { cantidad: val('v-q'), precio: val('v-p'), fecha: val('v-f') })); });
+      dd => { const ctrl = autoguardar(dd, { borrador: 'venta:' + (p.ticker || p.empresa) + ':' + (p.broker || '') }); dd.querySelector('#ok').onclick = () => { const r = L.venta(d, i, { cantidad: val('v-q'), precio: val('v-p'), fecha: val('v-f') }); if (r.ok) ctrl.listo(); guardar(r); }; });
   }
   function formEditar(i) {
     const d = Store.get(), p = d.posiciones[i];
@@ -352,13 +379,13 @@
       '<div class="f2"><div><label for="e-m">Moneda</label><select id="e-m">' + monedas(p.moneda) + '</select></div>' + campo('e-f', 'Fecha de compra', p.fecha_compra, 'date') + '</div>' +
       campo('e-s', 'Sector', p.sector) + campo('e-n', 'Notas', p.notas) +
       '<div class="acts"><button class="btn sec" data-a="cerrar">Cancelar</button><button class="btn" id="ok">Guardar</button></div>',
-      dd => { dd.querySelector('#ok').onclick = () => guardar(L.editar(d, i, { empresa: val('e-emp'), ticker: val('e-tk'), broker: val('e-br'), cantidad: val('e-q'), precio: val('e-p'), moneda: val('e-m'), fecha: val('e-f'), sector: val('e-s'), notas: val('e-n') })); });
+      dd => { const acc = () => L.editar(d, i, { empresa: val('e-emp'), ticker: val('e-tk'), broker: val('e-br'), cantidad: val('e-q'), precio: val('e-p'), moneda: val('e-m'), fecha: val('e-f'), sector: val('e-s'), notas: val('e-n') }); const ctrl = autoguardar(dd, { guardar: () => { const r = acc(); if (r.ok) ctrl.listo(); return r; } }); dd.querySelector('#ok').onclick = () => { const r = acc(); if (r.ok) ctrl.listo(); guardar(r); }; });
   }
   function formPrecio(i) {
     const d = Store.get(), p = d.posiciones[i], pp = L.precioPos(d, p);
     dlg('<h2>Precio actual · ' + esc(p.empresa) + '</h2><p class="mut small">Ahora: ' + money(pp && pp.precio, p.moneda) + (pp ? ' (' + esc(pp.fuente) + ', ' + esc(pp.fecha || 's/f') + ')' : '') + '. Un precio manual prevalece hasta que llegue uno automático más reciente.</p>' +
       campo('pr-p', 'Precio (' + p.moneda + ')', '', 'number') + '<div class="acts"><button class="btn sec" data-a="cerrar">Cancelar</button><button class="btn" id="ok">Guardar</button></div>',
-      dd => { dd.querySelector('#ok').onclick = () => { if (!L.precioManual(d, p, val('pr-p'))) return toast('Precio no válido'); guardar({ ok: true, msg: 'Precio actualizado' }); }; });
+      dd => { const acc = () => (L.precioManual(d, p, val('pr-p')) ? { ok: true, msg: 'Precio actualizado' } : { ok: false, msg: 'Precio no válido' }); const ctrl = autoguardar(dd, { guardar: () => { const r = acc(); if (r.ok) ctrl.listo(); return r; } }); dd.querySelector('#ok').onclick = () => { const r = acc(); if (!r.ok) return toast(r.msg); ctrl.listo(); guardar(r); }; });
   }
   function detalle(i) {
     const d = Store.get(), p = d.posiciones[i], pp = L.precioPos(d, p), tk = L.tickerDe(d, p), v = tk && d.fichas[tk] ? L.valoracion(d, tk) : null;
@@ -373,7 +400,7 @@
   }
 
   /* ───── Ajustes ───── */
-  const APP_VERSION = '87 · Lo cambiado a mano no se pierde: «Editar datos» se guarda solo al cerrar la ventana (Cancelar descarta) y al salir de la app se guarda el campo que estabas escribiendo · 86 · «Tu PER» en la ficha: con el PER de salida que tú crees razonable, segunda valoración (rentabilidad, objetivo y precios de entrada) junto a la del sistema, también en la lista · 85 · Restricciones económicas: aviso si la compra depende de recuperar un múltiplo de prima (PER justificado por el ROIC), aviso si el crecimiento se pagó con acciones nuevas, EPV sin crecimiento como contraste · 84 · Adobe con múltiplos de salida normalizados (PER 20, P/FCF 18, EV/EBITDA 15, EV/EBIT 17) y pesimista/optimista derivados · 83 · Supuestos: cambiar una celda fija solo esa (resaltada), vaciarla vuelve al automático y todo se puede deshacer; «Múltiplos históricos» editable desde la ficha y con vuelta a los calculados; Adobe con mes de cierre, múltiplos propios y supuestos prudentes · 82 · Splits automáticos: se detectan al actualizar precios, se confirman con el histórico ajustado y se aplican solos (fichas, posiciones, movimientos, cribado, resultados); aviso si el precio salta sin split registrado; Sandisk 8 por 1 · 81 · STRL con minoritarios, intereses y supuestos de la auditoría; AVAV con el año base en EBITA (sin contar dos veces la amortización de BlueHalo) y supuestos revisados; VICI con supuestos de REIT; la SEC trae los minoritarios · 80 · Múltiplos propios de VICI y CTRE; precios de MIPS, Indra y AeroVironment; histórico de Atalaya en libras · 79 · Ficha duplicada de Neurones unida a NRO; mes de cierre fiscal y múltiplos históricos recalculados (AZO, V, AAPL); deuda de Danieli y líneas de Constellation de sus cuentas oficiales; últimos 12 meses de Indra y Constellation · 78 · Caja de NVDA y capex de CTRE del 10-K; Neurones, SOL, MIPS, Vidrala e Indra contrastadas con sus cuentas oficiales (ESEF) · 77 · 12 fichas de EE. UU. contrastadas con los 10-K de la SEC; «Contrastar con la SEC» entiende los ejercicios que acaban en enero · 76 · Pasar a mano al grupo «Pasan el cribado»; Valoración plegable; watchlist = pasan el cribado + estuvieron en cartera · 75 · Precios que no llegan: diagnóstico, precios con una IA y corrección de símbolos · 74 · Botones «Ver …» llevan a su sitio (DCF inverso), cuentas sin id editables, el aviso de Deshacer no tapa la última fila · 73 · Nunca en blanco al abrir: aviso de rescate y datos raros que se limpian · 72 · Respuestas de IA: fuentes agrupadas por bloques de años o por documento, JSON con texto alrededor o comas de más · 71 · Múltiplos de salida: pega la respuesta de la IA y rellena las medianas · 70 · La IA puede citar documentos con página (URD2025.pdf#p79) como fuente · 69 · Ajustes más claros en el móvil · 68 · Borrar con «Deshacer», filas usables con teclado · 67 · Inicio más rápido, evolución del valor, medidor de la watchlist, cartera por broker y por rentab. esperada · 66 · Inicio con plusvalía y reparto, pestañas abajo en el móvil · 65 · Arreglos: precio manual, precios al importar, fecha local, divisas en Ajustes, caché · 64 · Cifras de 12 meses: la IA busca sola y da fuentes · 63 · Caja de calidad: cada botón hace algo (avisos, verificar, guía de múltiplos, precio del feed) · 62 · Informes: una empresa con dos nombres comparte carpeta · 61 · Completar fichas con una IA que busca sola en los informes (con fuentes, fase 2 y deshacer)';
+  const APP_VERSION = '88 · Ninguna ventana pierde lo escrito: Precio, Múltiplos históricos y Editar posición se guardan solos al cerrar (con Deshacer); compras y ventas a medias quedan como borrador y se recuperan al volver a abrir · 87 · Lo cambiado a mano no se pierde: «Editar datos» se guarda solo al cerrar la ventana (Cancelar descarta) y al salir de la app se guarda el campo que estabas escribiendo · 86 · «Tu PER» en la ficha: con el PER de salida que tú crees razonable, segunda valoración (rentabilidad, objetivo y precios de entrada) junto a la del sistema, también en la lista · 85 · Restricciones económicas: aviso si la compra depende de recuperar un múltiplo de prima (PER justificado por el ROIC), aviso si el crecimiento se pagó con acciones nuevas, EPV sin crecimiento como contraste · 84 · Adobe con múltiplos de salida normalizados (PER 20, P/FCF 18, EV/EBITDA 15, EV/EBIT 17) y pesimista/optimista derivados · 83 · Supuestos: cambiar una celda fija solo esa (resaltada), vaciarla vuelve al automático y todo se puede deshacer; «Múltiplos históricos» editable desde la ficha y con vuelta a los calculados; Adobe con mes de cierre, múltiplos propios y supuestos prudentes · 82 · Splits automáticos: se detectan al actualizar precios, se confirman con el histórico ajustado y se aplican solos (fichas, posiciones, movimientos, cribado, resultados); aviso si el precio salta sin split registrado; Sandisk 8 por 1 · 81 · STRL con minoritarios, intereses y supuestos de la auditoría; AVAV con el año base en EBITA (sin contar dos veces la amortización de BlueHalo) y supuestos revisados; VICI con supuestos de REIT; la SEC trae los minoritarios · 80 · Múltiplos propios de VICI y CTRE; precios de MIPS, Indra y AeroVironment; histórico de Atalaya en libras · 79 · Ficha duplicada de Neurones unida a NRO; mes de cierre fiscal y múltiplos históricos recalculados (AZO, V, AAPL); deuda de Danieli y líneas de Constellation de sus cuentas oficiales; últimos 12 meses de Indra y Constellation · 78 · Caja de NVDA y capex de CTRE del 10-K; Neurones, SOL, MIPS, Vidrala e Indra contrastadas con sus cuentas oficiales (ESEF) · 77 · 12 fichas de EE. UU. contrastadas con los 10-K de la SEC; «Contrastar con la SEC» entiende los ejercicios que acaban en enero · 76 · Pasar a mano al grupo «Pasan el cribado»; Valoración plegable; watchlist = pasan el cribado + estuvieron en cartera · 75 · Precios que no llegan: diagnóstico, precios con una IA y corrección de símbolos · 74 · Botones «Ver …» llevan a su sitio (DCF inverso), cuentas sin id editables, el aviso de Deshacer no tapa la última fila · 73 · Nunca en blanco al abrir: aviso de rescate y datos raros que se limpian · 72 · Respuestas de IA: fuentes agrupadas por bloques de años o por documento, JSON con texto alrededor o comas de más · 71 · Múltiplos de salida: pega la respuesta de la IA y rellena las medianas · 70 · La IA puede citar documentos con página (URD2025.pdf#p79) como fuente · 69 · Ajustes más claros en el móvil · 68 · Borrar con «Deshacer», filas usables con teclado · 67 · Inicio más rápido, evolución del valor, medidor de la watchlist, cartera por broker y por rentab. esperada · 66 · Inicio con plusvalía y reparto, pestañas abajo en el móvil · 65 · Arreglos: precio manual, precios al importar, fecha local, divisas en Ajustes, caché · 64 · Cifras de 12 meses: la IA busca sola y da fuentes · 63 · Caja de calidad: cada botón hace algo (avisos, verificar, guía de múltiplos, precio del feed) · 62 · Informes: una empresa con dos nombres comparte carpeta · 61 · Completar fichas con una IA que busca sola en los informes (con fuentes, fase 2 y deshacer)';
   function ajustes() {
     const d = Store.get(), A = d.ajustes, cp = Store.ultimaCopia();
     const DIVS = [...new Set(Object.keys(A.fx).concat(d.posiciones.map(p => p.moneda)).filter(k => k && /^[A-Z]{3}$/.test(k) && k !== 'EUR'))].sort();   // todas las divisas del feed y de tus posiciones (antes solo USD, CNY y TWD)
@@ -577,7 +604,7 @@
   $('#btn-ajustes').onclick = ajustes;
   $('#btn-sync').onclick = () => { const e = Drive.estado(); if (!e.conectado) ajustes(); else if (e.estado === 'conflicto' || e.estado === 'reconectar' || e.estado === 'error') Drive.ahora(); else toast(textoDrive()); };
 
-  Object.assign(UI, { conDeshacer, urlSegura, lineaPrecios: () => lineaPrecios(), dlg, cerrar, toast, esc, nf, pct, money, eur, guardar, render, campo, val, cls, irA: t => { tab = t; render(); window.scrollTo(0, 0); },
+  Object.assign(UI, { autoguardar, conDeshacer, urlSegura, lineaPrecios: () => lineaPrecios(), dlg, cerrar, toast, esc, nf, pct, money, eur, guardar, render, campo, val, cls, irA: t => { tab = t; render(); window.scrollTo(0, 0); },
     abrirPosicion: tk => { const d = Store.get(), i = d.posiciones.findIndex(p => L.tickerDe(d, p) === tk); if (i < 0) return; tab = 'cartera'; render(); window.scrollTo(0, 0); detalle(i); },
     abrirInforme: tk => { const I = L.informes(Store.get()), i = I ? I.lista.findIndex(e => (e.tk || '').toUpperCase() === String(tk).toUpperCase()) : -1; tab = 'informes'; render(); window.scrollTo(0, 0); if (i >= 0) detalleInforme(i); } });
   try { Store.load(); render(); } catch (e) { console.error(e); if (window.__rescate) window.__rescate(e); }   // si algo falla al arrancar, aviso con el error y salida (nunca pantalla en blanco)
