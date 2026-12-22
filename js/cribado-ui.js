@@ -35,6 +35,7 @@
     if (pm) { R.calculado = R.veredicto; if (/^Vigilar/.test(R.veredicto)) { R.manual = pm; R.veredicto = 'Pasa el cribado · a mano'; R.tono = 'g'; R.sub = 'La pasaste tú el ' + pm.fecha + (pm.nota ? ': «' + pm.nota + '»' : '') + '. Según el cálculo: ' + R.calculado + '. ' + R.sub; } else if (/^Descartar/.test(R.veredicto)) R.manualIgnorado = pm; }
     return R;
   }
+  U.evaluarCribado = evaluar;   // también para el informe de valoración
   U.cribadoPasa = tk => { try { return !!((D().cribado || {})[tk]) && catVer(tk) === 'pasa'; } catch (e) { return false; } };   // para la watchlist de Valoración
   function capEur(f) { const d = D(); return f && L.isN(f.precio) && f.hist && L.isN((f.hist.acciones || []).slice(-1)[0]) ? L.aEur(d, f.precio * f.hist.acciones.slice(-1)[0], f.divisa) : null; }
   function desdeFicha(tk, quiet) {
