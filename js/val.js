@@ -328,7 +328,7 @@ const Val = (function () {
     for (let j = 1; j < acc.length; j++) { const a = acc[j - 1], b = acc[j]; if (!(a > 0) || !(b > 0)) continue; let r = b / a, inv = false; if (r < 1) { r = 1 / r; inv = true; }
       const v0 = ventas && ventas[j - 1], v1 = ventas && ventas[j], salta = v0 > 0 && v1 > 0 ? v1 / v0 > 1.35 : null;
       const C = [1.5, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30, 50]; let cand = C.find(c => Math.abs(r / c - 1) < 0.05);
-      if (!cand && salta === false && !inv && r >= 1.75) cand = C.slice(1).filter(c => r / c > 0.88 && r / c < 1.05).sort((x, y) => Math.abs(r / x - 1) - Math.abs(r / y - 1))[0];
+      if (!cand && !inv && (salta === false ? r >= 1.75 : r >= 4.4)) cand = C.slice(1).filter(c => r / c > 0.88 && r / c < (c >= 5 ? 1.15 : 1.08)).sort((x, y) => Math.abs(r / x - 1) - Math.abs(r / y - 1))[0];   // de 4,4x para arriba no hay fusión que lo explique
       if (r >= 1.45 && cand && !(salta && cand <= 2 && r < 2.6)) out.push({ fecha: anios[j - 1] + '-' + mm + '-29', num: inv ? 1 : cand, den: inv ? cand : 1, inferido: true }); }
     return out;
   }

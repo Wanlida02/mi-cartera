@@ -36,13 +36,13 @@ function real(e, T, h, P0) {
 /* Arreglos de los datos crudos: acciones presentadas en miles o en unidades sueltas (x1000) y EBIT = antes de impuestos + intereses si no se publica */
 function limpiar(lin) {
   const L = Object.assign({}, lin), ref = mediana((lin.acciones || []).map(h => h[2]).filter(x => x > 0));
-  L.acciones = (lin.acciones || []).map(h => { let v = h[2]; if (v > 0 && ref > 0) { while (v / ref > 200) v /= 1000; while (v / ref < 0.005) v *= 1000; } return [h[0], h[1], v, h[3], h[4]]; });
+  L.acciones = (lin.acciones || []).filter(h => h[2] > 0).map(h => { let v = h[2]; if (v > 0 && ref > 0) { while (v / ref > 200) v /= 1000; while (v / ref < 0.005) v *= 1000; } return [h[0], h[1], v, h[3], h[4]]; });
   if (new Set((lin.ebit || []).filter(h => h[0] && dias(h[0], h[1]) > 340).map(h => h[1])).size < 5 && (lin.antes_imp || []).length) {
     const int = new Map((lin.intereses || []).map(h => [h[0] + h[1], h[2]])); L.ebit = lin.antes_imp.map(h => [h[0], h[1], h[2] + Math.abs(int.get(h[0] + h[1]) || 0), h[3], h[4]]); L.ebitDerivado = [];
   }
   const completa = (k, de) => { const ya = new Set((L[k] || []).map(h => h[0] + '|' + h[1])); L[k] = (L[k] || []).concat(de.filter(h => !ya.has(h[0] + '|' + h[1]))); };
   const am = new Map((lin.amort || []).map(h => [h[0] + '|' + h[1], h[2]])); if ((lin.depre || []).length) completa('da', lin.depre.map(h => [h[0], h[1], h[2] + (am.get(h[0] + '|' + h[1]) || 0), h[3], h[4]]));
-  if ((lin.acc2 || []).length) completa('acciones', lin.acc2);
+  if ((lin.acc2 || []).length) completa('acciones', lin.acc2.filter(h => h[2] > 0 && (!ref || (h[2] / ref < 200 && h[2] / ref > 0.005))));
   return L;
 }
 /* Universo: una fila por empresa y fecha de corte */

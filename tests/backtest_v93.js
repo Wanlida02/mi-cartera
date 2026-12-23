@@ -2,6 +2,8 @@
    Protocolo (fijado el 23-12-2026 antes de ver resultados):
    1. Hipótesis sacadas de la literatura (lista H), no de los datos. 2. Se eligen con la muestra de DISEÑO. 3. Lo elegido se mira UNA vez en VALIDACIÓN.
    4. Se adopta si en validación el IC a 3 años sube, el intervalo del 90 % (remuestreo por empresas) no es claramente negativo y no empeora a 5 años ni la pendiente. */
+/* SELECCIÓN tras ver SOLO diseño (h = 1, 3 y 5): candidatas M2 y C1; M3 como referencia. Todo lo demás, descartado antes de abrir la validación. */
+const ELEGIDAS = ['CONTROL', 'M2 ', 'C1 ', 'M3 '];
 const V = require('../js/val.js'), B = require('./lib_backtest.js'), fs = require('fs'), path = require('path');
 const { isN, media, mediana } = B, M = JSON.parse(fs.readFileSync(path.join(B.DIR, 'muestras.json'), 'utf8')), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), last = a => a[a.length - 1];
 const arg = (k, d) => { const x = process.argv.find(a => a.startsWith('--' + k + '=')); return x ? x.slice(k.length + 3) : d; };
@@ -31,6 +33,9 @@ const HIP = [
   ['M1 múltiplo: 1/3 hoy + 2/3 histórico', mezcla(1 / 3)], ['M2 múltiplo: 1/2 hoy + 1/2 histórico', mezcla(0.5)], ['M3 múltiplo: el de hoy', mezcla(1)],
   ['M4 múltiplo: 1/3 hacia la media del mercado', ancla(1 / 3)], ['M5 múltiplo: 1/2 hacia la media del mercado', ancla(0.5)], ['M6 múltiplo: igual para todas (16/17/10/13)', ancla(1)],
   ['M7 tope: PER justificado por el ROIC (McKinsey)', (sc, x) => { const j = V.perJustificado(x.f, sc); return j && j.per > 0 && sc.per > j.per ? mult(sc, Math.max(0.5, j.per / sc.per)) : {}; }],
+  ['C1 M2 + tope por ROIC', (sc, x) => { const s1 = mezcla(0.5)(sc, x), t = Object.assign({}, sc, s1), j = V.perJustificado(x.f, t); return j && j.per > 0 && t.per > j.per ? Object.assign(s1, mult(t, Math.max(0.5, j.per / t.per))) : s1; }],
+  ['C2 M2 + crecimiento 1/2 hacia el 4 %', junta(mezcla(0.5), encoge(0.5, 0.04))], ['C3 M2 + margen de 5 años', junta(mezcla(0.5), m5)],
+  ['C4 M2 + P/FCF y EV/EBITDA (sin PER)', mezcla(0.5), p => (p.cagr[5].pfcf + p.cagr[5].ev_ebitda) / 2],
   /* Crecimiento: tasas base (Mauboussin; Chan-Karceski-Lakonishok) */
   ['G1 crecimiento: 1/2 hacia el 4 %', encoge(0.5, 0.04)], ['G2 crecimiento: 4 % para todas', encoge(1, 0.04)], ['G3 crecimiento: tope 12 %', sc => ({ g: Math.min(sc.g, 0.12) })],
   /* Margen: normalizar a 5 años (Graham-Dodd; Greenwald) en vez del menor entre 3 años y el último */
@@ -55,11 +60,13 @@ const SEN = [
   ['deuda neta/EBITDA (−)', x => (isN(x.a.nd_ebitda) ? -x.a.nd_ebitda : null)]
 ];
 const filas = fn => X.map(x => ({ tk: x.r.tk, T: x.r.T, p: fn(x), r: x.r.r[H] }));
+/* «Compra»: exceso medio de rentabilidad (sobre la media de su fecha) de las que la previsión pone en el 15 % o más; y del tercio más alto dentro de su fecha */
+const compra = v => { let e = [], t = 0; B.porFecha(v).forEach(([, a]) => { const m = media(a.map(x => x.r)); t += a.length; a.forEach(x => { if (x.p >= 0.15) e.push(x.r - m); }); }); return { exc: media(e), pct: e.length / t }; };
 const f2 = v => (v == null ? '  —  ' : (v >= 0 ? ' ' : '') + v.toFixed(3)), pc = v => (v == null ? '—' : (v * 100).toFixed(1).padStart(5) + '%'), solo = arg('solo', '');
 const base = filas(x => prever(x)), mb = B.medir(base);
 console.log(`${quien} · ${new Set(X.map(x => x.r.tk)).size} empresas · ${mb.n} filas en ${mb.fechas} fechas · horizonte ${H} años`);
-console.log('BASE (v92)'.padEnd(48), 'IC', f2(mb.ic), 'fechas+', mb.icPos + '/' + mb.fechas, 'pend', f2(mb.pend), 'tercil', pc(mb.tercil), 'err', pc(mb.errC));
+console.log('BASE (v92)'.padEnd(48), 'IC', f2(mb.ic), 'fechas+', mb.icPos + '/' + mb.fechas, 'pend', f2(mb.pend), 'tercil', pc(mb.tercil), 'err', pc(mb.errC), '| compra', pc(compra(base).exc), '(' + pc(compra(base).pct) + ' de filas)');
 console.log('\nHipótesis sobre el motor');
-HIP.filter(h => h[0].includes(solo)).forEach(([n, mod, fin]) => { const v = filas(x => prever(x, mod, fin)), m = B.medir(v), c = B.comparar(base, v, 200); console.log(n.padEnd(48), 'IC', f2(m.ic), 'fechas+', String(m.icPos).padStart(2) + '/' + m.fechas, 'pend', f2(m.pend), 'tercil', pc(m.tercil), 'err', pc(m.errC), '| ΔIC', f2(c.dIC), '[' + f2(c.bajo) + ',' + f2(c.alto) + ']', 'n', c.n); });
+HIP.filter(h => (quien === 'validacion' ? ELEGIDAS.some(e => h[0].startsWith(e)) : h[0].includes(solo))).forEach(([n, mod, fin]) => { const v = filas(x => prever(x, mod, fin)), m = B.medir(v), c = B.comparar(base, v, 200); console.log(n.padEnd(48), 'IC', f2(m.ic), 'fechas+', String(m.icPos).padStart(2) + '/' + m.fechas, 'pend', f2(m.pend), 'tercil', pc(m.tercil), 'err', pc(m.errC), '| ΔIC', f2(c.dIC), '[' + f2(c.bajo) + ',' + f2(c.alto) + ']', 'compra', pc(compra(v).exc), '(' + pc(compra(v).pct) + ')'); });
 console.log('\nSeñales sueltas');
 SEN.filter(h => h[0].includes(solo)).forEach(([n, fn]) => { const m = B.medir(filas(fn)); console.log(n.padEnd(48), 'IC', f2(m.ic), 'fechas+', String(m.icPos).padStart(2) + '/' + m.fechas, 'tercil', pc(m.tercil), 'n', m.n); });
