@@ -1,29 +1,19 @@
 {
- "generado": "2026-12-23T19:32:52.700Z",
+ "generado": "2026-12-23T19:41:04.981Z",
  "sonda": {
   "google": {
    "status": 200,
-   "url": "https://www.google.com/sgsync?url=https://www.google.com/finance/quote/AAPL:NASDAQ?hl%3Den&sig=1798054509_AeR99zkWF0cq8wSC9v03AW21kUMQffIEm4CTCcGezlID0tZmaA&sg_fe=finance&ei=bSIsa_eUC7yWtOUPg8rv2AU",
-   "largo": 82397,
-   "inicio": "<html lang=\"en\"><head><title>Verifying...</title><style>.vVcr7c{animation-name:sgsync-verification-message-fade-in;animation-duration:200ms;animation-delay:2s;animation-fill-mode:both}@keyframes sgsync-verification-message-fade-in {from{opacity:0}to{opacity:1}}</style><script nonce=\"IbITwjFx9iL6PJZt",
+   "url": "https://www.google.com/sgsync?url=https://www.google.com/finance/quote/AAPL:NASDAQ?hl%3Den&sig=1798054998_AeR99znyjChM_zgbjIb8Qzh-a29Xu9CVvJYcii_b7rid9SSpFA&sg_fe=finance&ei=ViQsa8qdOND867MPoNLq0Ak",
+   "largo": 84427,
+   "inicio": "<html lang=\"en\"><head><title>Verifying...</title><style>.vVcr7c{animation-name:sgsync-verification-message-fade-in;animation-duration:200ms;animation-delay:2s;animation-fill-mode:both}@keyframes sgsync-verification-message-fade-in {from{opacity:0}to{opacity:1}}</style><script nonce=\"E_2ROnCDO0gms9_Z",
    "atributos": [],
    "tiene_consent": false
   },
   "stooq": {
-   "status": 404,
-   "url": "https://stooq.com/q/l/?s=aapl.us&f=sd2t2c&h&e=csv",
-   "largo": 271,
-   "inicio": "<meta charset=utf-8><title>Stooq</title><center style=font-family:arial;margin-top:50px><p><a href=/><img src=//static.stooq.com/stooq.svg height=68></a><p style=font-size:x-large>The page you requested does not exist<br>or has been moved<p><small><a href=/>Main Page</a>",
-   "atributos": [],
-   "tiene_consent": false
+   "error": "fetch failed"
   },
   "stooq2": {
-   "status": 403,
-   "url": "https://stooq.com/q/d/l/?s=aapl.us&i=d",
-   "largo": 226,
-   "inicio": "<meta charset=utf-8><title>Stooq</title><center style=font-family:arial;margin-top:50px><p><a href=/><img src=//static.stooq.com/stooq.svg height=68></a><p style=font-size:x-large>Access denied<p><small><a href=/>Main Page</a>",
-   "atributos": [],
-   "tiene_consent": false
+   "error": "fetch failed"
   },
   "yahoo": {
    "status": 429,
@@ -47,7 +37,7 @@
   "stockanalysis": {
    "status": 200,
    "url": "https://stockanalysis.com/stocks/aapl/",
-   "largo": 152065,
+   "largo": 152128,
    "inicio": "<!doctype html>\n<html lang=\"en\">\n\t<head>\n\t\t<meta charset=\"utf-8\" />\n\t\t<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n\t\t<!-- Stop iOS Safari turning numbers into phone links: it rewrites the server HTML before Svelte\n\t\t     hydrates it, a hydration mismatch (STO-3675) -->\n\t\t<m",
    "contexto": [
     " xs:space-x-3 bp:space-x-5\"><div><div translate=\"no\" class=\"text-4xl font-bold transition-colors duration-300 inline-block\">343.02</div> <div translate=\"no\" class=\"font-semibold inline-block text-2xl text-green-vivid\">+1.48 (0.4",
@@ -60,7 +50,7 @@
    "status": 401,
    "url": "https://www.marketwatch.com/investing/stock/aapl",
    "largo": 454,
-   "inicio": "{\"url\":\"https://geo.captcha-delivery.com/captcha/?initialCid=AHrlqAAAAAMAF6dgcPKr7XAArLjToQ==&cid=uDA_pl4G37baeHwODxHTfcUTJ5tOq5poojuNKfx3fAkbGscG39Gy90TADgg5HUFDIMYdMQj7DCUblMzQf91WQciU3uU9vJsRJp33BpDwVovXlAClKfOXNt59sQ_QCoe6&referer=http%3A%2F%2Fwww.marketwatch.com%2Finvesting%2Fstock%2Faapl&hash=",
+   "inicio": "{\"url\":\"https://geo.captcha-delivery.com/captcha/?initialCid=AHrlqAAAAAMAlzoMIOBKUPkANMgKeg==&cid=iH0Sw~UanCf6u_huS2OD4QqrrLzp7V8AysVksSYaHF_LApXmNzZBwQ0KmzPL8EcPMG1yk3IiQI9EOn2g28wsEWeNBpBvQ944ALc3Q2wZGibvXVt8XzuDAPXPy~S7K3gK&referer=http%3A%2F%2Fwww.marketwatch.com%2Finvesting%2Fstock%2Faapl&hash=",
    "atributos": [],
    "tiene_consent": false
   },
