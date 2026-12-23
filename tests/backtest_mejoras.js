@@ -74,7 +74,8 @@ function valor(f, c, r, mult, factorMacro) {
     const g = clone(f); const mh = mult ? clone(mult) : null; if (mh && factorMacro) Object.keys(mh).forEach(k => mh[k] *= factorMacro); if (mh) g.mult_hist = mh;
     const dfl = V.defaults(g), p = V.proyectar(g, dfl.conservador); const baseFin = g.hist ? (r.ttmFin && g === r.fTtmUsado ? r.ttmFin : r.ult) : r.ult;
     const base = (g === r.fTtmUsado && r.ttmFin) ? r.ttmFin : r.ult; const k = Math.max(1, Math.min(5, Math.round(r.yrs + dias(base, r.c.T) / 365.25))); const q = p.rows[k - 1]; if (!q) return null;
-    const pp = Math.max(q.po.per, q.po.pfcf), ref = (pp + q.po.ev_ebitda) / 2; if (!(ref > 0)) return null;
+    const sc = dfl.conservador, sinP = V.EXP.pfcfAlto && sc.per > 0 && sc.pfcf > V.EXP.pfcfAlto * sc.per, md3 = a => { a = a.filter(x => x != null && isFinite(x)).sort((x, y) => x - y); return a.length ? (a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2) : null; };
+    const pp = sinP ? q.po.per : Math.max(q.po.per, q.po.pfcf), ref = V.EXP.refMediana ? md3([q.po.per, sinP ? null : q.po.pfcf, q.po.ev_ebitda]) : (pp + q.po.ev_ebitda) / 2; if (!(ref > 0)) return null;   // variantes 7a-7c (como en el motor)
     const tref = k - dias(base, r.c.T) / 365.25;      // años entre el corte y la fecha del valor proyectado (cierre del ejercicio k)
     const t1 = Math.min(tref, r.yrs), P1 = t1 >= tref - 0.03 ? precioEn(r, addDias(r.c.T, Math.round(tref * 365.25))) : r.pNow;   // precio real en esa fecha (o el de hoy si aún no ha llegado)
     if (!(P1 > 0) || t1 < 0.9) return null;
@@ -110,7 +111,9 @@ const MALLA = [
   ['3 Balance dinámico (deuda neta e intereses)', { dyn: true }],
   ['4a Tope PER/P·FCF 28x si g5<10 %', { capPer: 28 }], ['4b Tope PER/P·FCF 30x si g5<10 %', { capPer: 30 }],
   ['5 CapEx normalizado (capex>1,5×D&A, sin flotas)', { capex: { ratio: 1.5 } }],
-  ['6 Crecimiento por acción (ampliaciones > 5 %/año)', { gdil: true }]
+  ['6 Crecimiento por acción (ampliaciones > 5 %/año)', { gdil: true }],
+  ['7a Sin P/FCF si P/FCF > 1,35 × PER (capex)', { pfcfAlto: 1.35 }], ['7b Referencia = mediana(PER, P/FCF, EV/EBITDA)', { refMediana: true }],
+  ['7c Mediana y sin P/FCF inflado', { refMediana: true, pfcfAlto: 1.35 }], ['8a D&A del exceso de capex (vida 7 años)', { daExceso: 7 }], ['8b D&A del exceso de capex (vida 5 años)', { daExceso: 5 }]
 ];
 const SUB = {
   todas: () => true, 'cíclicas': o => o.cic, 'cortes ≥2022': o => o.y >= 2022, 'capex>1,5×D&A': o => o.capHi,

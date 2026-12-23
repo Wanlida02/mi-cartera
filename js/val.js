@@ -148,6 +148,7 @@ const Val = (function () {
   /* PER de salida justificado (fórmula impulsora del valor de McKinsey en dos etapas): tras el año 5 el crecimiento baja en línea recta del g del año 5
      al 3 % en 10 años; cada año se reinvierte g/ROIC del beneficio (lo que hace falta para crecer) y se reparte el resto; valor terminal con g = 3 % */
   function perJustificado(f, sc) {
+    if (f && f.reit) return null;
     const roic = roicMedio(f); if (!(roic > 0)) return null;
     const R = Math.min(roic, 1), g0 = Math.max(gAnio(sc, 5), G_LP), N = 10; let v = 0, e = 1;
     for (let t = 1; t <= N; t++) { const g = g0 + (G_LP - g0) * t / N; e *= 1 + g; v += e * Math.max(0, 1 - g / R) / Math.pow(1 + R_EXIG, t); }
@@ -164,6 +165,14 @@ const Val = (function () {
     return { valor, respaldo: f.precio > 0 ? valor / f.precio : null, nopat };
   }
 
+  /* TIR exacta (v91): compras a P0, cobras cada año el dividendo de hoy (D = y × P0) y vendes en el año n al valor de referencia.
+     Sin dividendo coincide con (Ref/P0)^(1/n) − 1; antes se sumaba y aparte, lo que exageraba la rentabilidad cuando el precio sube mucho. */
+  function tirExacta(p0, ref, n, y) {
+    if (!(ref > 0) || !(p0 > 0) || !(n > 0)) return null;
+    const D = (y || 0) * p0; if (!D) return Math.pow(ref / p0, 1 / n) - 1;
+    const k = Math.max(1, Math.floor(n + 1e-9)), van = r => { let v = -p0; for (let t = 1; t <= k; t++) v += D / Math.pow(1 + r, Math.min(t, n)); return v + ref / Math.pow(1 + r, n); };
+    let lo = -0.99, hi = 5; if (van(lo) < 0) return lo; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; (van(m) > 0 ? lo = m : hi = m); } return (lo + hi) / 2;
+  }
   /* ---- Proyección de un escenario a 5 años (réplica de las 4 pestañas del Excel) ---- */
   function proyectar(f, sc, opts) {
     opts = opts || {};
@@ -178,6 +187,7 @@ const Val = (function () {
     const fc = esFC(f); let fcb = fc ? last(h.fcfa2s) : null;
     const tt = fc && f.base_ttm && f.base_ttm.fcfa2s > 0 ? f.base_ttm : null, fr = tt ? (tt.fraccion == null ? 0.25 : tt.fraccion) : 1; let prod = 1;   // base TTM: arranca de los últimos 12 meses (cierre T3) y llega a dic-2030 con 4,25 años de crecimiento
     let fv0 = 1;   // factor acumulado de crecimiento (para la recuperación tras crisis)
+    let exc = 0;   // exceso de capex acumulado (variante daExceso)
     const cr0 = p.capex / p.ventas, dar0 = p.da / p.ventas, fadeCapex = EXP.capex && !f.flota && cr0 > EXP.capex.ratio * dar0;
     let debB = z(last(h.deuda)) + z(last(h.leases_deuda)), cajB = z(last(h.caja)), ndD = nd0;
     const kd = Math.min(0.08, Math.max(0.02, debB > 0 ? z(last(h.intereses)) / debB : 0.04)), kc = 0.03, rep0 = isN(f.reparto0) ? f.reparto0 : (f.dividend_yield || 0) * (precio || 0) * z(last(h.acciones));
@@ -185,16 +195,17 @@ const Val = (function () {
     for (let k = 1; k <= 5; k++) {
       const q = {}, gk = gAnio(sc, k); fv0 *= 1 + gk; q.g = gk;
       q.ventas = isN(sc.v0) && sc.v0 > last(h.ventas) ? (k >= 2 ? sc.v0 * fv0 : (last(h.ventas) + sc.v0 * (1 + gk)) / 2) : p.ventas * (1 + gk);   // tras un año de crisis, recupera las ventas de antes en 2 años
-      q.da = p.da * (1 + gk);                       // Excel: D&A crece con las ventas
+      q.daB = (isN(p.daB) ? p.daB : p.da) * (1 + gk); q.da = q.daB;   // Excel: D&A crece con las ventas (daB: sin la variante daExceso)
       q.margen = isN(sc.m0) ? sc.m0 + (sc.m - sc.m0) * k / 5 : sc.m;   // margen objetivo: rampa lineal desde el margen actual hasta el del año 5
+      q.capex = fadeCapex ? q.ventas * (cr0 + (1.15 * dar0 - cr0) * k / 5) : p.capex * (1 + gk);                 // Excel: capex crece con las ventas
       q.ebit = q.ventas * q.margen;
+      if (EXP.daExceso) { exc += Math.max(0, q.capex - q.daB); const x = exc / EXP.daExceso; q.da = q.daB + x; q.ebit -= x; }   // variante: el capex por encima de la D&A se amortiza en EXP.daExceso años y resta del EBIT (el EBITDA no cambia)
       q.ebitda = q.ebit + q.da;
       q.interes = EXP.dyn ? kd * debB - kc * cajB : p.interes * (1 + gk);
       const pretax = q.ebit - q.interes;
       q.impuestos = Math.max(0, pretax) * sc.t;
       q.min = p.min * (1 + gk);
       q.ni = pretax - q.impuestos - q.min + otros;
-      q.capex = fadeCapex ? q.ventas * (cr0 + (1.15 * dar0 - cr0) * k / 5) : p.capex * (1 + gk);                 // Excel: capex crece con las ventas
       q.leases = p.leases * (1 + gk);
       q.fcf = q.ebitda - q.capex - q.interes - q.impuestos - q.min - q.leases;
       if (fc) { if (tt) { q.fcf = tt.fcfa2s * prod * Math.pow(1 + gk, fr); prod *= 1 + gk; } else { fcb = fcb * (1 + gk); q.fcf = fcb; } }   // FCFA2S: crece a g (ya es neto de minoritarios, intereses y arrendamientos)
@@ -207,14 +218,15 @@ const Val = (function () {
       q.anio = f.anio_base + k;
       rows.push(q); p = q;
     }
-    const c = (po, n) => (po > 0 && precio > 0 ? Math.pow(po / precio, 1 / n) - 1 + y : null);   // valor ≤ 0 (pérdidas) o sin precio: no hay rentabilidad calculable, no «−100 %»
+    const c = (po, n) => tirExacta(precio, po, n, y);   // valor ≤ 0 (pérdidas) o sin precio: no hay rentabilidad calculable, no «−100 %»
     const res = { rows, cagr: {}, po: {}, nd0, hor: {}, ttm: !!tt };
     [3, 5].forEach(n0 => {
       const n = n0, ne = tt ? n0 - (tt.ajuste == null ? 0.85 : tt.ajuste) : n0; res.hor[n0] = ne;
       const q = rows[n - 1];
       const sf = !fc && !!f.solo_fcf && q.po.pfcf > 0;               // método alternativo (contabilidad distorsionada): solo el flujo de caja, sin PER ni EV/EBITDA
-      const pp = fc || sf ? q.po.pfcf : Math.max(q.po.per, q.po.pfcf);   // M14: el más alto entre PER y P/FCF (FCFA2S: solo P/FCFA2S)
-      const ref = fc || sf ? pp : (pp + q.po.ev_ebitda) / 2;               // referencia: PER/P·FCF elegido + EV/EBITDA (EV/EBIT aporta poco); FCFA2S: solo el flujo
+      const sinPfcf = EXP.pfcfAlto && !fc && !sf && sc.per > 0 && sc.pfcf > EXP.pfcfAlto * sc.per;   // variante: P/FCF histórico inflado por capex → fuera de la referencia
+      const pp = fc || sf ? q.po.pfcf : sinPfcf ? q.po.per : Math.max(q.po.per, q.po.pfcf);   // M14: el más alto entre PER y P/FCF (FCFA2S: solo P/FCFA2S)
+      const ref = fc || sf ? pp : EXP.refMediana ? median([q.po.per, sinPfcf ? null : q.po.pfcf, q.po.ev_ebitda].filter(x => isN(x))) : (pp + q.po.ev_ebitda) / 2;               // referencia: PER/P·FCF elegido + EV/EBITDA (EV/EBIT aporta poco); FCFA2S: solo el flujo
       const bajo = fc || sf ? pp : Math.min(pp, q.po.ev_ebitda);
       res.po[n] = { per: q.po.per, pfcf: q.po.pfcf, perpfcf: pp, ev_ebitda: q.po.ev_ebitda, ev_ebit: q.po.ev_ebit, ref, bajo,
         eligio: fc ? 'FCFA2S' : sf ? 'P/FCF (solo flujo)' : q.po.per >= q.po.pfcf ? 'PER' : 'P/FCF' };
@@ -247,9 +259,10 @@ const Val = (function () {
     return (lo + hi) / 2;
   }
   /* Precio al que la referencia a 5 años da la rentabilidad exigida r */
-  function precioEntrada(f, res, r) {
-    const y = f.dividend_yield || 0, po = res.po[5].ref;
-    return po > 0 ? po / Math.pow(1 + r - y, res.hor && res.hor[5] ? res.hor[5] : 5) : null;
+  function precioEntrada(f, res, r) {   // valor actual a r del valor de referencia y de los dividendos (los de hoy, que no dependen de a qué precio compres)
+    const D = (f.dividend_yield || 0) * (f.precio || 0), po = res.po[5].ref, n = res.hor && res.hor[5] ? res.hor[5] : 5; if (!(po > 0)) return null;
+    let v = po / Math.pow(1 + r, n); if (D) { const k = Math.max(1, Math.floor(n + 1e-9)); for (let t = 1; t <= k; t++) v += D / Math.pow(1 + r, Math.min(t, n)); }
+    return v;
   }
 
   /* ---- DCF inverso: qué crecimiento anual del FCF (10 años) descuenta el precio actual ---- */
@@ -349,7 +362,7 @@ const Val = (function () {
     if (esFC(f)) return realismoFC(f, sc, nombre, act);
     const h = asegurar(f), out = [], mh = f.mult_hist || {};
     const margen = h.ventas.map((v, i) => (isN(h.ebit[i]) && v > 0 ? ebitR(h, i) / v : null)).filter(isN);
-    const g5 = cagr(h.ventas, 5), mMax = Math.max.apply(null, margen), mMed = avg(margen);
+    const margenV = margen.filter(isN), g5 = cagr(h.ventas, 5), mMax = margenV.length ? Math.max.apply(null, margenV) : null, mMed = avg(margen);   // sin márgenes válidos (aseguradoras sin EBIT): no hay máximo (antes salía «-Infinity %»)
     const add = (nivel, txt) => out.push({ nivel, txt });
     const mo = esMO(f), y = f.dividend_yield || 0;
     if (mo && nombre === 'conservador') {
@@ -369,7 +382,7 @@ const Val = (function () {
     }
     if (g5 != null && sc.g > g5 + 0.005) add('r', `Crecimiento de ventas ${(sc.g * 100).toFixed(1)} % por encima del que tuvo en 5 años (${(g5 * 100).toFixed(1)} %).`);
     if (mo) { /* margen supuesto: avisado arriba */ }
-    else if (sc.m > mMax + 0.002) add('r', `Margen EBIT ${(sc.m * 100).toFixed(1)} % supera su máximo histórico (${(mMax * 100).toFixed(1)} %).`);
+    else if (mMax != null && sc.m > mMax + 0.002) add('r', `Margen EBIT ${(sc.m * 100).toFixed(1)} % supera su máximo histórico (${(mMax * 100).toFixed(1)} %).`);
     else if (margen.length && sc.m > last(margen) + 0.005) add('y', `Margen EBIT ${(sc.m * 100).toFixed(1)} % por encima del último ejercicio (${(last(margen) * 100).toFixed(1)} %).`);
     [['per', 'PER'], ['pfcf', 'P/FCF'], ['ev_ebitda', 'EV/EBITDA'], ['ev_ebit', 'EV/EBIT']].forEach(([k, n]) => {
       if (mh[k] && sc[k] > mh[k] * 1.02) add('r', `Múltiplo ${n} ${sc[k].toFixed(1)}x por encima de su media histórica (${mh[k].toFixed(1)}x). El curso pide usar el histórico.`);
