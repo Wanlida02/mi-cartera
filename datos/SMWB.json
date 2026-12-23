@@ -1,5 +1,229 @@
 {
  "ticker": "SMWB",
- "error": "No se encontraron ventas anuales (10-K) en la SEC.",
- "generado": "2026-11-04T17:29:31.550Z"
+ "nombre": "Similarweb Ltd.",
+ "cik": "0001842731",
+ "divisa": "USD",
+ "generado": "2026-12-23T19:18:31.752Z",
+ "fuente": "SEC EDGAR (XBRL, 10-K/20-F)",
+ "anios": [
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "hist": {
+  "ventas": [
+   70.59,
+   93.486,
+   137.668,
+   193.234,
+   218.019,
+   249.913,
+   282.6
+  ],
+  "ebit": [
+   -16.112,
+   -19.674,
+   -66.107,
+   -87.856,
+   -28.807,
+   -9.664,
+   -23.564
+  ],
+  "da": [
+   1.777,
+   1.964,
+   3.167,
+   10.584,
+   10.258,
+   10.528,
+   8.989
+  ],
+  "intereses": [
+   1.137,
+   1.682,
+   1.891,
+   null,
+   null,
+   null,
+   null
+  ],
+  "impuestos": [
+   0.458,
+   0.64,
+   0.981,
+   0.516,
+   1.507,
+   1.927,
+   4.162
+  ],
+  "minoritarios": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "otros": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "acciones": [
+   null,
+   null,
+   53.202,
+   75.719,
+   77.753,
+   80.826,
+   84.817
+  ],
+  "capex": [
+   0.284,
+   0.748,
+   2.311,
+   28.257,
+   1.559,
+   1.43,
+   1.49
+  ],
+  "leases": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "caja": [
+   7.034,
+   53.943,
+   128.879,
+   77.81,
+   71.732,
+   63.869,
+   72.421
+  ],
+  "deuda": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "leases_deuda": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "goodwill": [
+   null,
+   2.868,
+   11.318,
+   12.867,
+   12.867,
+   25.269,
+   38.813
+  ],
+  "equity": [
+   -129.233,
+   -145.06,
+   84.914,
+   21.951,
+   15.547,
+   27.508,
+   23.326
+  ],
+  "ni_reportado": [
+   -17.707,
+   -21.996,
+   -68.979,
+   -83.661,
+   -29.373,
+   -11.457,
+   -32.936
+  ],
+  "fco": [
+   -9.692,
+   -3.76,
+   -27.625,
+   -46.065,
+   -3.038,
+   30.174,
+   14.644
+  ],
+  "sbc": [
+   2.004,
+   4.8,
+   11.171,
+   16.987,
+   18.127,
+   17.615,
+   21.242
+  ],
+  "dividendos": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "recompras": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "bpa": [
+   null,
+   null,
+   -1.3,
+   -1.1,
+   -0.38,
+   -0.14,
+   -0.39
+  ]
+ },
+ "ttm": null,
+ "ultimo_ejercicio": {
+  "anio": 2025,
+  "fin": "2025-12-31"
+ },
+ "precio": {
+  "precio": 8.58,
+  "divisa": "USD",
+  "fecha": "2026-12-23"
+ },
+ "notas": [
+  "Datos automáticos de la SEC (XBRL de los 10-K). Revísalos contra el informe anual antes de decidir: pueden faltar líneas o haber reexpresiones.",
+  "Caja = efectivo + inversiones a corto plazo; deuda = deuda financiera (sin arrendamientos). Intereses = gasto bruto (no netos de ingresos). Minoritarios de la SEC (atribuido a minoritarios, o beneficio total − el de la dominante); otros y arrendamientos van a 0 o sin dato: complétalos si importan.",
+  "Acciones y BPA anteriores a 2021 descartados: saltan de 14 a 53 millones (probable split sin reexpresar), así que no son comparables.",
+  "Líneas sin datos en la SEC: deuda, dividendos, recompras."
+ ],
+ "faltan": [
+  "deuda",
+  "dividendos",
+  "recompras"
+ ]
 }
