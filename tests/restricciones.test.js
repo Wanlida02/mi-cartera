@@ -20,7 +20,7 @@ assert.equal(V.epv(Object.assign(clone(adbe2), { tipo: 'banco' }), sc(adbe2)), n
 const an = [2020, 2021, 2022, 2023, 2024, 2025], base = acc => ({ nombre: 'X', divisa: 'USD', anios: an.slice(), anio_base: 2025, precio: 10, hist: { ventas: an.map((a, i) => 100 * Math.pow(1.25, i)), ebit: an.map((a, i) => 20 * Math.pow(1.25, i)), impuestos: an.map(() => 4), intereses: an.map(() => 1), da: an.map(() => 5), capex: an.map(() => 5), caja: an.map(() => 10), deuda: an.map(() => 10), acciones: acc } });
 const comp = base(an.map((a, i) => 50 * Math.pow(1.15, i))), D = V.defaults(comp).conservador;
 assert(D.g_acc && Math.abs(D.g_acc.gps - ((1.25 / 1.15) * 1.02 - 1)) < 1e-9, 'por acción: ' + JSON.stringify(D.g_acc));
-assert(D.g > 0.2, 'el crecimiento NO se cambia solo (el backtest lo rechazó): ' + D.g); assert(av(comp).some(x => /Crecimiento comprado con acciones/.test(x.txt)), 'solo aviso');
+assert(Math.abs(D.g - (0.25 + 0.04) / 2) < 1e-9 && Math.abs(D.g_hist - 0.25) < 1e-9, 'el automático es el histórico a medio camino del 4 % (v93), no el crecimiento por acción: ' + D.g); assert(av(comp).some(x => /Crecimiento comprado con acciones/.test(x.txt)), 'solo aviso');
 /* splits (×4 en 2021 y ×10 en 2024, como NVIDIA): no son ampliaciones */
 const spl = base([25, 100, 100, 100, 1000, 1000]); assert(!V.defaults(spl).conservador.g_acc, 'los splits no cuentan');
 /* 3-5 % al año (compensación en acciones, acciones liberadas): tampoco */

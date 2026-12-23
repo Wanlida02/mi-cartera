@@ -5,6 +5,7 @@
 /* SELECCIÓN tras ver SOLO diseño (h = 1, 3 y 5): candidatas M2 y C1; M3 como referencia. Todo lo demás, descartado antes de abrir la validación. */
 const ELEGIDAS = ['CONTROL', 'M2 ', 'C1 ', 'M3 '];
 const V = require('../js/val.js'), B = require('./lib_backtest.js'), fs = require('fs'), path = require('path');
+if (!process.argv.includes('--motor=v93')) V.EXP.gBase = 0;   // el estudio parte del motor v92; --motor=v93 mide el actual
 const { isN, media, mediana } = B, M = JSON.parse(fs.readFileSync(path.join(B.DIR, 'muestras.json'), 'utf8')), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), last = a => a[a.length - 1];
 const arg = (k, d) => { const x = process.argv.find(a => a.startsWith('--' + k + '=')); return x ? x.slice(k.length + 3) : d; };
 const CORTES = []; for (let y = 2013; y <= 2025; y++) CORTES.push(y + '-03-31', y + '-09-30');
