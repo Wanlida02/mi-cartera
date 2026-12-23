@@ -1,3 +1,4 @@
+/* OBSOLETO (v93): su medida premia el optimismo y sus cuentas de 2016-2017 estaban mal fechadas. Usa backtest_v93.js y compañía. */
 global.Val=require('../js/val.js');const V=Val,L=require('../js/logic.js'),fs=require('fs');
 let d=JSON.parse(fs.readFileSync(process.argv[2]));L.normalizar(d);
 const H=JSON.parse(fs.readFileSync(__dirname+'/../datos/precios_anuales.json')).simbolos;

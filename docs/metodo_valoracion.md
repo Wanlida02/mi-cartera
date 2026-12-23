@@ -1,6 +1,6 @@
 # Mi Cartera · Método de valoración (módulo Valoración)
 
-Versión del motor: v91 (`js/val.js`), 2 de diciembre de 2026. Fórmulas tal como están en el código.
+Versión del motor: v93 (`js/val.js`), 23 de diciembre de 2026. Fórmulas tal como están en el código.
 Importes en millones; precios y valores por acción en la divisa de la ficha.
 
 ---
@@ -43,7 +43,7 @@ Cada supuesto se puede cambiar a mano en la tabla «Escenarios y supuestos». So
 
 | Supuesto | Fórmula |
 |---|---|
-| **Crecimiento de ventas** $g$ | $\min(\text{CAGR}_{5}(\text{Ventas}),\ \text{CAGR desde el año previo a una caída} > 10\,\%)$, acotado a $[0\,\%, 25\,\%]$; si no hay datos, 3 % |
+| **Crecimiento de ventas** $g$ (v93) | $\frac{1}{2}\,g_{\text{hist}} + \frac{1}{2}\cdot 4\,\%$, con $g_{\text{hist}} = \min(\text{CAGR}_{5}(\text{Ventas}),\ \text{CAGR desde el año previo a una caída} > 10\,\%)$, acotado a $[0\,\%, 25\,\%]$; si no hay datos, 3 % |
 | **Margen EBIT** $m$ | $\min(\text{media de los 3 últimos márgenes},\ \text{último margen})$, usando solo **años normales** |
 | **Tipo impositivo** $t$ | media de los 3 últimos tipos efectivos entre 5 % y 40 %, acotada a $[12\,\%, 30\,\%]$; si no hay datos, 22 % |
 | **Variación de acciones** $a$ | $\text{CAGR}_{3}(\text{Acciones})$; si el último año ya recompró, $\min(a, 0)$; acotada a $[-4\,\%, +2\,\%]$ |
@@ -53,12 +53,25 @@ Cada supuesto se puede cambiar a mano en la tabla «Escenarios y supuestos». So
 
 $$g_{\text{por acción}} = \frac{1+g}{1+a_5}\,(1+a) - 1$$
 
-No se aplica solo: el backtest (99 empresas, cifras tal como se publicaron) lo rechazó, porque en las 9 empresas afectadas mejoraban 2 y empeoraban 7.
+No se aplica solo: en el backtest de la v93 mejora en una muestra y empeora en otra, así que no hay prueba suficiente.
+
+**Por qué el crecimiento se parte a medio camino del 4 % (v93; Mauboussin, Chan-Karceski-Lakonishok).** El crecimiento pasado apenas se repite. Esto es lo que crecieron de verdad las ventas en los 5 años siguientes (396 empresas de EE. UU., 2013-2025):
+
+| Crecimiento histórico | Crecimiento real después (mediana) |
+|---|---|
+| Sin crecer | 4,7 % |
+| 0-4 % | 3,8-4,2 % |
+| 4-8 % | 5,1 % |
+| 8-12 % | 6,6 % |
+| 12-20 % | 7,1 % |
+| Más del 20 % | 7,5 % |
+
+Con el histórico tal cual, el error mediano de las ventas a 5 años era del 21-23 %; a medio camino del 4 %, del 18-19 %. Si conoces una razón concreta para que siga creciendo (cartera de pedidos, producto nuevo), escribe tu crecimiento: lo escrito a mano manda.
 
 Un **año de crisis** es aquel con ventas más de un 10 % por debajo del año anterior, o con un margen inferior a la mitad de la mediana del resto de años.
 
 Si la empresa está marcada como **cíclica**:
-- $g$ = CAGR de toda la serie;
+- $g_{\text{hist}}$ = CAGR de toda la serie (y también se parte a medio camino del 4 %);
 - $m$ = **mediana** de los márgenes de toda la serie.
 
 ### Escenarios
@@ -240,10 +253,10 @@ Leyenda: ✅ lo usamos igual · 🟡 parecido o parcial · ❌ no está.
 | **Buffett · descuento de Owner Earnings** | No se descuentan flujos: se usa un **múltiplo de salida + TIR**. El margen de seguridad sale del umbral de rentabilidad exigida (15 %), no de una tasa. | ❌ (otro enfoque) |
 | **Buffett · test del 1 $ (ROIIC)** | Solo un aviso de «trampa de valor» si la rentabilidad del capital cae más de un 30 % en 3 años. No mide el ROIC incremental. | ❌ |
 | **Damodaran · FCFF / FCFE** | El FCF se parece al FCFE (después de intereses), **sin ΔCirculante ni flujos de deuda**; la deuda neta se mantiene constante. | 🟡 |
-| **Damodaran · g = Reinversión × ROIC** | **v85, en parte (aviso)**: avisa cuando el crecimiento se pagó con acciones nuevas (más del 5 % al año, sin splits). No lo cambia solo, porque el backtest lo rechazó. La fórmula completa (capex neto + circulante) / NOPAT × ROIC no se aplica: sin el circulante ni las compras de empresas, marcaría a casi toda empresa de software o servicios. | 🟡 |
+| **Damodaran · g = Reinversión × ROIC** | **v85, en parte (aviso)**: avisa cuando el crecimiento se pagó con acciones nuevas (más del 5 % al año, sin splits). No lo cambia solo: el backtest no es concluyente. La fórmula completa (capex neto + circulante) / NOPAT × ROIC no se aplica: sin el circulante ni las compras de empresas, marcaría a casi toda empresa de software o servicios. | 🟡 |
 | **Damodaran · DCF en dos etapas** | No hay DCF directo. El valor terminal es un **múltiplo de salida**, no una perpetuidad con $g \le r_f$. | ❌ |
 | **McKinsey · ROIC y NOPLAT** | El ROIC solo se calcula en el Cribado: EBIT(1−t)/(patrimonio + deuda − caja). La valoración no lo usa. | 🟡 |
-| **McKinsey · fórmula impulsora del valor** $\frac{\text{NOPLAT}(1-g/\text{ROIC})}{\text{WACC}-g}$ | **Sí en financieras** (tope del P/TBV). **v85 en industriales**: PER justificado en dos etapas; avisa y cambia «Compra» por «Revisar» si el múltiplo de salida supera 1,25 veces el justificado y 1,5 veces el de hoy. No limita el múltiplo solo, porque el backtest rechazó un tope fijo. | ✅ |
+| **McKinsey · fórmula impulsora del valor** $\frac{\text{NOPLAT}(1-g/\text{ROIC})}{\text{WACC}-g}$ | **Sí en financieras** (tope del P/TBV). **v85 en industriales**: PER justificado en dos etapas; avisa y cambia «Compra» por «Revisar» si el múltiplo de salida supera 1,25 veces el justificado y 1,5 veces el de hoy. No limita el múltiplo solo: en el backtest no mejoró fuera de la muestra de diseño. | ✅ |
 | **McKinsey · beneficio económico (EVA)** | No está. | ❌ |
 | **Greenwald · valor de los activos** | No está. | ❌ |
 | **Greenwald · EPV (g = 0)** | **v85**: EPV con el margen normalizado, r = 10 % y capex de mantenimiento = D&A; muestra el % del precio que respalda el negocio actual. Es una línea de contraste. | ✅ |
@@ -254,7 +267,7 @@ Leyenda: ✅ lo usamos igual · 🟡 parecido o parcial · ❌ no está.
 
 El modelo de la app es un **modelo de múltiplos con horizonte de 5 años**. Desde la v85 incluye las tres restricciones económicas que faltaban, aplicadas **sin pasos nuevos**:
 1. **Múltiplo de salida justificado** (McKinsey): un aviso, y «Revisar» en vez de «Compra» solo cuando la compra depende de volver a una prima perdida.
-2. **Crecimiento comprado con acciones** (Damodaran): un aviso, sin cambiar el supuesto, porque el backtest rechazó aplicarlo solo.
+2. **Crecimiento comprado con acciones** (Damodaran): un aviso, sin cambiar el supuesto, porque el backtest no es concluyente.
 3. **EPV** (Greenwald): una línea más en el control de realismo.
 
 Siguen fuera, a propósito:
@@ -264,15 +277,52 @@ Siguen fuera, a propósito:
 - Reverse DCF en EV con los tres disparadores de Mauboussin.
 - FCF con circulante.
 
-## Propuestas descartadas por el backtest (23-dic-2026)
+## Qué dice el backtest (v93, 23-dic-2026)
 
-Backtest con 104 empresas de EE. UU. y 1.509 cortes, con las cifras tal como se publicaron. El motor ya tiende a quedarse corto (predice rentabilidades un 31-44 % por debajo de las reales), así que no se aplican estas propuestas, que lo hacen más pesimista:
+### Cómo se mide
+- **487 empresas de EE. UU.**, 26 fechas (2013-2025), con las cuentas tal como se publicaron, los precios de ese día y los dividendos.
+- **Tres muestras**: diseño (91, para elegir), validación (211 del S&P 500 de 2018) y confirmación (185 medianas de 2018). Cada idea se elige en diseño y se comprueba en las otras.
+- **Medida principal**: si el modelo ordena bien las empresas **dentro de cada fecha** (IC, de −1 a 1; 0 = azar).
 
-| Propuesta | Empresas que mejoran / empeoran |
+El backtest anterior (v77-v91) **no era válido**: premiaba el optimismo (multiplicar todos los múltiplos por 1,2 «mejoraba» el resultado) y le faltaban las ventas de 2016 y 2017 de muchas empresas. Sus conclusiones quedan sustituidas por estas.
+
+### Qué puede y qué no puede decirte la rentabilidad estimada
+Con los supuestos **automáticos**, en las 396 empresas de validación y confirmación a 3 años:
+
+| El modelo preveía | Rindió (mediana anual) | Llegó al 15 % | Perdió dinero |
+|---|---|---|---|
+| Menos del 0 % | 9,0 % | 36 % | 26 % |
+| 0-10 % | 8,2-9,0 % | 33 % | 28 % |
+| 10-15 % | 8,7 % | 34 % | 30 % |
+| 15 % o más | 7,9 % | 39 % | 34 % |
+
+**La rentabilidad estimada no distinguió a las que más subieron** (IC −0,06 a 3 años). Un «≥ 15 %» automático es un punto de partida para estudiar la empresa, no un pronóstico ni una razón suficiente para comprar.
+
+Por piezas, a 3 años (correlación entre lo supuesto y lo ocurrido):
+
+| Pieza | Acierto |
 |---|---|
-| Referencia = mediana(PER, P/FCF, EV/EBITDA) en vez del máximo | 18 / 64 |
-| Quitar el P/FCF si supera 1,35 veces el PER (capex) | 3 / 5 |
-| Depreciación del exceso de capex (vida de 5 o 7 años) | 18 / 42 |
-| Acumular la caja en la deuda neta (balance dinámico) | 28 / 52 |
+| Margen | 0,67 |
+| Vuelta del múltiplo a su historia | 0,37 |
+| Crecimiento | 0,12 |
 
-Quedan como interruptores apagados (`EXP.refMediana`, `EXP.pfcfAlto`, `EXP.daExceso`, `EXP.dyn`) y como variantes en `tests/backtest_mejoras.js`.
+**Dónde aportas tú**: con el EBIT futuro real, el mismo método sí ordena bien (IC 0,37, positivo en las 22 fechas). Lo que decide es acertar con el beneficio futuro, sobre todo con el crecimiento.
+
+### Ideas probadas
+| Idea | Obra | Resultado |
+|---|---|---|
+| Crecimiento a medio camino del 4 % | Mauboussin; Chan, Karceski y Lakonishok | ✅ **Aplicada**: menos error en ventas en las tres muestras |
+| Múltiplo de salida entre el histórico y el de hoy | Damodaran | ❌ Mejoraba en diseño, no en validación |
+| Tope del múltiplo por el ROIC | McKinsey | ❌ Igual; se queda como aviso |
+| Puntos de calidad (ROIC, margen, recompras) | Greenblatt; Novy-Marx | ❌ Buena pinta en validación (IC 0,10); en confirmación, no concluyente (0,04, intervalo de −0,03 a 0,10) |
+| Solo EV/EBITDA, EV/EBIT, PER o P/FCF; mediana o media de los cuatro | Gray y Vogel; Loughran y Wellman | ❌ Sin mejora clara en diseño |
+| Margen medio de 5 años | Graham y Dodd; Greenwald | ❌ Sin mejora clara en diseño |
+| Propuestas de la v91 (mediana, P/FCF, D&A del capex, deuda dinámica) | — | ❌ Ni mejoran ni empeoran de forma consistente |
+
+### Límites
+- Las muestras no incluyen las empresas que quebraron o fueron compradas y ya no tienen precios: las rentabilidades reales salen algo altas.
+- 2013-2025 fue un periodo malo para las acciones baratas; otro periodo podría dar otro resultado.
+- Las ventanas de 3 y 5 años se solapan: 22 fechas equivalen a unas 4 independientes.
+- Mide los supuestos automáticos, no tus ajustes. No cubre bancos, seguros, margen objetivo ni FCFA2S.
+
+Para repetirlo: `tests/backtest_v93.js`, `backtest_fundamentales.js`, `backtest_calidad.js`, `backtest_auditoria.js` y `backtest_calibracion.js`.

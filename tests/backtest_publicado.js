@@ -1,3 +1,4 @@
+/* OBSOLETO (v93): su medida premia el optimismo y sus cuentas de 2016-2017 estaban mal fechadas. Usa backtest_v93.js y compañía. */
 /* Backtest con cifras TAL COMO SE PUBLICARON (datos/publicado/*.json: primer valor presentado y su fecha) para las fichas de EE. UU.
    Cortes: 31-mar (ejercicio recién publicado) y 15-nov (con el 10-Q del 3.er trimestre → compara base ejercicio vs últimos 12 meses).
    Uso: node tests/backtest_publicado.js datos_usuario.json [--salida fichero.json] */

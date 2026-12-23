@@ -8,6 +8,11 @@ on:
         description: 'Tickers (separados por comas)'
         required: false
         default: 'ABT,ADBE,ADP,CAT,CL,CLX,COST,GD,GIS,HD,ITW,JNJ,KMB,KO,LMT,LOW,MMM,NKE,ORCL,PEP,PG,ROST,SBUX,SHW,TGT,TXN,UNP,WM,DE,PCAR,CMI,EMR,ETN,HON,GE,F,GM,DAL,UAL,LUV,DHI,LEN,AMAT,LRCX,KLAC,MCHP,ADI,NUE,STLD,DOW,LYB,CF,MOS,WHR,TXT,ITT,DOV,PH,ROK,SWK,NFLX,TSLA,AMD,CRM,AVGO,ADSK,INTU,NOC,LHX,TDG,HII'
+      muestras:
+        description: 'Bajar las muestras de diseño y validación de tests/datos_backtest/muestras.json'
+        required: false
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -23,17 +28,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Precios mensuales
+      - name: Precios mensuales (muestra ampliada)
+        if: github.event.inputs.muestras != 'true'
         run: node scripts/historico_precios.js "--extra=${{ github.event.inputs.tickers }}"
         continue-on-error: true
-      - name: Cuentas publicadas (SEC)
+      - name: Cuentas publicadas (SEC, muestra ampliada)
+        if: github.event.inputs.muestras != 'true'
         run: node scripts/datos_sec.js --publicado "${{ github.event.inputs.tickers }}"
         continue-on-error: true
+      - name: Muestras de diseño y validación (tests/datos_backtest)
+        if: github.event.inputs.muestras == 'true'
+        run: |
+          cd tests/datos_backtest; for m in "" confirmacion; do s=${m:+_conf}; for q in cuentas precios; do [ -f $q$s.json.gz ] || node ../../scripts/datos_backtest.js $q $m; done; done
       - name: Guardar
         run: |
           git config user.name "mi-cartera-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add datos
+          git add datos tests/datos_backtest
           if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
           git commit -m "Datos para backtests: muestra ampliada"
           for i in 1 2 3; do git pull --rebase origin ${{ github.ref_name }} && git push && break || sleep 5; done

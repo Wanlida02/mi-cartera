@@ -264,10 +264,10 @@ async function lote() {
 /* «Tal como se publicó»: para cada línea y periodo, el PRIMER valor presentado (10-K o 10-Q) con su fecha de presentación (filed).
    Sirve para reconstruir qué se sabía en cada fecha (backtest sin sesgo de reexpresiones) y los últimos 12 meses de entonces.
    Formato por línea: [[inicio|null, fin, valor, filed, form], …] ordenado por fin. Los valores van en millones (acciones en millones, BPA en USD). */
-function publicado(cf) {
+function publicado(cf, lineas) {
   const gaap = cf && cf.facts && cf.facts['us-gaap']; if (!gaap) throw new Error('Sin datos US-GAAP');
   const out = {};
-  for (const [k, def] of Object.entries(LINEAS)) {
+  for (const [k, def] of Object.entries(lineas || LINEAS)) {
     const por = {};   // clave periodo → {prio de etiqueta, hecho}
     def.tags.forEach((tag, prio) => {
       const t = gaap[tag], u = t && t.units && t.units[def.unidad || 'USD']; if (!u) return;
@@ -275,8 +275,10 @@ function publicado(cf) {
         if (!/^10-[KQ]/.test(h.form || '') || !isN(h.val) || !h.end || !h.filed) continue;
         if (def.tipo === 'flujo' && !h.start) continue;
         const clave = (def.tipo === 'flujo' ? h.start : '') + '|' + h.end, p = por[clave];
-        // una etiqueta mejor (menor prio) manda; dentro de la misma etiqueta, gana la presentación más antigua
-        if (!p || prio < p.prio || (prio === p.prio && h.filed < p.h.filed)) por[clave] = { prio, h };
+        // v93: gana la presentación más ANTIGUA y, dentro de ella, la etiqueta mejor (menor prio). Antes mandaba la etiqueta: al cambiar la norma de ingresos en 2018,
+        // las ventas de 2016-2017 salían con la cifra reexpresada y fecha de 2018-2019, y el backtest perdía esos años. Una venta de 0 es una etiqueta residual.
+        if (k === 'ventas' && !(h.val > 0)) continue;
+        if (!p || h.filed < p.h.filed || (h.filed === p.h.filed && prio < p.prio)) por[clave] = { prio, h };
       }
     });
     const esc = def.escala || 1e6;

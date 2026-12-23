@@ -21,12 +21,17 @@ const Val = (function () {
      No hay PER, EV/EBIT ni EV/EBITDA en la referencia. Precio y cifras, siempre en la misma divisa (la de la ficha). */
   const esFC = f => !!f && f.metodo === 'fcfa2s';
   const CFG = { crisis: 'ventas', ancho: true, gpre: false };
-  /* EXP: variantes del motor probadas una a una en tests/backtest_mejoras.js (18-nov-2026, 99 empresas de EE. UU., 1.461 filas, cifras tal como se publicaron).
+  /* EXP: variantes del motor. OJO (v93): los recuentos «mejoran / empeoran» de abajo son del backtest antiguo, que premiaba el optimismo; medidas otra vez con 302 empresas
+     (tests/backtest_auditoria.js) ninguna mejora ni empeora de forma consistente, así que se quedan como estaban. Resultado antiguo (18-nov-2026, 99 empresas):
      ACTIVAS (el backtest las respalda): cicMed (empresas cíclicas: margen = mediana de la serie, 17 empresas mejoran / 12 empeoran) y capex (CapEx normalizado: 13 / 4).
      APAGADAS (el backtest las rechaza, se dejan como interruptor): cicG (g ≤ 4 % en cíclicas: 6 / 14), dyn (balance dinámico: 28 / 52), capPer (tope de PER de salida: 6 / 15). ventana: sin evidencia (solo 12 filas); AIR se resuelve con crec_desde_previo: false en su ficha.
      cicMed: margen de las cíclicas = mediana (no media) · cicG: tope al crecimiento de las cíclicas · ventana: 'sinPrevio' (ignora el año previo a la caída) | 'post2021' (crecimiento desde 2021)
      dyn: deuda neta y gasto financiero dinámicos · capPer: tope de PER/P·FCF de salida si g_5 < 10 % (EV/EBITDA y EV/EBIT escalados) · capex: {ratio, fin}: capex/ventas converge a 1,15×D&A/ventas si capex > ratio×D&A (no flotas) */
-  const EXP = { cicMed: true, capex: { ratio: 1.5 } };   // gdil (2-dic-2026, crecimiento por acción si las ventas crecieron a base de ampliaciones): el backtest lo rechaza (9 empresas: 2 mejoran / 7 empeoran) → solo aviso   // gpre y el aviso de trampa de valor se probaron y NO mejoraron en la muestra de validación   // mejoras del backtest (21/10/2026): normalizar años de crisis y escenarios más anchos
+  const EXP = { cicMed: true, capex: { ratio: 1.5 }, gBase: 0.5 };   // gdil (2-dic-2026, crecimiento por acción si las ventas crecieron a base de ampliaciones): el backtest lo rechaza (9 empresas: 2 mejoran / 7 empeoran) → solo aviso   // gpre y el aviso de trampa de valor se probaron y NO mejoraron en la muestra de validación   // mejoras del backtest (21/10/2026): normalizar años de crisis y escenarios más anchos
+  /* Tasa base del crecimiento (v93; Mauboussin, Chan-Karceski-Lakonishok): el crecimiento pasado apenas se repite (correlación 0,12 con el de los 3 años siguientes), así que el
+     automático se queda a medio camino entre el histórico y el 4 %. Elegido con 91 empresas y comprobado en otras 396: el error de las ventas a 5 años baja de 21-23 % a 18-19 %
+     (tests/backtest_fundamentales.js). EXP.gBase: peso del 4 %; 0 = como antes. Lo escrito a mano no se toca. */
+  const conBase = g => (EXP.gBase ? (1 - EXP.gBase) * g + EXP.gBase * 0.04 : g);
   const median = a => { const x = a.filter(isN).sort((p, q) => p - q); return x.length ? (x.length % 2 ? x[(x.length - 1) / 2] : (x[x.length / 2 - 1] + x[x.length / 2]) / 2) : null; };
   /* Años de crisis †: ventas más de un 10 % por debajo del año anterior, o margen EBIT recurrente por debajo de la mitad de la mediana del resto de años */
   function crisisYears(h) {
@@ -71,14 +76,14 @@ const Val = (function () {
     const tBase = avg(tasa.slice(-3).filter(t => t != null && t > 0.05 && t < 0.4)); // media últimos 3 años, sin atípicos
     /* Crecimiento comprado con acciones nuevas †: si las acciones crecieron más del 5 % anual en 5 años (sin contar splits; el 3-5 % de compensación en acciones o de acciones liberadas no cuenta) (ampliaciones para comprar empresas, REIT…),
        ese crecimiento de las ventas no es «por acción». Se proyecta el crecimiento por acción más la dilución que ya se proyecta (acc, con tope del 2 %). */
-    const mesC = f.mes_cierre || 12, accAj = accAjustadas(h, inferirSplits(h.acciones, f.anios || [], mesC), f.anios || [], mesC).acc;   // sin splits (NVIDIA 4:1 y 10:1 no son ampliaciones)
+    const mesC = f.mes_cierre || 12, accAj = accAjustadas(h, inferirSplits(h.acciones, f.anios || [], mesC, h.ventas), f.anios || [], mesC).acc;   // sin splits (NVIDIA 4:1 y 10:1 no son ampliaciones)
     const a5 = cagr(accAj, 5), accP = a3 == null ? 0 : clamp(a3, -0.04, 0.02);
     const gDil = a5 != null && a5 > 0.05 && !esFC(f) ? Math.max(0, (1 + gBase0) / (1 + a5) * (1 + accP) - 1) : null;
-    const gBase = EXP.gdil && gDil != null && gDil < gBase0 ? gDil : gBase0;
+    const gHist = EXP.gdil && gDil != null && gDil < gBase0 ? gDil : gBase0, gBase = conBase(gHist);
     const gAcc = gDil != null && gBase0 - gDil >= 0.05 ? { g0: gBase0, a5, gps: gDil } : null;   // solo aviso: diferencia de 5 puntos o más
     const mh = (mo ? mc : f.mult_hist) || {};
     const mk = (kg, km, kM, esc) => ({
-      g: gBase * kg, fade: true, ...(gAcc ? { g_acc: Object.assign({ g: gBase * kg }, gAcc) } : {}), m: mo ? (isN(mo[esc]) ? mo[esc] : mBase * km) : mBase * km,
+      g: gBase * kg, g_hist: gHist, fade: true, ...(gAcc ? { g_acc: Object.assign({ g: gBase * kg }, gAcc) } : {}), m: mo ? (isN(mo[esc]) ? mo[esc] : mBase * km) : mBase * km,
       ...(mo ? { m0: isN(last(margen)) ? last(margen) : 0 } : {}),
       ...(v0 ? { v0 } : {}),
       t: tBase == null ? 0.22 : clamp(tBase, 0.12, 0.30),
@@ -306,28 +311,36 @@ const Val = (function () {
      (mismas fórmulas que «actuales»). Solo cuenta lo que se puede calcular con datos reales (sin rellenar líneas vacías con ceros). Mediana de los últimos 10 años: robusta
      frente a un año de euforia o de crisis. Las acciones se contrastan con las más recientes por si la serie no está ajustada a un split (cierres de Yahoo sí lo están). */
   const MULT_MIN_AÑOS = 5, MULT_RANGO = { per: [4, 80], pfcf: [4, 90], ev_ebitda: [3, 60], ev_ebit: [3, 70] };
+  /* Acciones en la escala de hoy. Se recorre de lo más reciente a lo más antiguo y cada ejercicio se compara con el SIGUIENTE ya ajustado (v93): antes se comparaba
+     con las acciones de hoy, y una empresa con split y grandes recompras después (Comcast, Kroger, Marathon) se quedaba sin ajustar. Vale igual si la serie ya viene
+     ajustada del todo o en parte (los informes solo reexpresan 2-3 años). */
   function accAjustadas(h, splits, anios, mes) {
-    const n = h.acciones.length, ult = last(h.acciones.filter(isN)); const out = h.acciones.slice();
-    if (!splits || !splits.length || !(ult > 0)) return { acc: out, ajustes: [] };
-    const aj = [];
-    for (let j = 0; j < n; j++) { const a = h.acciones[j]; if (!isN(a) || !(a > 0)) continue;
-      const fin = anios[j] + '-' + String(mes).padStart(2, '0') + '-28';
-      const k = splits.filter(sp => sp.fecha > fin).reduce((p, sp) => p * (sp.num / sp.den), 1);
-      if (k !== 1 && Math.abs(Math.log(a * k / ult)) < Math.abs(Math.log(a / ult))) { out[j] = a * k; aj.push(anios[j]); } }   // se ajusta solo si así casa mejor con las acciones actuales
+    const n = h.acciones.length, out = h.acciones.slice();
+    if (!splits || !splits.length || !out.some(a => isN(a) && a > 0)) return { acc: out, ajustes: [] };
+    const aj = []; let sig = null;
+    for (let j = n - 1; j >= 0; j--) { const a = h.acciones[j]; if (!isN(a) || !(a > 0)) continue;
+      const mm = '-' + String(mes).padStart(2, '0') + '-28', desde = f => splits.filter(sp => sp.fecha > f).reduce((p, sp) => p * (sp.num / sp.den), 1);
+      const ks = sig == null ? [] : [desde(anios[j] + mm), desde((anios[j] - 1) + mm)].filter(k => k !== 1), dist = k => Math.abs(Math.log(a * k / sig));   // posteriores al cierre o del propio ejercicio (si la cifra se quedó sin ajustar)
+      const k = ks.sort((x, y) => dist(x) - dist(y))[0]; if (k && dist(k) < dist(1)) { out[j] = a * k; aj.unshift(anios[j]); }
+      sig = out[j]; }
     return { acc: out, ajustes: aj };
   }
-  /* Si el proveedor no da splits (Stooq), se infieren de saltos enteros en las acciones de la ficha (≥ 1,9x casi entero o 3/2, o su inverso): la serie no está ajustada y los precios sí */
-  function inferirSplits(acc, anios, mes) {
+  /* Si el proveedor no da splits (Stooq), se infieren de saltos casi enteros en las acciones de la ficha: la serie no está ajustada y los precios sí.
+     v93: las recompras del mismo año dejan el salto por debajo del entero (Apple 7:1 → 6,6x; CF 5:1 → 4,6x), así que se admite hasta un 12 % menos si las VENTAS
+     no saltan a la vez (si saltan, es una fusión pagada con acciones, no un split). Sin ventas, solo saltos casi exactos (5 %). */
+  function inferirSplits(acc, anios, mes, ventas) {
     const out = [], mm = String(mes).padStart(2, '0');
     for (let j = 1; j < acc.length; j++) { const a = acc[j - 1], b = acc[j]; if (!(a > 0) || !(b > 0)) continue; let r = b / a, inv = false; if (r < 1) { r = 1 / r; inv = true; }
-      const cand = [1.5, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30, 50].find(c => Math.abs(r / c - 1) < 0.05);
-      if (r >= 1.45 && cand) out.push({ fecha: anios[j - 1] + '-' + mm + '-29', num: inv ? 1 : cand, den: inv ? cand : 1, inferido: true }); }
+      const v0 = ventas && ventas[j - 1], v1 = ventas && ventas[j], salta = v0 > 0 && v1 > 0 ? v1 / v0 > 1.35 : null;
+      const C = [1.5, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30, 50]; let cand = C.find(c => Math.abs(r / c - 1) < 0.05);
+      if (!cand && !inv && (salta === false ? r >= 1.75 : r >= 4.4)) cand = C.slice(1).filter(c => r / c > 0.88 && r / c < (c >= 5 ? 1.15 : 1.08)).sort((x, y) => Math.abs(r / x - 1) - Math.abs(r / y - 1))[0];   // de 4,4x para arriba no hay fusión que lo explique
+      if (r >= 1.45 && cand && !(salta && cand <= 2 && r < 2.6)) out.push({ fecha: anios[j - 1] + '-' + mm + '-29', num: inv ? 1 : cand, den: inv ? cand : 1, inferido: true }); }
     return out;
   }
   function multiplosHistoricos(f, cierres, splits, opts) {
     const MINA = (opts && opts.min) || MULT_MIN_AÑOS;   // solo el backtest baja el mínimo de años; la app usa siempre 5
     if (!f || !cierres || !f.hist || isFin(f) || esMO(f) || esFC(f) || (f.tipo && f.tipo !== 'industrial')) return null;
-    const h = asegurar(f), an = f.anios || [], mes = f.mes_cierre || 12, { acc, ajustes } = accAjustadas(h, splits && splits.length ? splits : inferirSplits(h.acciones, an, mes), an, mes), det = [], v = { per: [], pfcf: [], ev_ebitda: [], ev_ebit: [] };
+    const h = asegurar(f), an = f.anios || [], mes = f.mes_cierre || 12, { acc, ajustes } = accAjustadas(h, splits && splits.length ? splits : inferirSplits(h.acciones, an, mes, h.ventas), an, mes), det = [], v = { per: [], pfcf: [], ev_ebitda: [], ev_ebit: [] };
     for (let j = Math.max(0, h.ventas.length - 10); j < h.ventas.length; j++) {
       const P = cierres[an[j] + '-' + String(mes).padStart(2, '0')], a = acc[j]; if (!(P > 0) || !(a > 0)) continue;
       const cap = P * a, ok = k => isN(h[k][j]), eb = ok('ebit') ? ebitR(h, j) : null, tx = ok('impuestos') ? taxR(h, j) : null;
@@ -380,7 +393,7 @@ const Val = (function () {
       else if (ih >= 0) add('y', `El CAGR de ventas a 5 años (${(g5 * 100).toFixed(1)} %) arranca en ${f.anios[ih + 1]}, un año hundido (ventas más de un 10 % por debajo de ${f.anios[ih]}): puede inflar el crecimiento por defecto. Desde ${f.anios[ih]} sería ${(cagr(h.ventas.slice(ih), h.ventas.length) * 100).toFixed(1)} %.`);
       else if (g5 != null && g5 > 0.15) add('y', `Las ventas crecieron ${(g5 * 100).toFixed(0)} % anual de media en 5 años: puede ser un rebote (p. ej. tras el COVID) y no un ritmo sostenible. Revisa el crecimiento antes de fiarte.`);
     }
-    if (g5 != null && sc.g > g5 + 0.005) add('r', `Crecimiento de ventas ${(sc.g * 100).toFixed(1)} % por encima del que tuvo en 5 años (${(g5 * 100).toFixed(1)} %).`);
+    if (g5 != null && sc.g > Math.max(g5, conBase(clamp(g5, 0, 0.25))) + 0.005) add('r', `Crecimiento de ventas ${(sc.g * 100).toFixed(1)} % por encima del que tuvo en 5 años (${(g5 * 100).toFixed(1)} %).`);
     if (mo) { /* margen supuesto: avisado arriba */ }
     else if (mMax != null && sc.m > mMax + 0.002) add('r', `Margen EBIT ${(sc.m * 100).toFixed(1)} % supera su máximo histórico (${(mMax * 100).toFixed(1)} %).`);
     else if (margen.length && sc.m > last(margen) + 0.005) add('y', `Margen EBIT ${(sc.m * 100).toFixed(1)} % por encima del último ejercicio (${(last(margen) * 100).toFixed(1)} %).`);
@@ -388,7 +401,7 @@ const Val = (function () {
       if (mh[k] && sc[k] > mh[k] * 1.02) add('r', `Múltiplo ${n} ${sc[k].toFixed(1)}x por encima de su media histórica (${mh[k].toFixed(1)}x). El curso pide usar el histórico.`);
       if (act && isN(act[k]) && sc[k] > act[k] * 1.2 && !(mh[k] && sc[k] <= mh[k])) add('y', `${n} objetivo ${sc[k].toFixed(1)}x frente a ${act[k].toFixed(1)}x hoy: la rentabilidad depende de que el múltiplo suba.`);
     });
-    if (nombre === 'conservador' && sc.fade !== false && sc.g > G_LARGO) add('y', `Crecimiento que se desvanece †: ${(sc.g * 100).toFixed(1)} % el año 1 y ${(gAnio(sc, 5) * 100).toFixed(1)} % el año 5 (media ${(((Math.pow([1, 2, 3, 4, 5].reduce((p, k) => p * (1 + gAnio(sc, k)), 1), 0.2)) - 1) * 100).toFixed(1)} %).`);
+    if (nombre === 'conservador' && sc.fade !== false && sc.g > G_LARGO) add('y', `Crecimiento que se desvanece †: ${EXP.gBase && isN(sc.g_hist) && sc.g_hist > G_LARGO && Math.abs(sc.g - conBase(sc.g_hist)) < 1e-9 ? `del ${(sc.g_hist * 100).toFixed(1)} % histórico se parte a medio camino del 4 % (lo muy alto casi nunca se repite): ` : ''}${(sc.g * 100).toFixed(1)} % el año 1 y ${(gAnio(sc, 5) * 100).toFixed(1)} % el año 5 (media ${(((Math.pow([1, 2, 3, 4, 5].reduce((p, k) => p * (1 + gAnio(sc, k)), 1), 0.2)) - 1) * 100).toFixed(1)} %).`);
     /* Avisos añadidos tras la auditoría del 18-nov-2026 (solo informativos) */
     [['per', 'PER'], ['pfcf', 'P/FCF'], ['ev_ebitda', 'EV/EBITDA'], ['ev_ebit', 'EV/EBIT']].forEach(([k, n]) => { if (mh[k] && sc[k] > 0 && sc[k] < mh[k] * 0.5) add('r', `Múltiplo ${n} ${sc[k].toFixed(1)}x muy por debajo de su media histórica (${mh[k].toFixed(1)}x): ¿escenario guardado antiguo o error de unidad?`); });
     if (nombre === 'conservador' && !mo) { try {
@@ -396,7 +409,7 @@ const Val = (function () {
       if (pp > 0 && q.po.ev_ebitda > 0 && Math.abs(q.po.ev_ebitda / pp - 1) > 0.35) add('y', `El valor del año 5 por EV/EBITDA (${q.po.ev_ebitda.toFixed(0)}) difiere un ${Math.round(Math.abs(q.po.ev_ebitda / pp - 1) * 100)} % del de PER/P·FCF (${pp.toFixed(0)}): los múltiplos de salida no son coherentes entre sí (la referencia promedia ambos).`);
       else if (pp > 0 && q.po.ev_ebitda <= 0) add('y', 'El valor del año 5 por EV/EBITDA sale negativo: la deuda neta supera al valor de la empresa con esos múltiplos.');
     } catch (e) { /* sin proyección */ } }
-    if (nombre === 'conservador' && !mo && g5 != null && g5 > 0.04 && sc.g < g5 * 0.5) add('y', `Crecimiento de ventas ${(sc.g * 100).toFixed(1)} % muy por debajo del de los últimos 5 años (${(g5 * 100).toFixed(1)} %): comprueba que el año de partida y la cartera de pedidos lo justifican.`);
+    if (nombre === 'conservador' && !mo && g5 != null && g5 > 0.04 && sc.g < Math.min(g5 * 0.5, isN(sc.g_hist) ? conBase(sc.g_hist) * 0.75 : 1)) add('y', `Crecimiento de ventas ${(sc.g * 100).toFixed(1)} % muy por debajo del de los últimos 5 años (${(g5 * 100).toFixed(1)} %): comprueba que el año de partida y la cartera de pedidos lo justifican.`);
     if (EXP.capex && !f.flota && !mo && nombre === 'conservador') { const n0 = h.ventas.length - 1; if (h.ventas[n0] > 0 && z(last(h.da)) > 0 && z(last(h.capex)) / h.ventas[n0] > EXP.capex.ratio * z(last(h.da)) / h.ventas[n0]) add('y', 'CapEx normalizado †: el último año invierte más de 1,5 veces su amortización; se proyecta que la inversión sobre ventas converja a 1,15 veces la amortización en el año 5 (backtest 13-11-2026: 13 empresas mejoran, 4 empeoran). No aplica a flotas (ficha.flota).'); }
     if (sc.t < 0.12 || sc.t > 0.32) add('y', `Tipo impositivo ${(sc.t * 100).toFixed(0)} % fuera de lo normal (12–32 %).`);
     if (sc.acc < -0.04) add('y', `Recompra de acciones del ${(-sc.acc * 100).toFixed(1)} % anual: muy agresiva.`);
@@ -576,7 +589,7 @@ const Val = (function () {
   const M14 = { defaults, proyectar, dcfInverso, actuales, realismo, fiabilidad, margenImplicito, trampa, valorMultiplo };
   const pick = nombre => function (f) { return (isFin(f) ? Fin : M14)[nombre].apply(null, arguments); };
 
-  return { CFG, EXP, crisisYears, gAnio, roicMedio, perJustificado: (f, sc) => (isFin(f) || esFC(f) || esMO(f) ? null : perJustificado(f, sc)), epv, valorMultiplo: (f, aj) => (isFin(f) || esMO(f) || esFC(f) ? null : valorMultiplo(f, aj)), defaults: pick('defaults'), proyectar: pick('proyectar'), precioEntrada, dcfInverso: pick('dcfInverso'), actuales: pick('actuales'), realismo: pick('realismo'), margenImplicito: pick('margenImplicito'), trampa: f => (isFin(f) ? [] : trampa(f)), esMO, esFC, matrizEntrada, multiplosHistoricos, accAjustadas, inferirSplits, fiabilidad: pick('fiabilidad'), cagr, avg, isN, isFin, Fin,
+  return { CFG, EXP, conBase, crisisYears, gAnio, roicMedio, perJustificado: (f, sc) => (isFin(f) || esFC(f) || esMO(f) ? null : perJustificado(f, sc)), epv, valorMultiplo: (f, aj) => (isFin(f) || esMO(f) || esFC(f) ? null : valorMultiplo(f, aj)), defaults: pick('defaults'), proyectar: pick('proyectar'), precioEntrada, dcfInverso: pick('dcfInverso'), actuales: pick('actuales'), realismo: pick('realismo'), margenImplicito: pick('margenImplicito'), trampa: f => (isFin(f) ? [] : trampa(f)), esMO, esFC, matrizEntrada, multiplosHistoricos, accAjustadas, inferirSplits, fiabilidad: pick('fiabilidad'), cagr, avg, isN, isFin, Fin,
     soportado: f => !(f && f.tipo === 'reit') };
 })();
 if (typeof module !== 'undefined') module.exports = Val;
