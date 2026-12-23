@@ -52,9 +52,10 @@ function universo(V, tks, cortes, datos) {
     const p = P[tk]; if (!C[tk] || !p) { fuera[tk] = !C[tk] ? 'sin cuentas' : 'sin precios'; return; } const c = { lineas: limpiar(C[tk].lineas) };
     const todas = anuales(c.lineas, '2099-01-01'); if (todas.length < 5) { fuera[tk] = 'pocos ejercicios'; return; }
     if (todas.filter(x => isN(x.ebit)).length < 5) { fuera[tk] = 'sin EBIT'; return; }
-    /* acciones en la escala de hoy (los cierres están ajustados por splits) */
-    const an = todas.map(x => anioDe(x.fin)), mes = +todas[todas.length - 1].fin.slice(5, 7), sp = p.splits && p.splits.length ? p.splits : V.inferirSplits(todas.map(x => x.acciones || 0), an, mes, todas.map(x => x.ventas));
-    const acc = V.accAjustadas({ acciones: todas.map(x => (isN(x.acciones) ? x.acciones : null)) }, sp, an, mes).acc, e = { cierres: p.cierres, meses: Object.keys(p.cierres).sort(), todas, acc };
+    /* acciones en la escala de hoy (los cierres están ajustados por splits). El último 10-Q cuenta como un ejercicio más: recoge splits posteriores al último 10-K (Booking 25:1) */
+    const fin0 = todas[todas.length - 1].fin, q = (c.lineas.acciones || []).filter(h => h[1] > fin0 && h[2] > 0).sort((x, y) => (x[1] + x[3]).localeCompare(y[1] + y[3])).pop(), tq = q ? todas.concat([{ fin: addDias(fin0, 365), acciones: q[2], ventas: todas[todas.length - 1].ventas }]) : todas;
+    const an = tq.map(x => anioDe(x.fin)), mes = +fin0.slice(5, 7), ac = tq.map(x => (isN(x.acciones) ? x.acciones : null)), sp = p.splits && p.splits.length ? p.splits : V.inferirSplits(ac, an, mes, tq.map(x => x.ventas));
+    const acc = V.accAjustadas({ acciones: ac }, sp, an, mes).acc.slice(0, todas.length), e = { cierres: p.cierres, meses: Object.keys(p.cierres).sort(), todas, acc };
     cortes.forEach(T => {
       const P0 = p.cierres[T.slice(0, 7)]; if (!(P0 > 0)) return; const v = anuales(c.lineas, T); if (v.length < 4) return; const u = v[v.length - 1]; if (dias(u.fin, T) > 460) return;
       const fs2 = v.map(x => { const i = todas.findIndex(y => y.fin === x.fin); return Object.assign({}, x, { acciones: i >= 0 ? acc[i] : x.acciones }); });
