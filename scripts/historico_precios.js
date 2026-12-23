@@ -111,4 +111,4 @@ async function main() {
   console.log('Histórico: ' + Object.keys(sim).length + ' valores · fallos: ' + (fallos.map(f => f.ticker).join(', ') || 'ninguno'));
 }
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
-module.exports = { peniques, coherente, leerCnbcHist, leerStooqHist, leerHistorico, candidatos, mesLocal };
+module.exports = { pedirHist, peniques, coherente, leerCnbcHist, leerStooqHist, leerHistorico, candidatos, mesLocal };

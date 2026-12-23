@@ -264,10 +264,10 @@ async function lote() {
 /* «Tal como se publicó»: para cada línea y periodo, el PRIMER valor presentado (10-K o 10-Q) con su fecha de presentación (filed).
    Sirve para reconstruir qué se sabía en cada fecha (backtest sin sesgo de reexpresiones) y los últimos 12 meses de entonces.
    Formato por línea: [[inicio|null, fin, valor, filed, form], …] ordenado por fin. Los valores van en millones (acciones en millones, BPA en USD). */
-function publicado(cf) {
+function publicado(cf, lineas) {
   const gaap = cf && cf.facts && cf.facts['us-gaap']; if (!gaap) throw new Error('Sin datos US-GAAP');
   const out = {};
-  for (const [k, def] of Object.entries(LINEAS)) {
+  for (const [k, def] of Object.entries(lineas || LINEAS)) {
     const por = {};   // clave periodo → {prio de etiqueta, hecho}
     def.tags.forEach((tag, prio) => {
       const t = gaap[tag], u = t && t.units && t.units[def.unidad || 'USD']; if (!u) return;
