@@ -11,6 +11,8 @@ async function pedir(url) { let ult; for (let i = 0; i < 4; i++) { try { const r
 const MAS = {
   activos: { tipo: 'saldo', tags: ['Assets'] }, activo_c: { tipo: 'saldo', tags: ['AssetsCurrent'] }, pasivo_c: { tipo: 'saldo', tags: ['LiabilitiesCurrent'] }, pasivo: { tipo: 'saldo', tags: ['Liabilities'] },
   bruto: { tipo: 'flujo', tags: ['GrossProfit'] }, coste: { tipo: 'flujo', tags: ['CostOfRevenue', 'CostOfGoodsAndServicesSold', 'CostOfGoodsSold'] }, idt: { tipo: 'flujo', tags: ['ResearchAndDevelopmentExpense'] },
+  depre: { tipo: 'flujo', tags: ['Depreciation', 'DepreciationNonproduction'] }, amort: { tipo: 'flujo', tags: ['AmortizationOfIntangibleAssets', 'AdjustmentForAmortization'] },
+  acc2: { tipo: 'flujo', tags: ['WeightedAverageNumberOfShareOutstandingBasicAndDiluted', 'WeightedAverageNumberOfSharesOutstandingBasic'], escala: 1e6, unidad: 'shares' },
   antes_imp: { tipo: 'flujo', tags: ['IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest', 'IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments'] }
 };
 const guardar = (n, o) => { fs.writeFileSync(path.join(DIR, n + '.json.gz'), zlib.gzipSync(JSON.stringify(o), { level: 9 })); console.log(n + ': ' + Object.keys(o.empresas).length + ' empresas · fallos: ' + (Object.keys(o.fallos).map(k => k + ' (' + o.fallos[k] + ')').join(', ') || 'ninguno')); };
@@ -20,7 +22,7 @@ async function cuentas() {
     try {
       const cik0 = (M.cik || {})[tk], e = cik0 ? { cik_str: cik0 } : mapa.find(x => x.ticker.toUpperCase() === tk.replace('.', '-')); if (!e) throw new Error('no está en la lista de la SEC');
       const cf = await (await pedir('https://data.sec.gov/api/xbrl/companyfacts/CIK' + String(e.cik_str).padStart(10, '0') + '.json')).json();
-      const L = SEC.publicado(cf), L2 = SEC.publicado(cf, MAS); out.empresas[tk] = { nombre: cf.entityName, lineas: Object.assign(L, L2) };
+      const L = SEC.publicado(cf), L2 = SEC.publicado(cf, MAS); out.empresas[tk] = { nombre: cf.entityName, cik: +e.cik_str, lineas: Object.assign(L, L2) };
       Object.values(out.empresas[tk].lineas).forEach(a => a.forEach(h => { h[2] = +Number(h[2]).toPrecision(8); }));
     } catch (x) { out.fallos[tk] = x.message.slice(0, 80); }
     await esperar(200);

@@ -71,7 +71,7 @@ const Val = (function () {
     const tBase = avg(tasa.slice(-3).filter(t => t != null && t > 0.05 && t < 0.4)); // media últimos 3 años, sin atípicos
     /* Crecimiento comprado con acciones nuevas †: si las acciones crecieron más del 5 % anual en 5 años (sin contar splits; el 3-5 % de compensación en acciones o de acciones liberadas no cuenta) (ampliaciones para comprar empresas, REIT…),
        ese crecimiento de las ventas no es «por acción». Se proyecta el crecimiento por acción más la dilución que ya se proyecta (acc, con tope del 2 %). */
-    const mesC = f.mes_cierre || 12, accAj = accAjustadas(h, inferirSplits(h.acciones, f.anios || [], mesC), f.anios || [], mesC).acc;   // sin splits (NVIDIA 4:1 y 10:1 no son ampliaciones)
+    const mesC = f.mes_cierre || 12, accAj = accAjustadas(h, inferirSplits(h.acciones, f.anios || [], mesC, h.ventas), f.anios || [], mesC).acc;   // sin splits (NVIDIA 4:1 y 10:1 no son ampliaciones)
     const a5 = cagr(accAj, 5), accP = a3 == null ? 0 : clamp(a3, -0.04, 0.02);
     const gDil = a5 != null && a5 > 0.05 && !esFC(f) ? Math.max(0, (1 + gBase0) / (1 + a5) * (1 + accP) - 1) : null;
     const gBase = EXP.gdil && gDil != null && gDil < gBase0 ? gDil : gBase0;
@@ -306,28 +306,36 @@ const Val = (function () {
      (mismas fórmulas que «actuales»). Solo cuenta lo que se puede calcular con datos reales (sin rellenar líneas vacías con ceros). Mediana de los últimos 10 años: robusta
      frente a un año de euforia o de crisis. Las acciones se contrastan con las más recientes por si la serie no está ajustada a un split (cierres de Yahoo sí lo están). */
   const MULT_MIN_AÑOS = 5, MULT_RANGO = { per: [4, 80], pfcf: [4, 90], ev_ebitda: [3, 60], ev_ebit: [3, 70] };
+  /* Acciones en la escala de hoy. Se recorre de lo más reciente a lo más antiguo y cada ejercicio se compara con el SIGUIENTE ya ajustado (v93): antes se comparaba
+     con las acciones de hoy, y una empresa con split y grandes recompras después (Comcast, Kroger, Marathon) se quedaba sin ajustar. Vale igual si la serie ya viene
+     ajustada del todo o en parte (los informes solo reexpresan 2-3 años). */
   function accAjustadas(h, splits, anios, mes) {
-    const n = h.acciones.length, ult = last(h.acciones.filter(isN)); const out = h.acciones.slice();
-    if (!splits || !splits.length || !(ult > 0)) return { acc: out, ajustes: [] };
-    const aj = [];
-    for (let j = 0; j < n; j++) { const a = h.acciones[j]; if (!isN(a) || !(a > 0)) continue;
+    const n = h.acciones.length, out = h.acciones.slice();
+    if (!splits || !splits.length || !out.some(a => isN(a) && a > 0)) return { acc: out, ajustes: [] };
+    const aj = []; let sig = null;
+    for (let j = n - 1; j >= 0; j--) { const a = h.acciones[j]; if (!isN(a) || !(a > 0)) continue;
       const fin = anios[j] + '-' + String(mes).padStart(2, '0') + '-28';
       const k = splits.filter(sp => sp.fecha > fin).reduce((p, sp) => p * (sp.num / sp.den), 1);
-      if (k !== 1 && Math.abs(Math.log(a * k / ult)) < Math.abs(Math.log(a / ult))) { out[j] = a * k; aj.push(anios[j]); } }   // se ajusta solo si así casa mejor con las acciones actuales
+      if (k !== 1 && sig != null && Math.abs(Math.log(a * k / sig)) < Math.abs(Math.log(a / sig))) { out[j] = a * k; aj.unshift(anios[j]); }
+      sig = out[j]; }
     return { acc: out, ajustes: aj };
   }
-  /* Si el proveedor no da splits (Stooq), se infieren de saltos enteros en las acciones de la ficha (≥ 1,9x casi entero o 3/2, o su inverso): la serie no está ajustada y los precios sí */
-  function inferirSplits(acc, anios, mes) {
+  /* Si el proveedor no da splits (Stooq), se infieren de saltos casi enteros en las acciones de la ficha: la serie no está ajustada y los precios sí.
+     v93: las recompras del mismo año dejan el salto por debajo del entero (Apple 7:1 → 6,6x; CF 5:1 → 4,6x), así que se admite hasta un 12 % menos si las VENTAS
+     no saltan a la vez (si saltan, es una fusión pagada con acciones, no un split). Sin ventas, solo saltos casi exactos (5 %). */
+  function inferirSplits(acc, anios, mes, ventas) {
     const out = [], mm = String(mes).padStart(2, '0');
     for (let j = 1; j < acc.length; j++) { const a = acc[j - 1], b = acc[j]; if (!(a > 0) || !(b > 0)) continue; let r = b / a, inv = false; if (r < 1) { r = 1 / r; inv = true; }
-      const cand = [1.5, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30, 50].find(c => Math.abs(r / c - 1) < 0.05);
-      if (r >= 1.45 && cand) out.push({ fecha: anios[j - 1] + '-' + mm + '-29', num: inv ? 1 : cand, den: inv ? cand : 1, inferido: true }); }
+      const v0 = ventas && ventas[j - 1], v1 = ventas && ventas[j], salta = v0 > 0 && v1 > 0 ? v1 / v0 > 1.35 : null;
+      const C = [1.5, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30, 50]; let cand = C.find(c => Math.abs(r / c - 1) < 0.05);
+      if (!cand && salta === false && !inv && r >= 1.75) cand = C.slice(1).filter(c => r / c > 0.88 && r / c < 1.05).sort((x, y) => Math.abs(r / x - 1) - Math.abs(r / y - 1))[0];
+      if (r >= 1.45 && cand && !(salta && cand <= 2 && r < 2.6)) out.push({ fecha: anios[j - 1] + '-' + mm + '-29', num: inv ? 1 : cand, den: inv ? cand : 1, inferido: true }); }
     return out;
   }
   function multiplosHistoricos(f, cierres, splits, opts) {
     const MINA = (opts && opts.min) || MULT_MIN_AÑOS;   // solo el backtest baja el mínimo de años; la app usa siempre 5
     if (!f || !cierres || !f.hist || isFin(f) || esMO(f) || esFC(f) || (f.tipo && f.tipo !== 'industrial')) return null;
-    const h = asegurar(f), an = f.anios || [], mes = f.mes_cierre || 12, { acc, ajustes } = accAjustadas(h, splits && splits.length ? splits : inferirSplits(h.acciones, an, mes), an, mes), det = [], v = { per: [], pfcf: [], ev_ebitda: [], ev_ebit: [] };
+    const h = asegurar(f), an = f.anios || [], mes = f.mes_cierre || 12, { acc, ajustes } = accAjustadas(h, splits && splits.length ? splits : inferirSplits(h.acciones, an, mes, h.ventas), an, mes), det = [], v = { per: [], pfcf: [], ev_ebitda: [], ev_ebit: [] };
     for (let j = Math.max(0, h.ventas.length - 10); j < h.ventas.length; j++) {
       const P = cierres[an[j] + '-' + String(mes).padStart(2, '0')], a = acc[j]; if (!(P > 0) || !(a > 0)) continue;
       const cap = P * a, ok = k => isN(h[k][j]), eb = ok('ebit') ? ebitR(h, j) : null, tx = ok('impuestos') ? taxR(h, j) : null;

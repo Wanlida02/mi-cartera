@@ -38,7 +38,7 @@ jobs:
         continue-on-error: true
       - name: Muestras de diseño y validación (tests/datos_backtest)
         if: github.event.inputs.muestras == 'true'
-        run: node scripts/datos_backtest.js cuentas && node scripts/datos_backtest.js precios
+        run: node scripts/datos_backtest.js cuentas && { [ -f tests/datos_backtest/precios.json.gz ] || node scripts/datos_backtest.js precios; }
       - name: Guardar
         run: |
           git config user.name "mi-cartera-bot"

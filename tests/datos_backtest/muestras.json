@@ -1,5 +1,5 @@
 {
- "nota": "diseno: empresas usadas hasta v92 para ajustar el motor (elegidas hoy). validacion: no financieras, no inmobiliarias y no eléctricas del S&P 500 a principios de 2018 (fijada el 23-12-2026 antes de ver ningún resultado). Faltan las que dejaron de cotizar y no tienen serie de precios: queda algo de sesgo de superviviente.",
+ "nota": "diseno: empresas usadas hasta v92 para ajustar el motor (elegidas hoy). validacion: no financieras, no inmobiliarias y no eléctricas del S&P 500 a principios de 2018 (fijada el 23-12-2026 antes de ver ningún resultado). Faltan las que dejaron de cotizar y no tienen serie de precios: queda algo de sesgo de superviviente. PARA se quitó: el ticker es hoy de otra empresa.",
  "diseno": [
   "AAPL",
   "ABT",
@@ -122,7 +122,6 @@
   "OMC",
   "NWSA",
   "FOXA",
-  "PARA",
   "WBD",
   "TRIP",
   "LUMN",

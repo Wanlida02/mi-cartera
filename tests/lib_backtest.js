@@ -33,15 +33,27 @@ function real(e, T, h, P0) {
   let D = 0; e.todas.forEach((x, i) => { if (!isN(x.dividendos) || !(e.acc[i] > 0)) return; const ini = addDias(x.fin, -365), sol = Math.max(0, Math.min(Date.parse(x.fin), Date.parse(f)) - Math.max(Date.parse(ini), Date.parse(T))) / DAY; D += Math.abs(x.dividendos) / e.acc[i] * sol / 365; });
   return Math.pow((P1 + D) / P0, 1 / h) - 1;
 }
+/* Arreglos de los datos crudos: acciones presentadas en miles o en unidades sueltas (x1000) y EBIT = antes de impuestos + intereses si no se publica */
+function limpiar(lin) {
+  const L = Object.assign({}, lin), ref = mediana((lin.acciones || []).map(h => h[2]).filter(x => x > 0));
+  L.acciones = (lin.acciones || []).map(h => { let v = h[2]; if (v > 0 && ref > 0) { while (v / ref > 200) v /= 1000; while (v / ref < 0.005) v *= 1000; } return [h[0], h[1], v, h[3], h[4]]; });
+  if (new Set((lin.ebit || []).filter(h => h[0] && dias(h[0], h[1]) > 340).map(h => h[1])).size < 5 && (lin.antes_imp || []).length) {
+    const int = new Map((lin.intereses || []).map(h => [h[0] + h[1], h[2]])); L.ebit = lin.antes_imp.map(h => [h[0], h[1], h[2] + Math.abs(int.get(h[0] + h[1]) || 0), h[3], h[4]]); L.ebitDerivado = [];
+  }
+  const completa = (k, de) => { const ya = new Set((L[k] || []).map(h => h[0] + '|' + h[1])); L[k] = (L[k] || []).concat(de.filter(h => !ya.has(h[0] + '|' + h[1]))); };
+  const am = new Map((lin.amort || []).map(h => [h[0] + '|' + h[1], h[2]])); if ((lin.depre || []).length) completa('da', lin.depre.map(h => [h[0], h[1], h[2] + (am.get(h[0] + '|' + h[1]) || 0), h[3], h[4]]));
+  if ((lin.acc2 || []).length) completa('acciones', lin.acc2);
+  return L;
+}
 /* Universo: una fila por empresa y fecha de corte */
 function universo(V, tks, cortes, datos) {
   const C = datos.cuentas.empresas, P = datos.precios.empresas, filas = [], fuera = {};
   tks.forEach(tk => {
-    const c = C[tk], p = P[tk]; if (!c || !p) { fuera[tk] = !c ? 'sin cuentas' : 'sin precios'; return; }
+    const p = P[tk]; if (!C[tk] || !p) { fuera[tk] = !C[tk] ? 'sin cuentas' : 'sin precios'; return; } const c = { lineas: limpiar(C[tk].lineas) };
     const todas = anuales(c.lineas, '2099-01-01'); if (todas.length < 5) { fuera[tk] = 'pocos ejercicios'; return; }
     if (todas.filter(x => isN(x.ebit)).length < 5) { fuera[tk] = 'sin EBIT'; return; }
     /* acciones en la escala de hoy (los cierres están ajustados por splits) */
-    const an = todas.map(x => anioDe(x.fin)), mes = +todas[todas.length - 1].fin.slice(5, 7), sp = p.splits && p.splits.length ? p.splits : V.inferirSplits(todas.map(x => x.acciones || 0), an, mes);
+    const an = todas.map(x => anioDe(x.fin)), mes = +todas[todas.length - 1].fin.slice(5, 7), sp = p.splits && p.splits.length ? p.splits : V.inferirSplits(todas.map(x => x.acciones || 0), an, mes, todas.map(x => x.ventas));
     const acc = V.accAjustadas({ acciones: todas.map(x => (isN(x.acciones) ? x.acciones : null)) }, sp, an, mes).acc, e = { cierres: p.cierres, meses: Object.keys(p.cierres).sort(), todas, acc };
     cortes.forEach(T => {
       const P0 = p.cierres[T.slice(0, 7)]; if (!(P0 > 0)) return; const v = anuales(c.lineas, T); if (v.length < 4) return; const u = v[v.length - 1]; if (dias(u.fin, T) > 460) return;
@@ -69,4 +81,4 @@ function comparar(a, b, N, semilla) {
   for (let i = 0; i < (N || 300); i++) { const a2 = [], b2 = []; for (let j = 0; j < tks.length; j++) idx[tks[Math.floor(rnd() * tks.length)]].forEach(q => { a2.push(A[q]); b2.push(B[q]); }); D.push(medir(b2).ic - medir(a2).ic); }
   return { n: A.length, dIC: d0, bajo: cuantil(D, 0.05), alto: cuantil(D, 0.95), pMejor: D.filter(x => x > 0).length / D.length };
 }
-module.exports = { gz, dias, addDias, isN, media, mediana, cuantil, spearman, pearson, rangos, anuales, aFicha, real, universo, medir, comparar, porFecha, anioDe, DIR, RAIZ };
+module.exports = { gz, dias, addDias, isN, media, mediana, cuantil, spearman, pearson, rangos, anuales, aFicha, real, universo, medir, comparar, porFecha, anioDe, limpiar, DIR, RAIZ };
