@@ -15,7 +15,12 @@ assert.deepEqual(r.hist.ventas, [1000, 1105, 1250], 'gana el más reciente prese
 assert.deepEqual(r.hist.ebit, [200, 230, 270]); assert.deepEqual(r.hist.acciones, [100, 99, 98]);
 assert.deepEqual(r.hist.caja, [null, 50, 100], 'caja + inversiones a corto'); assert.deepEqual(r.hist.deuda, [null, null, 400]);
 assert(r.faltan.includes('capex') && r.notas.length >= 3);
-assert.throws(() => S.construir({ facts: { 'ifrs-full': {} } }), /US-GAAP/);
+assert.throws(() => S.construir({ facts: {} }), /US-GAAP ni IFRS/); assert.throws(() => S.construir({ facts: { 'ifrs-full': {} } }), /ventas anuales/);
+/* Extranjeras (20-F con IFRS, en su moneda): ASE Technology en TWD */
+{ const fy = (v, y, u) => ({ start: y + '-01-01', end: y + '-12-31', val: v, form: '20-F', filed: (y + 1) + '-04-01' });
+  const r2 = S.construir({ facts: { 'ifrs-full': { Revenue: { units: { TWD: [2023, 2024, 2025].map(y => fy(600e9, y)), USD: [fy(20e9, 2025)] } }, ProfitLossFromOperatingActivities: { units: { TWD: [2023, 2024, 2025].map(y => fy(50e9, y)) } },
+    AdjustedWeightedAverageShares: { units: { shares: [2023, 2024, 2025].map(y => fy(4.4e9, y)) } }, DilutedEarningsLossPerShare: { units: { 'TWD/shares': [2023, 2024, 2025].map(y => fy(8.75, y)) } } } } });
+  assert.equal(r2.moneda, 'TWD'); assert(r2.ifrs); assert.deepEqual(r2.hist.ventas, [600000, 600000, 600000]); assert.deepEqual(r2.hist.acciones, [4400, 4400, 4400]); assert.deepEqual(r2.hist.bpa, [8.75, 8.75, 8.75]); }
 assert.equal(S.anioDe('2026-01-31'), 2025); assert.equal(S.anioDe('2025-12-31'), 2025); assert.equal(S.anioDe('2025-06-30'), 2025);
 console.log('datos_sec ok');
 

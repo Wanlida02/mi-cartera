@@ -35,19 +35,51 @@ const LINEAS = {
   ni_total: { tipo: 'flujo', tags: ['ProfitLoss'] },
   ni_dominante: { tipo: 'flujo', tags: ['NetIncomeLoss'] }
 };
+/* Extranjeras que presentan en la SEC: 20-F (y 40-F de Canadá) con US-GAAP (Similarweb) o IFRS (ASE Technology), en su moneda */
+const ANUAL = /^(10-K|20-F|40-F)/;
+const LINEAS_IFRS = {
+  ventas: { tipo: 'flujo', tags: ['Revenue', 'RevenueFromContractsWithCustomers'] },
+  ebit: { tipo: 'flujo', tags: ['ProfitLossFromOperatingActivities'] },
+  ni_reportado: { tipo: 'flujo', tags: ['ProfitLossAttributableToOwnersOfParent', 'ProfitLoss'] },
+  da: { tipo: 'flujo', tags: ['DepreciationAndAmortisationExpense', 'DepreciationAmortisationAndImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLoss', 'AdjustmentsForDepreciationAndAmortisationExpense'] },
+  impuestos: { tipo: 'flujo', tags: ['IncomeTaxExpenseContinuingOperations'] },
+  intereses: { tipo: 'flujo', tags: ['InterestExpense', 'FinanceCosts'] },
+  acciones: { tipo: 'flujo', tags: ['AdjustedWeightedAverageShares', 'WeightedAverageShares'], escala: 1e6, unidad: 'shares' },
+  capex: { tipo: 'flujo', tags: ['PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities', 'PurchaseOfPropertyPlantAndEquipment'] },
+  fco: { tipo: 'flujo', tags: ['CashFlowsFromUsedInOperatingActivities'] },
+  sbc: { tipo: 'flujo', tags: ['AdjustmentsForSharebasedPayments', 'ExpenseFromSharebasedPaymentTransactionsWithEmployees'] },
+  dividendos: { tipo: 'flujo', tags: ['DividendsPaidToEquityHoldersOfParentClassifiedAsFinancingActivities', 'DividendsPaidClassifiedAsFinancingActivities', 'DividendsPaid'] },
+  recompras: { tipo: 'flujo', tags: ['PaymentsToAcquireOrRedeemEntitysShares'] },
+  bpa: { tipo: 'flujo', tags: ['DilutedEarningsLossPerShare'], escala: 1, unidad: '/shares' },
+  caja: { tipo: 'saldo', tags: ['CashAndCashEquivalents'] },
+  inv_cp: { tipo: 'saldo', tags: ['ShorttermDepositsNotClassifiedAsCashEquivalents'] },
+  deuda_lp: { tipo: 'saldo', tags: ['LongtermBorrowings', 'NoncurrentPortionOfNoncurrentBorrowings', 'Borrowings'] },
+  deuda_cp: { tipo: 'saldo', tags: ['ShorttermBorrowings', 'CurrentBorrowingsAndCurrentPortionOfNoncurrentBorrowings', 'CurrentPortionOfLongtermBorrowings'] },
+  goodwill: { tipo: 'saldo', tags: ['Goodwill'] },
+  equity: { tipo: 'saldo', tags: ['EquityAttributableToOwnersOfParent', 'Equity'] },
+  min_directo: { tipo: 'flujo', tags: ['ProfitLossAttributableToNoncontrollingInterests'] },
+  ni_total: { tipo: 'flujo', tags: ['ProfitLoss'] },
+  ni_dominante: { tipo: 'flujo', tags: ['ProfitLossAttributableToOwnersOfParent'] }
+};
+/* Moneda de las cuentas: la unidad con más datos anuales de ventas (ASE: TWD, aunque añade una conversión a USD de cortesía) */
+function monedaDe(tax, lineas) {
+  const n = {}; for (const tag of lineas.ventas.tags) { const t = tax[tag]; if (!t || !t.units) continue; Object.keys(t.units).forEach(u => { if (!/\//.test(u) && u !== 'shares') n[u] = (n[u] || 0) + t.units[u].filter(h => ANUAL.test(h.form || '')).length; }); }
+  return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || 'USD';
+}
+const unidadDe = (def, mon) => (def.unidad === 'shares' ? 'shares' : def.unidad === '/shares' || def.unidad === 'USD/shares' ? (mon || 'USD') + '/shares' : def.unidad || mon || 'USD');
 const dias = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 /* Año de ejercicio: año de la fecha de cierre; si cierra en enero o febrero (comercio minorista), cuenta como el año anterior */
 const anioDe = fin => { const y = Number(fin.slice(0, 4)), m = Number(fin.slice(5, 7)); return m <= 2 ? y - 1 : y; };
 
 /* Serie anual {año: valor} de una línea: hechos de 10-K, periodo de 350–380 días (flujo) o instante (saldo); gana el más reciente presentado */
-function serie(gaap, def) {
+function serie(gaap, def, mon) {
   const res = {}, meta = {};   // las empresas cambian de etiqueta con los años (p. ej. Apple): se rellenan los huecos con las etiquetas siguientes
   for (const tag of def.tags) {
     const t = gaap[tag]; if (!t || !t.units) continue;
-    const u = t.units[def.unidad || 'USD']; if (!u) continue;
+    const u = t.units[unidadDe(def, mon)]; if (!u) continue;
     const por = {};
     for (const h of u) {
-      if (!/^10-K/.test(h.form || '') || !isN(h.val) || !h.end) continue;
+      if (!ANUAL.test(h.form || '') || !isN(h.val) || !h.end) continue;
       if (def.tipo === 'flujo') { if (!h.start) continue; const d = dias(h.start, h.end); if (d < 350 || d > 380) continue; }
       const a = anioDe(h.end), p = por[a];
       if (!p || h.end > p.end || (h.end === p.end && (h.filed || '') > (p.filed || ''))) por[a] = h;
@@ -60,14 +92,14 @@ function serie(gaap, def) {
 }
 /* Últimos 12 meses (TTM) de una línea de flujo: suma de los 4 últimos trimestres consecutivos. Los trimestres que no se publican
    sueltos (el 4.º, o el 2.º/3.º cuando solo hay acumulados) se deducen restando periodos con el mismo inicio. Usa 10-K y 10-Q. */
-function ttm(gaap, def) {
+function ttm(gaap, def, mon) {
   let mejor = null;   // se prueba cada etiqueta por separado (no se mezclan definiciones) y gana la de trimestre más reciente
-  for (const tag of def.tags) { const x = ttmTag(gaap[tag], def); if (x && (!mejor || x.fin > mejor.fin)) mejor = x; }
+  for (const tag of def.tags) { const x = ttmTag(gaap[tag], def, mon); if (x && (!mejor || x.fin > mejor.fin)) mejor = x; }
   return mejor;
 }
 const esTrim = d => d >= 80 && d <= 120;   // 13 semanas; algunos minoristas (AutoZone) tienen un trimestre de 16
-function ttmTag(t, def) {
-  const u = t && t.units && t.units[def.unidad || 'USD']; if (!u) return null;
+function ttmTag(t, def, mon) {
+  const u = t && t.units && t.units[unidadDe(def, mon)]; if (!u) return null;
   const P = {};
   for (const h of u) {
     if (!/^10-[KQ]/.test(h.form || '') || !isN(h.val) || !h.start || !h.end) continue;
@@ -91,10 +123,11 @@ function ttmTag(t, def) {
   return n === 4 ? { fin, valor: Math.round(tot / (def.escala || 1e6) * 1000) / 1000 } : null;
 }
 /* Fecha de cierre del último ejercicio anual (10-K) publicado */
-function ultimoEjercicio(gaap) {
+function ultimoEjercicio(gaap, lineas, mon) {
+  lineas = lineas || LINEAS; mon = mon || 'USD';
   let fin = null;
-  for (const tag of LINEAS.ventas.tags.concat(LINEAS.ebit.tags)) { const u = gaap[tag] && gaap[tag].units && gaap[tag].units.USD; if (!u) continue;
-    u.forEach(h => { if (/^10-K/.test(h.form || '') && h.start && h.end && dias(h.start, h.end) >= 350 && dias(h.start, h.end) <= 380 && (!fin || h.end > fin)) fin = h.end; }); }
+  for (const tag of lineas.ventas.tags.concat(lineas.ebit.tags)) { const u = gaap[tag] && gaap[tag].units && gaap[tag].units[mon]; if (!u) continue;
+    u.forEach(h => { if (ANUAL.test(h.form || '') && h.start && h.end && dias(h.start, h.end) >= 350 && dias(h.start, h.end) <= 380 && (!fin || h.end > fin)) fin = h.end; }); }
   return fin ? { anio: anioDe(fin), fin } : null;
 }
 /* Beneficio atribuido a minoritarios de un año: etiqueta directa; si no, ProfitLoss − NetIncomeLoss (diferencias de redondeo < 0,05 M → 0); sin datos, 0 */
@@ -115,10 +148,12 @@ function ajustarSplits(s, splits) {
   return out;
 }
 function construir(cf, splits) {
-  const gaap = cf && cf.facts && cf.facts['us-gaap']; if (!gaap) throw new Error('Sin datos US-GAAP (¿empresa extranjera con 20-F/IFRS? Usa los informes anuales).');
-  const s = {}; Object.keys(LINEAS).forEach(k => { s[k] = serie(gaap, LINEAS[k]); });
+  const fx = (cf && cf.facts) || {}, ifrs = !fx['us-gaap'] && fx['ifrs-full'], gaap = ifrs || fx['us-gaap'];
+  if (!gaap) throw new Error('Sin datos XBRL (US-GAAP ni IFRS) en la SEC: usa los informes anuales.');
+  const LN = ifrs ? LINEAS_IFRS : LINEAS, mon = monedaDe(gaap, LN);
+  const s = {}; Object.keys(LN).forEach(k => { s[k] = serie(gaap, LN[k], mon); });
   const ajSplit = ajustarSplits(s, splits);
-  if (!s.ventas) throw new Error('No se encontraron ventas anuales (10-K) en la SEC.');
+  if (!s.ventas) throw new Error('No se encontraron ventas anuales (10-K, 20-F o 40-F) en la SEC.');
   const todos = [...new Set(Object.values(s).filter(Boolean).flatMap(o => Object.keys(o).map(Number)))].sort((a, b) => a - b);
   const ult = Math.max(...Object.keys(s.ventas).map(Number));
   let anios = todos.filter(a => s.ventas[a] != null && a <= ult).slice(-10);
@@ -153,11 +188,12 @@ function construir(cf, splits) {
   if (ajSplit.length) notas.push('Acciones y BPA ajustados por split (' + (splits || []).map(x => (x.k > 1 ? x.k + ' por 1' : '1 por ' + Math.round(1 / x.k)) + ' del ' + x.fecha).join(', ') + ') en los ejercicios presentados antes: ' + ajSplit.sort().join(', ') + '.');
   if (sinDeuda) notas.push('Deuda = 0: la SEC no registra deuda financiera y los intereses son menos del 5 % del EBIT. Confírmalo en el balance del informe anual.');
   if (faltan.length) notas.push('Líneas sin datos en la SEC: ' + faltan.join(', ') + '.');
-  const t12 = {}; ['ventas', 'ebit', 'ni_reportado', 'da'].forEach(k => { const x = ttm(gaap, LINEAS[k]); if (x) t12[k] = x; });
+  if (ifrs || mon !== 'USD') notas.push('Cuentas ' + (ifrs ? 'IFRS' : 'US-GAAP') + ' de un 20-F/40-F, en ' + mon + '. Sin informes trimestrales en la SEC: no hay últimos 12 meses.');
+  const t12 = {}; ['ventas', 'ebit', 'ni_reportado', 'da'].forEach(k => { const x = ttm(gaap, LN[k], mon); if (x) t12[k] = x; });
   const finT = t12.ventas ? t12.ventas.fin : t12.ebit ? t12.ebit.fin : null;
   const doce = finT ? { fin: finT } : null;   // solo líneas cuyo trimestre final coincide con el de las ventas
   if (doce) Object.keys(t12).forEach(k => { if (t12[k].fin === finT) doce[k] = t12[k].valor; });
-  return { anios, hist, notas, faltan, nombre: cf.entityName || null, ttm: doce, ultimo: ultimoEjercicio(gaap) };
+  return { anios, hist, notas, faltan, nombre: cf.entityName || null, ttm: doce, ultimo: ultimoEjercicio(gaap, LN, mon), moneda: mon, ifrs: !!ifrs };
 }
 async function pedir(url) {
   let ult; for (let i = 0; i < 3; i++) { try { const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(30000) }); if (r.ok) return r; ult = new Error('HTTP ' + r.status + ' en ' + url); if (r.status === 404) break; } catch (e) { ult = e; } await esperar(1500 * (i + 1)); }
@@ -205,9 +241,9 @@ async function principal(tk, opc = {}) {
   const cik = String(e.cik_str).padStart(10, '0');
   let splits = []; try { splits = (JSON.parse(fs.readFileSync(path.join(RAIZ, 'datos', 'splits.json'), 'utf8')).splits || {})[tk] || []; } catch (x) { /* sin registro */ }
   const r = construir(await (await pedir('https://data.sec.gov/api/xbrl/companyfacts/CIK' + cik + '.json')).json(), splits);
-  if (!opc.sinEstados) try { await complementoEstados(cik, r, r.notas); } catch (x) { r.notas.push('No se pudieron leer los estados del último 10-K (' + x.message + ').'); }
+  if (!opc.sinEstados && r.moneda === 'USD' && !r.ifrs) try { await complementoEstados(cik, r, r.notas); } catch (x) { r.notas.push('No se pudieron leer los estados del último 10-K (' + x.message + ').'); }
   let precio = null; if (!opc.sinPrecio) try { const P = require('./actualizar_precios.js'); let p; try { p = await P.cnbc(tk); } catch (x) { p = await P.nasdaq(tk); } precio = { precio: p.precio, divisa: p.divisa, fecha: p.fecha }; } catch (x) { r.notas.push('Sin precio automático (' + x.message + ').'); }
-  const salida = { ticker: tk, nombre: r.nombre || e.title, cik, divisa: 'USD', generado: new Date().toISOString(), fuente: 'SEC EDGAR (XBRL, 10-K)', anios: r.anios, hist: r.hist, ttm: r.ttm, ultimo_ejercicio: r.ultimo, precio, notas: r.notas, faltan: r.faltan };
+  const salida = { ticker: tk, nombre: r.nombre || e.title, cik, divisa: r.moneda || 'USD', generado: new Date().toISOString(), fuente: 'SEC EDGAR (XBRL, ' + (r.ifrs ? '20-F/40-F IFRS' : r.moneda && r.moneda !== 'USD' ? '20-F' : '10-K/20-F') + ')', anios: r.anios, hist: r.hist, ttm: r.ttm, ultimo_ejercicio: r.ultimo, precio, notas: r.notas, faltan: r.faltan };
   fs.mkdirSync(path.join(RAIZ, 'datos'), { recursive: true }); fs.writeFileSync(path.join(RAIZ, 'datos', tk.replace(/[^A-Z0-9]/g, '_') + '.json'), JSON.stringify(salida, null, 1) + '\n');
   console.log(tk + ': ' + r.anios[0] + '–' + r.anios[r.anios.length - 1] + (r.ttm ? ' · 12 meses hasta ' + r.ttm.fin : '') + ' · sin datos: ' + (r.faltan.join(', ') || 'ninguna línea'));
   return salida;
