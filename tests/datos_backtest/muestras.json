@@ -1,5 +1,5 @@
 {
- "nota": "diseno: empresas usadas hasta v92 para ajustar el motor (elegidas hoy). validacion: no financieras, no inmobiliarias y no eléctricas del S&P 500 a principios de 2018 (fijada el 23-12-2026 antes de ver ningún resultado). Faltan las que dejaron de cotizar y no tienen serie de precios: queda algo de sesgo de superviviente. PARA se quitó: el ticker es hoy de otra empresa. confirmacion: medianas del S&P 400 hacia 2018 (de memoria, sin mirar resultados), fijada tras ver la validación para comprobar UNA regla de calidad.",
+ "nota": "diseno: empresas usadas hasta v92 para ajustar el motor (elegidas hoy). validacion: no financieras, no inmobiliarias y no eléctricas del S&P 500 a principios de 2018 (fijada el 23-12-2026 antes de ver ningún resultado). Faltan las que dejaron de cotizar y no tienen serie de precios: queda algo de sesgo de superviviente. PARA se quitó: el ticker es hoy de otra empresa. confirmacion: medianas del S&P 400 hacia 2018 (de memoria, sin mirar resultados), fijada tras ver la validación para comprobar UNA regla de calidad. WOLF se quitó antes de mirar resultados: su quiebra de 2025 canceló las acciones y la serie de precios salta x19.",
  "diseno": [
   "AAPL",
   "ABT",
@@ -499,7 +499,6 @@
   "CGNX",
   "CIEN",
   "COMM",
-  "WOLF",
   "CRUS",
   "CVLT",
   "DBD",
