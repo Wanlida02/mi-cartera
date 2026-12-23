@@ -222,7 +222,8 @@
     "ATYM": {
       "y": [
         "ATYM"
-      ]
+      ],
+      "sec": false
     },
     "BIT:SOL": {
       "y": [
@@ -259,11 +260,6 @@
         "DANR.MI"
       ]
     },
-    "COLLEGIUM PHARMACEUTICAL": {
-      "y": [
-        "COLL"
-      ]
-    },
     "SOL SPA": {
       "y": [
         "SOL.MI"
@@ -278,7 +274,8 @@
     "BZU": {
       "y": [
         "BZU"
-      ]
+      ],
+      "sec": false
     },
     "CSU": {
       "y": [
@@ -304,26 +301,23 @@
     "SMWB": {
       "y": [
         "SMWB"
-      ],
-      "pausa": true
+      ]
     },
     "ASX": {
       "y": [
         "ASX"
       ],
-      "pausa": true
+      "ficha": "3711.TW"
     },
     "REPX": {
       "y": [
         "REPX"
-      ],
-      "pausa": true
+      ]
     },
     "DEZ": {
       "y": [
         "DEZ.DE"
-      ],
-      "pausa": true
+      ]
     },
     "ADBE": {
       "y": [
@@ -343,6 +337,16 @@
     "KINS": {
       "y": [
         "KINS"
+      ]
+    },
+    "COLL": {
+      "y": [
+        "COLL"
+      ]
+    },
+    "OGI": {
+      "y": [
+        "OGI"
       ]
     }
   },

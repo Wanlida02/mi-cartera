@@ -14,7 +14,9 @@ async function leiDe(nombre) {
   const j = await (await pedir('https://api.gleif.org/api/v1/lei-records?filter[fulltext]=' + encodeURIComponent(nombre) + '&page[size]=10', 'application/vnd.api+json')).json();
   const c = (j.data || []).map(x => ({ lei: x.id, nombre: x.attributes.entity.legalName.name, estado: x.attributes.entity.status, pais: x.attributes.entity.legalAddress.country }));
   console.log('GLEIF «' + nombre + '»:', c.map(x => x.lei + ' ' + x.nombre + ' (' + x.pais + ', ' + x.estado + ')').join(' | '));
-  const e = c.find(x => x.estado === 'ACTIVE' && x.nombre.toLowerCase().includes(nombre.toLowerCase())) || c[0]; if (!e) throw new Error('Sin LEI para «' + nombre + '»');
+  const q = nombre.toLowerCase(), act = c.filter(x => x.estado === 'ACTIVE');
+  const e = act.find(x => x.nombre.toLowerCase() === q) || act.find(x => x.nombre.toLowerCase().startsWith(q + ' ') || x.nombre.toLowerCase().startsWith(q)) || act.find(x => x.nombre.toLowerCase().includes(q));   // primero el nombre exacto (DEUTZ AG, no SAME DEUTZ-FAHR)
+  if (!e) throw new Error('Sin LEI para «' + nombre + '» (candidatos: ' + c.map(x => x.nombre).join(', ') + ')');
   return e;
 }
 /* xBRL-JSON (OIM) → hechos {concepto: {unidad: [{start,end,val,form,filed}]}} sin dimensiones extra (solo el consolidado) */
@@ -51,5 +53,12 @@ async function principal(tk, nombre, leiDado) {
   console.log(tk + ': ' + r.anios[0] + '–' + r.anios[r.anios.length - 1] + ' en ' + r.moneda + ' · sin datos: ' + (r.faltan.join(', ') || 'ninguna línea'));
   return salida;
 }
-if (require.main === module) principal(process.argv[2], process.argv[3], process.argv[4]).catch(e => { console.error('ERROR', e.message); process.exit(1); });
+/* --lista: todas las de datos/esef_lista.json (cada semana); un fallo (servidor caído) no para las demás ni borra lo que ya había */
+async function lista() {
+  const L = JSON.parse(fs.readFileSync(path.join(RAIZ, 'datos', 'esef_lista.json'), 'utf8')).empresas || {}; let ok = 0;
+  for (const tk of Object.keys(L)) { try { await principal(tk, L[tk].nombre, L[tk].lei); ok++; } catch (e) { console.log(tk + ': ' + e.message); } await esperar(2000); }
+  console.log('ESEF: ' + ok + '/' + Object.keys(L).length);
+}
+if (require.main === module && process.argv[2] === '--lista') lista().catch(e => { console.error('ERROR', e.message); process.exit(1); });
+else if (require.main === module) principal(process.argv[2], process.argv[3], process.argv[4]).catch(e => { console.error('ERROR', e.message); process.exit(1); });
 module.exports = { hechosDe, principal };

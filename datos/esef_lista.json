@@ -1,0 +1,16 @@
+{
+ "nota": "Empresas europeas cuyas cuentas oficiales (ESEF) se bajan cada semana con scripts/datos_esef.js --lista. lei: identificador GLEIF (si falta, se busca por el nombre legal exacto).",
+ "empresas": {
+  "BZU": {
+   "nombre": "BUZZI SPA",
+   "lei": "5299003DX5YLKSVJ6K59"
+  },
+  "ATYM": {
+   "nombre": "ATALAYA MINING PLC",
+   "lei": "549300QNQPXVRXGXOX56"
+  },
+  "DEZ": {
+   "nombre": "DEUTZ Aktiengesellschaft"
+  }
+ }
+}
