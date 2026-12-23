@@ -1,0 +1,297 @@
+{
+ "ticker": "COLL",
+ "nombre": "Collegium Pharmaceutical, Inc.",
+ "cik": "0001267565",
+ "divisa": "USD",
+ "generado": "2026-12-23T19:16:36.414Z",
+ "fuente": "SEC EDGAR (XBRL, 10-K/20-F)",
+ "anios": [
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "hist": {
+  "ventas": [
+   1.711,
+   28.476,
+   280.413,
+   296.701,
+   310.016,
+   276.868,
+   463.933,
+   566.767,
+   631.449,
+   780.567
+  ],
+  "ebit": [
+   -94.082,
+   -75.447,
+   -20.685,
+   -23.748,
+   56.232,
+   17.628,
+   33.319,
+   166.961,
+   169.895,
+   179.636
+  ],
+  "da": [
+   0.655,
+   0.594,
+   1.074,
+   0.731,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "intereses": [
+   0.094,
+   null,
+   20.13,
+   0.909,
+   28.882,
+   21.014,
+   63.213,
+   83.339,
+   73.974,
+   82.312
+  ],
+  "impuestos": [
+   null,
+   null,
+   null,
+   0,
+   0.83,
+   -74.891,
+   -3.845,
+   27.578,
+   29.378,
+   29.749
+  ],
+  "minoritarios": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "otros": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "acciones": [
+   null,
+   null,
+   32.954,
+   33.454,
+   35.151,
+   41.046,
+   33.829,
+   41.788,
+   40.424,
+   39.702
+  ],
+  "capex": [
+   0.477,
+   0.99,
+   5.477,
+   6.438,
+   5.546,
+   1.944,
+   1.622,
+   0.461,
+   1.652,
+   1.74
+  ],
+  "leases": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "caja": [
+   153.225,
+   118.697,
+   146.633,
+   170.019,
+   174.116,
+   186.426,
+   173.688,
+   310.548,
+   162.76299999999998,
+   386.679
+  ],
+  "deuda": [
+   4.146,
+   null,
+   11.5,
+   11.5,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "leases_deuda": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "goodwill": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   133.695,
+   133.857,
+   162.333,
+   145.925
+  ],
+  "equity": [
+   134.908,
+   104.08,
+   91.585,
+   87.432,
+   186.031,
+   202.928,
+   194.842,
+   195.431,
+   228.842,
+   301.675
+  ],
+  "ni_reportado": [
+   -94.176,
+   -74.865,
+   -39.128,
+   -22.722,
+   26.752,
+   71.517,
+   -25.002,
+   48.155,
+   69.19,
+   62.87
+  ],
+  "fco": [
+   -75.053,
+   -67.018,
+   169.39,
+   27.783,
+   93.942,
+   103.557,
+   124.23,
+   274.749,
+   204.98,
+   329.323
+  ],
+  "sbc": [
+   5.787,
+   7.945,
+   13.778,
+   16.528,
+   21.91,
+   24.255,
+   22.874,
+   27.136,
+   32.4,
+   41.906
+  ],
+  "dividendos": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "recompras": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   47.861,
+   14.063,
+   75,
+   60.025,
+   25.104
+  ],
+  "bpa": [
+   null,
+   null,
+   -1.19,
+   -0.68,
+   0.76,
+   1.86,
+   -0.74,
+   1.29,
+   1.86,
+   1.73
+  ]
+ },
+ "ttm": {
+  "fin": "2026-09-30",
+  "ventas": 815.186,
+  "ebit": 124.073,
+  "ni_reportado": 38.167
+ },
+ "ultimo_ejercicio": {
+  "anio": 2025,
+  "fin": "2025-12-31"
+ },
+ "precio": {
+  "precio": 26.93,
+  "divisa": "USD",
+  "fecha": "2026-12-23"
+ },
+ "notas": [
+  "Datos automáticos de la SEC (XBRL de los 10-K). Revísalos contra el informe anual antes de decidir: pueden faltar líneas o haber reexpresiones.",
+  "Caja = efectivo + inversiones a corto plazo; deuda = deuda financiera (sin arrendamientos). Intereses = gasto bruto (no netos de ingresos). Minoritarios de la SEC (atribuido a minoritarios, o beneficio total − el de la dominante); otros y arrendamientos van a 0 o sin dato: complétalos si importan.",
+  "Líneas sin datos en la SEC: dividendos."
+ ],
+ "faltan": [
+  "dividendos"
+ ]
+}

@@ -1,5 +1,209 @@
 {
  "ticker": "OGI",
- "error": "Sin datos US-GAAP (¿empresa extranjera con 20-F/IFRS? Usa los informes anuales).",
- "generado": "2026-12-11T00:31:45.493Z"
+ "nombre": "ORGANIGRAM HOLDINGS INC.",
+ "cik": "0001620737",
+ "divisa": "CAD",
+ "generado": "2026-12-23T19:19:44.578Z",
+ "fuente": "SEC EDGAR (XBRL, 20-F/40-F IFRS)",
+ "anios": [
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2024
+ ],
+ "hist": {
+  "ventas": [
+   12.429,
+   80.413,
+   86.795,
+   79.163,
+   145.809,
+   159.841
+  ],
+  "ebit": [
+   36.416,
+   5.487,
+   -145.51,
+   -91.82,
+   -43.151,
+   -35.671
+  ],
+  "da": [
+   0.509,
+   0.664,
+   1.51,
+   2.471,
+   5.299,
+   3.851
+  ],
+  "intereses": [
+   10.094,
+   9.668,
+   6.008,
+   2.96,
+   0.429,
+   null
+  ],
+  "impuestos": [
+   5.653,
+   3.629,
+   -10.471,
+   0,
+   -0.088,
+   0
+  ],
+  "minoritarios": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "otros": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "acciones": [
+   null,
+   null,
+   null,
+   null,
+   77.229,
+   95.294
+  ],
+  "capex": [
+   56.435,
+   108.764,
+   77.223,
+   11.757,
+   48.748,
+   4.731
+  ],
+  "leases": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "caja": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "deuda": [
+   3.2979999999999996,
+   49.576,
+   115.266,
+   0.31,
+   0.235,
+   0.08499999999999999
+  ],
+  "leases_deuda": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "goodwill": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "equity": [
+   184.594,
+   327.006,
+   299.527,
+   479.805,
+   508.058,
+   305.989
+  ],
+  "ni_reportado": [
+   20.513,
+   -9.542,
+   -136.157,
+   -130.704,
+   -14.283,
+   -45.44
+  ],
+  "fco": [
+   -12.704,
+   -35.081,
+   -45.125,
+   -28.589,
+   -36.211,
+   3.872
+  ],
+  "sbc": [
+   5.033,
+   14.894,
+   7.796,
+   3.896,
+   5.127,
+   7.182
+  ],
+  "dividendos": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "recompras": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "bpa": [
+   null,
+   null,
+   null,
+   null,
+   -0.184,
+   -0.477
+  ]
+ },
+ "ttm": null,
+ "ultimo_ejercicio": {
+  "anio": 2024,
+  "fin": "2024-09-30"
+ },
+ "precio": {
+  "precio": 0.5137,
+  "divisa": "USD",
+  "fecha": "2026-12-23"
+ },
+ "notas": [
+  "Datos automáticos de la SEC (XBRL de los 10-K). Revísalos contra el informe anual antes de decidir: pueden faltar líneas o haber reexpresiones.",
+  "Caja = efectivo + inversiones a corto plazo; deuda = deuda financiera (sin arrendamientos). Intereses = gasto bruto (no netos de ingresos). Minoritarios de la SEC (atribuido a minoritarios, o beneficio total − el de la dominante); otros y arrendamientos van a 0 o sin dato: complétalos si importan.",
+  "Acciones y BPA anteriores a 2022 descartados: saltan de 256 a 77 millones (probable split sin reexpresar), así que no son comparables.",
+  "Líneas sin datos en la SEC: caja, goodwill, dividendos, recompras.",
+  "Cuentas IFRS de un 20-F/40-F, en CAD. Sin informes trimestrales en la SEC: no hay últimos 12 meses."
+ ],
+ "faltan": [
+  "caja",
+  "goodwill",
+  "dividendos",
+  "recompras"
+ ]
 }

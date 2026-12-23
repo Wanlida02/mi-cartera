@@ -6,6 +6,11 @@ on:
         description: 'Ticker de EE. UU. (p. ej. AZO)'
         required: true
         type: string
+      esef:
+        description: 'Empresa europea: nombre legal (o parte) para buscar sus cuentas ESEF; vacío = SEC'
+        required: false
+        type: string
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -21,10 +26,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Descargar cuentas de la SEC
+      - name: Descargar cuentas (SEC, o ESEF si es europea)
         env:
           TICKER: ${{ inputs.ticker }}
-        run: node scripts/datos_sec.js "$TICKER"
+          ESEF: ${{ inputs.esef }}
+        run: if [ -n "$ESEF" ]; then node scripts/datos_esef.js "$TICKER" "$ESEF"; else node scripts/datos_sec.js "$TICKER"; fi
       - name: Guardar
         run: |
           git config user.name "mi-cartera-bot"

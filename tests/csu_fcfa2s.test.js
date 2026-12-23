@@ -28,7 +28,7 @@ const c25 = V.proyectar(f, Object.assign({}, D.conservador, { pfcf: 25 })).cagr[
 assert(V.actuales(f).per == null && V.actuales(f).ev_ebit == null && V.actuales(f).pfcf > 25, 'múltiplo actual solo P/FCFA2S');
 assert.equal(V.fiabilidad(f, '2026-11-17').graves, 0);
 // divisas no convertibles: no se mezclan y avisa
-const e2 = base(); e2.fichas.CSU.divisa = 'USD'; e2.precios.CSU.divisa = 'GBP'; const pg2 = L.precioFicha(e2, 'CSU'); assert.equal(pg2.precio, 2403.17); assert(/no se mezclan/.test(pg2.aviso), pg2.aviso);
+const e2 = base(); e2.fichas.CSU.divisa = 'USD'; e2.precios.CSU.divisa = 'JPY'; const pg2 = L.precioFicha(e2, 'CSU'); assert.equal(pg2.precio, 2403.17); assert(/no se mezclan/.test(pg2.aviso), pg2.aviso);
 // sin tipo de cambio CAD: avisa y no usa el precio
 const e3 = base(); delete e3.ajustes.fx.CAD; e3.ajustes.fx = Object.assign({}, e3.ajustes.fx); const pg3 = L.precioFicha(Object.assign({}, e3, { ajustes: { fx: { EUR: 1, USD: 1.1 } } }), 'CSU'); assert(/Sin tipo de cambio/.test(pg3.aviso) && pg3.precio === 2403.17, JSON.stringify(pg3));
 // instalación sin CSU en cribado/cartera/fichas: no se crea nada

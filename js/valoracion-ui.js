@@ -222,6 +222,29 @@
     return Object.assign(out || {}, { doce: Object.assign({ ebit: null }, m) });
   }
   U.abrirFicha = tk => { sel = tk; U.irA('valoracion'); };
+  /* Fichas pendientes de crear (v92): en cuanto el repositorio tiene las cuentas de la empresa en datos/ (SEC o ESEF), se crea su ficha sola
+     (en la watchlist), con las notas de origen. Si aún no hay datos, se reintenta en el siguiente arranque. */
+  async function crearFichasPendientes() {
+    const d = D(), lista = (d.ajustes.crear_fichas || []).slice(); if (!lista.length || typeof DatosWeb === 'undefined') return;
+    const hechas = [], siguen = [];
+    for (const tk of lista) {
+      if (d.fichas[tk]) continue;
+      let j = null; try { const r = await fetch('datos/' + tk.replace(/[^A-Z0-9]/g, '_') + '.json', { cache: 'no-cache' }); if (r.ok) j = await r.json(); } catch (e) { j = null; }
+      if (!j || j.error || !Array.isArray(j.anios) || j.anios.length < 3) { siguen.push(tk); continue; }
+      const f = DatosWeb.aFicha(j, hoy()), c = (d.cribado || {})[tk]; f.estado = 'watchlist'; if (c && c.nombre && !f.nombre) f.nombre = c.nombre;
+      f.notas = (f.notas || []).concat([hoy() + ' · Ficha creada sola desde ' + (j.fuente || 'las cuentas oficiales') + ' por estar en el cribado. Revisa los datos y calcula sus múltiplos propios cuando haya histórico de precios.']);
+      const mo = (L.MO_V92 || {})[tk], eb = (f.hist.ebit || []).slice(-1)[0];
+      if (mo && !(eb > 0)) { f.metodo = 'margen_objetivo'; f.margen_objetivo = Object.assign({}, mo.m); f.mult_comp = { per: 15, pfcf: 15, ev_ebitda: 9, ev_ebit: 11 };
+        f.notas.push(hoy() + ' · Pierde dinero: se valora con margen objetivo en el año 5 (' + Math.round(mo.m.conservador * 100) + ' % conservador, ' + Math.round(mo.m.pesimista * 100) + ' % pesimista, ' + Math.round(mo.m.optimista * 100) + ' % optimista; ' + mo.nota + ') y múltiplos genéricos de comparables. Cámbialos si tienes los de sus comparables.'); }
+      d.fichas[tk] = f; hechas.push(tk);
+    }
+    if (siguen.length) d.ajustes.crear_fichas = siguen; else delete d.ajustes.crear_fichas;
+    if (hechas.length || siguen.length !== lista.length) { Store.save(); U.render(); }
+    if (hechas.length) U.toast('Fichas creadas desde el cribado: ' + hechas.join(', ') + (siguen.length ? ' · pendientes (sin cuentas aún): ' + siguen.join(', ') : ''));
+    return { hechas, siguen };
+  }
+  U.crearFichasPendientes = crearFichasPendientes;
+  setTimeout(() => { crearFichasPendientes().catch(e => console.warn(e)); }, 1500);
   U.secDe = secDe; U.cargarSEC = cargarSEC; U.secRaw = () => SECR;
 
   /* Ejercicio nuevo desde datos/TICKER.json (SEC): se añaden los años que faltan a la ficha (o se sustituye si está muy desfasada) */
