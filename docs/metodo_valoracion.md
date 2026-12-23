@@ -1,6 +1,6 @@
 # Mi Cartera · Método de valoración (módulo Valoración)
 
-Versión del motor: v85 (`js/val.js`), 2 de diciembre de 2026. Fórmulas tal como están en el código.
+Versión del motor: v91 (`js/val.js`), 2 de diciembre de 2026. Fórmulas tal como están en el código.
 Importes en millones; precios y valores por acción en la divisa de la ficha.
 
 ---
@@ -125,20 +125,22 @@ $$P_{\text{elegido}} = \max(P_{\text{PER}},\ P_{\text{P/FCF}})\qquad \textbf{Ref
 
 Con «solo FCF» (contabilidad distorsionada), la referencia es $P_{\text{P/FCF}}$. EV/EBIT se muestra pero no entra en la referencia.
 
-**Rentabilidad anual esperada** (TIR sin flujos intermedios, más la rentabilidad por dividendo $y$), a 3 y a 5 años:
+**Rentabilidad anual esperada** (v91: TIR exacta). Se compra hoy al precio $P_0$, se cobra cada año el dividendo de hoy $D = y\cdot P_0$ y se vende en el año $n$ (3 o 5) al valor de referencia:
 
-$$\text{Rentabilidad}_n = \left(\frac{\text{Referencia}_n}{\text{Precio}}\right)^{1/n} - 1 + y$$
+$$-P_0 + \sum_{t=1}^{n}\frac{D}{(1+\text{TIR})^t} + \frac{\text{Referencia}_n}{(1+\text{TIR})^n} = 0$$
 
-**Precio de entrada** para ganar una rentabilidad $r$:
+Sin dividendo es $(\text{Referencia}_n/P_0)^{1/n}-1$. Antes se sumaba $y$ aparte, lo que exageraba la rentabilidad cuando el precio sube mucho.
 
-$$P_{\text{entrada}}(r) = \frac{\text{Referencia}_5}{(1 + r - y)^5}$$
+**Precio de entrada** para ganar $r$: el valor actual de lo que se cobra.
+
+$$P_{\text{entrada}}(r) = \sum_{t=1}^{5}\frac{D}{(1+r)^t} + \frac{\text{Referencia}_5}{(1+r)^5}$$
 
 **Veredicto** (sobre la rentabilidad a 5 años del escenario Conservador):
 - **Compra**: ≥ el objetivo de Ajustes (15 %).
 - **Watchlist**: ≥ el mínimo de Ajustes.
 - **Cara**: por debajo del mínimo.
 
-Si hay avisos graves en los datos, el veredicto se marca como «Provisional». Un salto de precio sin split registrado lo cambia a «Revisar».
+Si hay avisos graves en los datos, el veredicto se marca como «Provisional». Desde la v91, «Revisar» por el aviso de prima aparece también en la lista, en Inicio y en el informe, no solo en la ficha. Un salto de precio sin split registrado lo cambia a «Revisar».
 
 ---
 
@@ -170,7 +172,7 @@ Indica qué parte del precio está respaldada por el negocio actual, sin crecer.
 
 $$\text{PER}_{\text{just}} = \sum_{t=1}^{10}\frac{E_t\,(1-g_t/\text{ROIC})}{(1+r)^t} + \frac{E_{10}(1+g_L)(1-g_L/\text{ROIC})}{(r-g_L)(1+r)^{10}},\qquad E_t=\prod_{j\le t}(1+g_j),\ g_L = 3\,\%$$
 
-**Aviso «prima»** (solo en el Conservador): salta si el PER de salida supera 1,25 veces el justificado **y** 1,5 veces el PER de hoy. Es decir, la valoración cuenta con que el mercado vuelva a pagar una prima que ya no paga (ADBE con PER 46,5 frente a ~15). En ese caso, una «Compra» pasa a «Revisar». Una empresa de calidad que ya cotiza a su múltiplo de siempre no avisa.
+**Aviso «prima»** (solo en el Conservador): salta si el PER de salida supera 1,25 veces el justificado **y** 1,5 veces el PER de hoy. Es decir, la valoración cuenta con que el mercado vuelva a pagar una prima que ya no paga (ADBE con PER 46,5 frente a ~15). En ese caso, una «Compra» pasa a «Revisar». Una empresa de calidad que ya cotiza a su múltiplo de siempre no avisa. Las fichas marcadas como REIT (VICI, CTRE) no llevan ni PER justificado ni este aviso: su beneficio contable incluye la amortización de los inmuebles.
 
 ---
 
@@ -261,3 +263,16 @@ Siguen fuera, a propósito:
 - DCF directo.
 - Reverse DCF en EV con los tres disparadores de Mauboussin.
 - FCF con circulante.
+
+## Propuestas descartadas por el backtest (23-dic-2026)
+
+Backtest con 104 empresas de EE. UU. y 1.509 cortes, con las cifras tal como se publicaron. El motor ya tiende a quedarse corto (predice rentabilidades un 31-44 % por debajo de las reales), así que no se aplican estas propuestas, que lo hacen más pesimista:
+
+| Propuesta | Empresas que mejoran / empeoran |
+|---|---|
+| Referencia = mediana(PER, P/FCF, EV/EBITDA) en vez del máximo | 18 / 64 |
+| Quitar el P/FCF si supera 1,35 veces el PER (capex) | 3 / 5 |
+| Depreciación del exceso de capex (vida de 5 o 7 años) | 18 / 42 |
+| Acumular la caja en la deuda neta (balance dinámico) | 28 / 52 |
+
+Quedan como interruptores apagados (`EXP.refMediana`, `EXP.pfcfAlto`, `EXP.daExceso`, `EXP.dyn`) y como variantes en `tests/backtest_mejoras.js`.

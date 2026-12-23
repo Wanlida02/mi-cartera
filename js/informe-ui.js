@@ -27,7 +27,7 @@
     const v = L.valoracion(d, tk); if (!v || v.error || v.noSoportado) { out.push('**No valorable ahora**: ' + md(v ? (v.error || 'método no soportado') : 'sin ficha') + '.'); return out.join('\n'); }
     const fin = V.isFin(f), fc = V.esFC(f), mo = V.esMO(f), sc = {}, R = {};
     ESC.forEach(s => { sc[s] = escDe(f, s); R[s] = V.proyectar(f, sc[s]); });
-    const ref = R.conservador.cagr[5].ref, ver = ref == null ? 'No valorable con estos supuestos' : ref >= o / 100 ? 'Compra (supera tu objetivo)' : ref >= m / 100 ? 'Watchlist (sobre tu mínimo)' : 'Cara (bajo tu mínimo)';
+    const ref = R.conservador.cagr[5].ref, ver = ref == null ? 'No valorable con estos supuestos' : ref >= o / 100 ? (v.revisar ? 'Revisar: la compra depende de recuperar un múltiplo alto (' + md(v.avisoPrima) + ')' : 'Compra (supera tu objetivo)') : ref >= m / 100 ? 'Watchlist (sobre tu mínimo)' : 'Cara (bajo tu mínimo)';
     out.push('- **Veredicto**: ' + ver + ' · método: ' + (fin ? 'financiera (ROTE y P/TBV)' : fc ? 'FCFA2S' : mo ? 'margen objetivo' : 'múltiplos a 5 años (M14)') + (f.ciclica ? ' · cíclica' : ''));
     out.push('- **Precio**: ' + n2(f.precio) + ' ' + md(f.divisa) + ' (' + md(f.fecha_precio || 's/f') + ') · **Rentabilidad anual a 5 años**: conservador ' + pc(ref) + ', pesimista ' + pc(R.pesimista.cagr[5].ref) + ', optimista ' + pc(R.optimista.cagr[5].ref));
     out.push('- **Objetivo a 5 años** (conservador): ' + n2(R.conservador.po[5].ref) + ' · **entrada para tu ' + o + ' %**: ' + n2(v.entrada) + ' · **máximo para tu ' + m + ' %**: ' + n2(v.max));
@@ -64,7 +64,7 @@
   function faltantes(d, tk, cal) {
     const res = [], f0 = d.fichas[tk], c = d.cribado && d.cribado[tk];
     if (f0) {
-      const falta = L.lineasFaltantes(f0); if (falta.length) res.push('Valoración · faltan líneas enteras: ' + falta.join(', '));
+      const falta = V.isFin(f0) ? [] : L.lineasFaltantes(f0); if (falta.length)   /* las financieras no usan EBIT, capex ni caja */ res.push('Valoración · faltan líneas enteras: ' + falta.join(', '));
       const fin = V.isFin(f0), crit = fin ? CRITF : V.esFC(f0) ? ['fcfa2s', 'acciones', 'caja', 'deuda'] : CRIT, h = f0.hist || {}, conf = f0.conf || {};
       const sinUlt = crit.filter(k => !(Array.isArray(h[k]) && isN(h[k][h[k].length - 1]))); if (sinUlt.length) res.push('Valoración · sin dato del último ejercicio (' + (f0.anio_base || '') + '): ' + sinUlt.map(k => NOMB[k] || k).join(', '));
       const est = crit.filter(k => (conf[k] || 'E') === 'E'), pub = crit.filter(k => conf[k] === 'P');
