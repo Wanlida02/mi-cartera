@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-23",
+ "generado": "2026-12-24",
  "nota": "Fechas públicas de próximos resultados. confirmada=true: anunciada por la empresa. false: estimada (Nasdaq, o misma presentación del año anterior según la SEC); verifícala en la web de la empresa.",
  "fechas": {
   "CRWD": {
@@ -257,6 +257,30 @@
    "confirmada": false,
    "fuente": "SEC: misma fecha del año anterior",
    "ultima": "2026-12-09"
+  },
+  "CAT": {
+   "fecha": "2027-01-28",
+   "confirmada": false,
+   "fuente": "SEC: misma fecha del año anterior",
+   "ultima": "2026-10-29"
+  },
+  "HCI": {
+   "fecha": "2027-02-24",
+   "confirmada": false,
+   "fuente": "SEC: misma fecha del año anterior",
+   "ultima": "2026-11-04"
+  },
+  "KINS": {
+   "fecha": "2027-02-03",
+   "confirmada": false,
+   "fuente": "SEC: misma fecha del año anterior",
+   "ultima": "2026-11-05"
+  },
+  "COLL": {
+   "fecha": "2027-02-25",
+   "confirmada": false,
+   "fuente": "SEC: misma fecha del año anterior",
+   "ultima": "2026-11-05"
   }
  }
 }
