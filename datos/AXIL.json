@@ -1,0 +1,300 @@
+{
+ "ticker": "AXIL",
+ "nombre": "AXIL BRANDS, INC.",
+ "cik": "0001718500",
+ "divisa": "USD",
+ "generado": "2026-12-25T20:11:05.830Z",
+ "fuente": "SEC EDGAR (XBRL, 10-K/20-F)",
+ "anios": [
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "hist": {
+  "ventas": [
+   0.582,
+   0.933,
+   0.993,
+   1.013,
+   1.634,
+   2.336,
+   23.521,
+   27.499,
+   26.258,
+   30.848
+  ],
+  "ebit": [
+   -0.538,
+   -0.339,
+   -0.15,
+   -0.171,
+   -0.321,
+   -0.211,
+   1.984,
+   1.503,
+   1.161,
+   2.977
+  ],
+  "da": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   0.008,
+   0.095,
+   0.131,
+   0.148,
+   0.247
+  ],
+  "intereses": [
+   0.001,
+   0.004,
+   0,
+   0.002,
+   0.006,
+   0.007,
+   0.003,
+   0.004,
+   0.004,
+   0.003
+  ],
+  "impuestos": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   0.231,
+   -0.22,
+   0.454,
+   0.44
+  ],
+  "minoritarios": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "otros": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "acciones": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   8.217,
+   8.256
+  ],
+  "capex": [
+   0.005,
+   0.004,
+   0.014,
+   0.009,
+   0.015,
+   null,
+   0.066,
+   0.138,
+   0.213,
+   0.079
+  ],
+  "leases": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "caja": [
+   0.417,
+   0.228,
+   0.346,
+   0.409,
+   0.497,
+   0.374,
+   4.833,
+   3.254,
+   4.77,
+   4.462
+  ],
+  "deuda": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   0.173,
+   0.147,
+   0.14,
+   null
+  ],
+  "leases_deuda": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "goodwill": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   2.152,
+   2.152,
+   2.152,
+   2.152
+  ],
+  "equity": [
+   0.552,
+   0.513,
+   0.677,
+   0.505,
+   0.346,
+   0.185,
+   6.672,
+   7.696,
+   9.66,
+   13.144
+  ],
+  "ni_reportado": [
+   -0.539,
+   -0.343,
+   -0.15,
+   -0.173,
+   -0.298,
+   -0.183,
+   1.825,
+   2.003,
+   0.855,
+   2.699
+  ],
+  "fco": [
+   -0.37,
+   -0.468,
+   -0.175,
+   -0.09,
+   0.048,
+   -0.126,
+   2.918,
+   0.003,
+   1.929,
+   -0.01
+  ],
+  "sbc": [
+   0.131,
+   0.032,
+   0.005,
+   0.046,
+   0.139,
+   0.022,
+   0.207,
+   0.267,
+   1.109,
+   0.785
+  ],
+  "dividendos": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "recompras": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "bpa": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   0.1,
+   0.33
+  ]
+ },
+ "ttm": {
+  "fin": "2026-08-31",
+  "ventas": 30.082,
+  "ebit": 3.002,
+  "ni_reportado": 2.786,
+  "da": 0.25
+ },
+ "ultimo_ejercicio": {
+  "anio": 2026,
+  "fin": "2026-05-31"
+ },
+ "precio": {
+  "precio": 5.1,
+  "divisa": "USD",
+  "fecha": "2026-12-24"
+ },
+ "notas": [
+  "Datos automáticos de la SEC (XBRL de los 10-K). Revísalos contra el informe anual antes de decidir: pueden faltar líneas o haber reexpresiones.",
+  "Caja = efectivo + inversiones a corto plazo; deuda = deuda financiera (sin arrendamientos). Intereses = gasto bruto (no netos de ingresos). Minoritarios de la SEC (atribuido a minoritarios, o beneficio total − el de la dominante); otros y arrendamientos van a 0 o sin dato: complétalos si importan.",
+  "Acciones y BPA anteriores a 2025 descartados: saltan de 16 a 8 millones (probable split sin reexpresar), así que no son comparables.",
+  "Líneas sin datos en la SEC: dividendos, recompras."
+ ],
+ "faltan": [
+  "dividendos",
+  "recompras"
+ ]
+}
