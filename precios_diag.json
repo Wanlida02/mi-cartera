@@ -1,11 +1,11 @@
 {
- "generado": "2026-12-25T15:05:16.571Z",
+ "generado": "2026-12-25T19:26:26.006Z",
  "sonda": {
   "google": {
    "status": 200,
-   "url": "https://www.google.com/sgsync?url=https://www.google.com/finance/quote/AAPL:NASDAQ?hl%3Den&sig=1798211250_AeR99zlQICESlNm-esakVARcrevuSXUgKOtNz7BAZ6EX65OQqg&sg_fe=finance&ei=soYua9iwF9P967MPzMutqAk",
-   "largo": 84159,
-   "inicio": "<html lang=\"en\"><head><title>Verifying...</title><style>.vVcr7c{animation-name:sgsync-verification-message-fade-in;animation-duration:200ms;animation-delay:2s;animation-fill-mode:both}@keyframes sgsync-verification-message-fade-in {from{opacity:0}to{opacity:1}}</style><script nonce=\"nGWzSpfsiZABOviY",
+   "url": "https://www.google.com/sgsync?url=https://www.google.com/finance/quote/AAPL:NASDAQ?hl%3Den&sig=1798226922_AeR99zn70FpsjL8GPzaINWX1_LiSsTckvEmVsYi__QDsR3mmFw&sg_fe=finance&ei=6sMua-K-Fs6Vi9YP6-uNkAI",
+   "largo": 82467,
+   "inicio": "<html lang=\"en\"><head><title>Verifying...</title><style>.vVcr7c{animation-name:sgsync-verification-message-fade-in;animation-duration:200ms;animation-delay:2s;animation-fill-mode:both}@keyframes sgsync-verification-message-fade-in {from{opacity:0}to{opacity:1}}</style><script nonce=\"qbkDObhn9_fNGzOq",
    "atributos": [],
    "tiene_consent": false
   },
@@ -37,7 +37,7 @@
   "stockanalysis": {
    "status": 200,
    "url": "https://stockanalysis.com/stocks/aapl/",
-   "largo": 152747,
+   "largo": 152556,
    "inicio": "<!doctype html>\n<html lang=\"en\">\n\t<head>\n\t\t<meta charset=\"utf-8\" />\n\t\t<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n\t\t<!-- Stop iOS Safari turning numbers into phone links: it rewrites the server HTML before Svelte\n\t\t     hydrates it, a hydration mismatch (STO-3675) -->\n\t\t<m",
    "contexto": [
     "ce-x-5\"><div class=\"max-w-[50%]\"><div translate=\"no\" class=\"text-4xl font-bold transition-colors duration-300 block sm:inline\">345.67</div> <div translate=\"no\" class=\"font-semibold block text-lg xs:text-xl sm:inline sm:text-2xl ",
@@ -50,7 +50,7 @@
    "status": 401,
    "url": "https://www.marketwatch.com/investing/stock/aapl",
    "largo": 454,
-   "inicio": "{\"url\":\"https://geo.captcha-delivery.com/captcha/?initialCid=AHrlqAAAAAMALHuMFrMaw6IAAynSiQ==&cid=mUiMOolEZ~xYiAMZ9Ui4IsP7i~LERQ2mjYRLDguuvJGYXeCY8iy0AA2p9hUqmdR7gKDaZ2l~Wk408n02T6irgFXEjVMRe6I7JP8~w2vg4rgD4TCPA9Fi7MWD~G5dRNx~&referer=http%3A%2F%2Fwww.marketwatch.com%2Finvesting%2Fstock%2Faapl&hash=",
+   "inicio": "{\"url\":\"https://geo.captcha-delivery.com/captcha/?initialCid=AHrlqAAAAAMABZXCHkJnmkUAAyqdiA==&cid=SwHhEN932u8wBKwIgGmS5XZbt2zGxFfenLsAhv~Fguoz3y4czZ8hi~6~xTxXFbkXIFHibULHVBwCIVHqYIx0IyHc7~cBsz6IRsZIN7pAt3ezohitQ~vofWd5NjHihioz&referer=http%3A%2F%2Fwww.marketwatch.com%2Finvesting%2Fstock%2Faapl&hash=",
    "atributos": [],
    "tiene_consent": false
   },
@@ -121,7 +121,7 @@
   "sa_epa/AIR": {
    "status": 200,
    "url": "https://stockanalysis.com/quote/epa/AIR/",
-   "largo": 147861,
+   "largo": 147718,
    "inicio": "<!doctype html>\n<html lang=\"en\">\n\t<head>\n\t\t<meta charset=\"utf-8\" />\n\t\t<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n\t\t<!-- Stop iOS Safari turning numbers into phone links: it rewrites the server HTML before Svelte\n\t\t     hydrates it, a hydration mismatch (STO-3675) -->\n\t\t<m",
    "contexto": [
     " xs:space-x-3 bp:space-x-5\"><div><div translate=\"no\" class=\"text-4xl font-bold transition-colors duration-300 inline-block\">210.20</div> <div translate=\"no\" class=\"font-semibold inline-block text-2xl text-red-vivid\">-0.15 (-0.07",
@@ -133,7 +133,7 @@
   "sa_bme/AENA": {
    "status": 200,
    "url": "https://stockanalysis.com/quote/bme/AENA/",
-   "largo": 146569,
+   "largo": 148580,
    "inicio": "<!doctype html>\n<html lang=\"en\">\n\t<head>\n\t\t<meta charset=\"utf-8\" />\n\t\t<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n\t\t<!-- Stop iOS Safari turning numbers into phone links: it rewrites the server HTML before Svelte\n\t\t     hydrates it, a hydration mismatch (STO-3675) -->\n\t\t<m",
    "contexto": [
     " xs:space-x-3 bp:space-x-5\"><div><div translate=\"no\" class=\"text-4xl font-bold transition-colors duration-300 inline-block\">28.50</div> <div translate=\"no\" class=\"font-semibold inline-block text-2xl text-green-vivid\">+0.16 (0.56",
@@ -145,7 +145,7 @@
   "sa_ath/KRI": {
    "status": 200,
    "url": "https://stockanalysis.com/quote/ath/KRI/",
-   "largo": 145167,
+   "largo": 146959,
    "inicio": "<!doctype html>\n<html lang=\"en\">\n\t<head>\n\t\t<meta charset=\"utf-8\" />\n\t\t<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n\t\t<!-- Stop iOS Safari turning numbers into phone links: it rewrites the server HTML before Svelte\n\t\t     hydrates it, a hydration mismatch (STO-3675) -->\n\t\t<m",
    "contexto": [
     " xs:space-x-3 bp:space-x-5\"><div><div translate=\"no\" class=\"text-4xl font-bold transition-colors duration-300 inline-block\">39.35</div> <div translate=\"no\" class=\"font-semibold inline-block text-2xl text-red-vivid\">-0.35 (-0.88%",
@@ -157,7 +157,7 @@
   "sa_tpe/2330": {
    "status": 200,
    "url": "https://stockanalysis.com/quote/tpe/2330/",
-   "largo": 141817,
+   "largo": 141818,
    "inicio": "<!doctype html>\n<html lang=\"en\">\n\t<head>\n\t\t<meta charset=\"utf-8\" />\n\t\t<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n\t\t<!-- Stop iOS Safari turning numbers into phone links: it rewrites the server HTML before Svelte\n\t\t     hydrates it, a hydration mismatch (STO-3675) -->\n\t\t<m",
    "contexto": [
     " xs:space-x-3 bp:space-x-5\"><div><div translate=\"no\" class=\"text-4xl font-bold transition-colors duration-300 inline-block\">2,120.00</div> <div translate=\"no\" class=\"font-semibold inline-block text-2xl text-green-vivid\">+55.00 (",
