@@ -3,8 +3,8 @@
  "nombre": "CATERPILLAR INC",
  "cik": "0000018230",
  "divisa": "USD",
- "generado": "2026-12-21T15:39:46.122Z",
- "fuente": "SEC EDGAR (XBRL, 10-K)",
+ "generado": "2026-12-27T13:18:54.727Z",
+ "fuente": "SEC EDGAR (XBRL, 10-K/20-F)",
  "anios": [
   2016,
   2017,
@@ -282,11 +282,7 @@
   "anio": 2025,
   "fin": "2025-12-31"
  },
- "precio": {
-  "precio": 579.25,
-  "divisa": "USD",
-  "fecha": "2026-12-21"
- },
+ "precio": null,
  "notas": [
   "Datos automáticos de la SEC (XBRL de los 10-K). Revísalos contra el informe anual antes de decidir: pueden faltar líneas o haber reexpresiones.",
   "Caja = efectivo + inversiones a corto plazo; deuda = deuda financiera (sin arrendamientos). Intereses = gasto bruto (no netos de ingresos). Minoritarios de la SEC (atribuido a minoritarios, o beneficio total − el de la dominante); otros y arrendamientos van a 0 o sin dato: complétalos si importan.",

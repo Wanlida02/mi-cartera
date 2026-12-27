@@ -3,8 +3,8 @@
  "nombre": "Riley Exploration Permian, Inc.",
  "cik": "0001001614",
  "divisa": "USD",
- "generado": "2026-11-23T12:42:27.810Z",
- "fuente": "SEC EDGAR (XBRL, 10-K)",
+ "generado": "2026-12-27T13:18:53.802Z",
+ "fuente": "SEC EDGAR (XBRL, 10-K/20-F)",
  "anios": [
   2016,
   2017,
@@ -282,14 +282,10 @@
   "anio": 2025,
   "fin": "2025-12-31"
  },
- "precio": {
-  "precio": 41.04,
-  "divisa": "USD",
-  "fecha": "2026-11-20"
- },
+ "precio": null,
  "notas": [
   "Datos automáticos de la SEC (XBRL de los 10-K). Revísalos contra el informe anual antes de decidir: pueden faltar líneas o haber reexpresiones.",
-  "Caja = efectivo + inversiones a corto plazo; deuda = deuda financiera (sin arrendamientos). Intereses = gasto bruto (no netos de ingresos). Minoritarios, otros y arrendamientos van a 0 o sin dato: complétalos si importan.",
+  "Caja = efectivo + inversiones a corto plazo; deuda = deuda financiera (sin arrendamientos). Intereses = gasto bruto (no netos de ingresos). Minoritarios de la SEC (atribuido a minoritarios, o beneficio total − el de la dominante); otros y arrendamientos van a 0 o sin dato: complétalos si importan.",
   "Acciones y BPA anteriores a 2021 descartados: saltan de 1 a 16 millones (probable split sin reexpresar), así que no son comparables.",
   "Líneas sin datos en la SEC: goodwill, recompras."
  ],

@@ -3,7 +3,7 @@
  "nombre": "ASE Technology Holding Co., Ltd.",
  "cik": "0001122411",
  "divisa": "TWD",
- "generado": "2026-12-23T19:19:12.639Z",
+ "generado": "2026-12-27T13:18:52.648Z",
  "fuente": "SEC EDGAR (XBRL, 20-F/40-F IFRS)",
  "anios": [
   2016,
@@ -276,11 +276,7 @@
   "anio": 2025,
   "fin": "2025-12-31"
  },
- "precio": {
-  "precio": 31.06,
-  "divisa": "USD",
-  "fecha": "2026-12-23"
- },
+ "precio": null,
  "notas": [
   "Datos automáticos de la SEC (XBRL de los 10-K). Revísalos contra el informe anual antes de decidir: pueden faltar líneas o haber reexpresiones.",
   "Caja = efectivo + inversiones a corto plazo; deuda = deuda financiera (sin arrendamientos). Intereses = gasto bruto (no netos de ingresos). Minoritarios de la SEC (atribuido a minoritarios, o beneficio total − el de la dominante); otros y arrendamientos van a 0 o sin dato: complétalos si importan.",

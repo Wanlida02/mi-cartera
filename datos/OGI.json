@@ -3,7 +3,7 @@
  "nombre": "ORGANIGRAM HOLDINGS INC.",
  "cik": "0001620737",
  "divisa": "CAD",
- "generado": "2026-12-23T19:19:44.578Z",
+ "generado": "2026-12-27T13:18:57.588Z",
  "fuente": "SEC EDGAR (XBRL, 20-F/40-F IFRS)",
  "anios": [
   2018,
@@ -188,11 +188,7 @@
   "anio": 2024,
   "fin": "2024-09-30"
  },
- "precio": {
-  "precio": 0.5137,
-  "divisa": "USD",
-  "fecha": "2026-12-23"
- },
+ "precio": null,
  "notas": [
   "Datos automáticos de la SEC (XBRL de los 10-K). Revísalos contra el informe anual antes de decidir: pueden faltar líneas o haber reexpresiones.",
   "Caja = efectivo + inversiones a corto plazo; deuda = deuda financiera (sin arrendamientos). Intereses = gasto bruto (no netos de ingresos). Minoritarios de la SEC (atribuido a minoritarios, o beneficio total − el de la dominante); otros y arrendamientos van a 0 o sin dato: complétalos si importan.",
