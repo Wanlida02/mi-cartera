@@ -234,6 +234,10 @@ def estados(llano: list[str], columnas, anio: int) -> dict:
 
 
 # ---------------------------------------------------------------- filas → cifras   (cada cifra: (año, anterior, etiqueta))
+# «amortizaciones» que no son del inmovilizado: comisiones de venta, costes de contratos, descuentos de deuda o de bonos
+NO_DA = r"deferred|contract|commission|discount|premium|issuance|securities"
+
+
 def leer(tipo: str, t: Tabla) -> dict:
     d = {}
 
@@ -286,7 +290,7 @@ def leer(tipo: str, t: Tabla) -> dict:
                 f = fs[0]
                 pen = re.search(r"\(?(pence|cents)\)?|\(p\)|\(c\)", t.txt, re.I) and not re.search(r"p|c", f[7], re.I)
                 d[met] = (f[5] / 100, f[6] / 100, f[2]) if pen else (f[5], f[6], f[2])
-        suma(DA, r"(allocations? to |provisions? for )?(depreciation|amorti[sz]ation)", no=r"before|lease liabilit")
+        suma(DA, r"(allocations? to |provisions? for )?(depreciation|amorti[sz]ation)", no=r"before|lease liabilit|" + NO_DA)
         una(SBC, r"(share|equity|stock)[- ]based (payment|compensation)", no=r"before", absol=True)
     elif tipo == "bal":
         una(AT, r"total assets$|assets, total$")
@@ -326,10 +330,10 @@ def leer(tipo: str, t: Tabla) -> dict:
         una("ini", r"cash.{0,55}(beginning|start) of|cash and cash equivalents.{0,25}(opening|1 )|opening cash|cash.*brought forward")
         una("fin", r"cash.{0,55}end of|cash and cash equivalents.{0,25}(closing|31 |30 )|closing cash|cash.*carried forward")
         suma("fx", r"(effects?|impact|net|exchange|foreign|currency|translation).{0,40}(exchange|currency|difference)", sec=None, absol=False, no=r"net cash.*activities")
-        suma(DA, r"(allocations? to |provisions? for )?(depreciation|amorti[sz]ation)", op, no=r"lease liabilit|debt|financing")
+        suma(DA, r"(allocations? to |provisions? for )?(depreciation|amorti[sz]ation)", op, no=r"lease liabilit|debt|financing|" + NO_DA)
         una(SBC, r"(share|equity|stock)[- ]based (payment|compensation)|share option", op, absol=True)
         suma(CX, r"(net )?(increases? in (in)?tangible|increases? in (property|fixed)|(payments?|cash paid) (to acquire|for|on)|purchases? of|acquisitions? of|additions? to|investments? in|expenditure on|capital expenditure|capitali[sz]ed|capitali[sz]ation|development (costs|expenditure)|software)", inv,
-             r"proceeds|disposal|equity|subsidiar|business|associate|joint|financial assets|securities|deposits|shares|net of cash|contingent|investment propert")
+             r"proceeds|disposal|\bleases?\b|real estate|equity|subsidiar|business|associate|joint|financial assets|securities|deposits|shares|net of cash|contingent|investment propert")
         suma(DIV, r"(equity |interim |final |ordinary )*dividends? (paid|to )|payments? of dividends?|dividends?$", fi, r"non-controlling|minority|received")
         una("neto", r"(net )?\(?(increase|decrease|change)[ /()a-z]{0,24} in cash")
         x = [d.get(k) for k in (FCO, "cfi", "cff")]
@@ -623,6 +627,10 @@ def anuales(carpeta: Path, nombre: str) -> dict[int, Path]:
         m = re.fullmatch(rf"{re.escape(nombre)}_(?:(?:10K|20F|40F|AR|ESEF)_)?(\d{{4}})(?:_[a-z]{{2}})?", p.stem)
         if m and (int(m.group(1)) not in out or p.stat().st_size > out[int(m.group(1))].stat().st_size):
             out[int(m.group(1))] = p
+    for p in sorted(carpeta.glob("*.pdf")):                     # nombres puestos a mano («Anual report 2024.pdf»); los controles de lectura descartan lo que no cuadre
+        ys = re.findall(r"(?<!\d)20\d\d(?!\d)", p.stem)
+        if len(set(ys)) == 1 and int(ys[0]) not in out and re.search(r"annual|anual|\bar\b|10-?k|20-?f|financial.?statements", p.stem, re.I) and not re.search(r"\b(q[1-4]|[1-4]q|h[12]|[12]h|half|interim|quarter\w*|results|presentation)\b", p.stem.replace("_", " "), re.I):
+            out[int(ys[0])] = p
     return out
 
 
@@ -642,7 +650,7 @@ def completar(carpeta: Path, simular=False, web=True, comparar=False, hoy=None, 
     if ruta:
         filas, cab, anios0 = leer_csv(ruta)
         por = {f[0].strip(): f for f in filas[1:] if f}
-        nec = [V, EB, NI, BPA, TAX, GF, DA, CX, CAJA]
+        nec = [V, EB, NI, BPA, TAX, GF, DA, CX, CAJA, FCO, PN]
         hueco = [m for m in nec if m not in por or not (por[m][len(anios0)] or "").strip()]
         if not all((por.get(m) or [""] * 99)[len(anios0)].strip() for m in (DLP, )) and not (por.get(DT) or [""] * 99)[len(anios0)].strip():
             hueco.append(DT)
@@ -731,6 +739,22 @@ def guardar(ruta, filas, carpeta, simular, log, que):
     return {"escrito": not simular, "faltan": [], "asteriscos": n}
 
 
+def de_fiar(m: str, of: dict, leido: dict, ventas: dict, origen: str) -> str | None:
+    """Motivo para NO completar una línea de un CSV que ya existe, o None si es de fiar."""
+    if m in (DCP, DLP, DT, ARR, FC) and not any(leido.values()):
+        return "un cero sacado de un PDF puede ser solo que no se ha encontrado la línea"
+    if m in (DCP, DLP) and re.search(r"other .*(financial )?liabilities|payables", origen, re.I):
+        return "la línea mezcla deuda con otros pasivos"
+    com = [y for y in of if of[y] is not None and leido.get(y) is not None]
+    if com and sum(abs(of[y] - leido[y]) <= max(0.6, 0.05 * abs(of[y])) for y in com) < 0.75 * len(com):
+        return "en los años que ya tienen cifra, el PDF da otra cosa"
+    peso = lambda s: sorted(abs(s[y]) / ventas[y] for y in s if s[y] and ventas.get(y))
+    a, b = peso(of), peso({y: x for y, x in leido.items() if of.get(y) is None})
+    if a and b and m not in (REC, TAX, BAI, FCO, DIV, DCP, DLP, CAJA) and (b[-1] > 4 * a[-1] or b[0] < a[0] / 4):
+        return "salto demasiado grande frente a los años que ya tienen cifra"
+    return None
+
+
 def rellenar(ruta, filas, cab, anios, t, orig, ast, carpeta, simular, log):
     """Solo celdas vacías, y solo en los años en que las ventas y el beneficio del PDF coinciden con los oficiales."""
     por = {f[0].strip(): f for f in filas[1:] if f}
@@ -738,6 +762,13 @@ def rellenar(ruta, filas, cab, anios, t, orig, ast, carpeta, simular, log):
     vale = [a for a in anios if all(of(m, a) is not None and a in t.get(m, {}) and abs(of(m, a) - t[m][a]) <= max(0.6, 0.005 * abs(of(m, a))) for m in (V, NI))]
     puestos = {}
     for m in [x for x in ORDEN if x in orig]:
+        no = de_fiar(m, {a: of(m, a) for a in vale}, {a: t[m][a] for a in vale if a in t.get(m, {})}, {a: of(V, a) for a in vale}, orig[m])
+        if no:
+            if any(of(m, a) is None and a in t.get(m, {}) for a in vale):
+                log(f"  {m}: no se completa ({no})")
+            continue
+        if m == GF and re.search(r"\bnet\b", orig[m], re.I):
+            ast.setdefault(m, {}).update({a: "neto de ingresos financieros" for a in vale if a in t[m]})
         for a in vale:
             if a in t.get(m, {}) and of(m, a) is None:
                 if m not in por:
