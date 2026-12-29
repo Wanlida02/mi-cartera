@@ -3,7 +3,7 @@
  "nombre": "Collegium Pharmaceutical, Inc.",
  "cik": "0001267565",
  "divisa": "USD",
- "generado": "2026-12-29T20:25:20.967Z",
+ "generado": "2026-12-29T20:30:48.223Z",
  "fuente": "SEC EDGAR (XBRL, 10-K/20-F)",
  "anios": [
   2016,
@@ -49,7 +49,7 @@
    0.731,
    61.55,
    68.917,
-   2.684,
+   null,
    149.256,
    169.16,
    226.074
