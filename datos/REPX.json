@@ -3,7 +3,7 @@
  "nombre": "Riley Exploration Permian, Inc.",
  "cik": "0001001614",
  "divisa": "USD",
- "generado": "2026-12-27T13:18:53.802Z",
+ "generado": "2026-12-29T20:25:18.540Z",
  "fuente": "SEC EDGAR (XBRL, 10-K/20-F)",
  "anios": [
   2016,
@@ -116,15 +116,15 @@
   ],
   "capex": [
    0.047,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null
+   0.169,
+   1.011,
+   0.437,
+   0.103,
+   58.329,
+   111.662,
+   134.796,
+   98.49,
+   89.624
   ],
   "leases": [
    null,

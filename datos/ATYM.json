@@ -1,5 +1,134 @@
 {
  "ticker": "ATYM",
- "error": "«ATYM» no está en la lista de la SEC: solo cubre empresas de EE. UU. Para otras, usa los informes anuales.",
- "generado": "2026-11-09T20:05:10.827Z"
+ "nombre": "ATALAYA MINING PLC",
+ "lei": "549300QNQPXVRXGXOX56",
+ "divisa": "EUR",
+ "generado": "2026-12-29T20:27:41.695Z",
+ "fuente": "ESEF (filings.xbrl.org)",
+ "anios": [
+  2023,
+  2024,
+  2025
+ ],
+ "hist": {
+  "ventas": [
+   340.346,
+   326.797,
+   482.915
+  ],
+  "ebit": [
+   35.3,
+   28.535,
+   110.818
+  ],
+  "da": [
+   37.8,
+   36.617,
+   47.52
+  ],
+  "intereses": [
+   3.322,
+   1.989,
+   4.126
+  ],
+  "impuestos": [
+   -0.57,
+   -1.037,
+   16.9
+  ],
+  "minoritarios": [
+   -2.106,
+   0.822,
+   -0.214
+  ],
+  "otros": [
+   0,
+   0,
+   0
+  ],
+  "acciones": [
+   null,
+   null,
+   null
+  ],
+  "capex": [
+   53.837,
+   60.212,
+   72.165
+  ],
+  "leases": [
+   null,
+   null,
+   null
+  ],
+  "caja": [
+   121.007,
+   52.878,
+   166.306
+  ],
+  "deuda": [
+   66.687,
+   17.787,
+   44.346
+  ],
+  "leases_deuda": [
+   null,
+   null,
+   null
+  ],
+  "goodwill": [
+   null,
+   null,
+   null
+  ],
+  "equity": [
+   501.496,
+   516.383,
+   589.87
+  ],
+  "ni_reportado": [
+   38.769,
+   31.738,
+   85.577
+  ],
+  "fco": [
+   64.743,
+   53.403,
+   192.483
+  ],
+  "sbc": [
+   0.66,
+   1.379,
+   7.009
+  ],
+  "dividendos": [
+   11.478,
+   10.306,
+   10.055
+  ],
+  "recompras": [
+   null,
+   null,
+   null
+  ],
+  "bpa": [
+   0.269,
+   0.218,
+   0.583
+  ]
+ },
+ "ttm": null,
+ "ultimo_ejercicio": {
+  "anio": 2025,
+  "fin": "2025-12-31"
+ },
+ "precio": null,
+ "notas": [
+  "Cuentas IFRS de los informes anuales oficiales en formato ESEF (filings.xbrl.org, LEI 549300QNQPXVRXGXOX56), en EUR. Sin informes trimestrales: no hay últimos 12 meses."
+ ],
+ "faltan": [
+  "acciones",
+  "goodwill",
+  "recompras"
+ ]
 }

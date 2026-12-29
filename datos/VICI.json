@@ -3,7 +3,7 @@
  "nombre": "VICI Properties Inc.",
  "cik": "0001705696",
  "divisa": "USD",
- "generado": "2026-12-27T13:18:51.127Z",
+ "generado": "2026-12-29T20:25:16.463Z",
  "fuente": "SEC EDGAR (XBRL, 10-K/20-F)",
  "anios": [
   2017,
@@ -40,15 +40,15 @@
    null
   ],
   "da": [
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null
+   0.751,
+   3.686,
+   3.831,
+   3.731,
+   3.091,
+   3.182,
+   4.298,
+   4.125,
+   3.637
   ],
   "intereses": [
    63.354,
@@ -262,10 +262,9 @@
  "notas": [
   "Datos automáticos de la SEC (XBRL de los 10-K). Revísalos contra el informe anual antes de decidir: pueden faltar líneas o haber reexpresiones.",
   "Caja = efectivo + inversiones a corto plazo; deuda = deuda financiera (sin arrendamientos). Intereses = gasto bruto (no netos de ingresos). Minoritarios de la SEC (atribuido a minoritarios, o beneficio total − el de la dominante); otros y arrendamientos van a 0 o sin dato: complétalos si importan.",
-  "Líneas sin datos en la SEC: da, goodwill, recompras."
+  "Líneas sin datos en la SEC: goodwill, recompras."
  ],
  "faltan": [
-  "da",
   "goodwill",
   "recompras"
  ]

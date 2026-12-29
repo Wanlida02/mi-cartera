@@ -3,7 +3,7 @@
  "nombre": "ORGANIGRAM HOLDINGS INC.",
  "cik": "0001620737",
  "divisa": "CAD",
- "generado": "2026-12-27T13:18:57.588Z",
+ "generado": "2026-12-29T20:25:21.352Z",
  "fuente": "SEC EDGAR (XBRL, 20-F/40-F IFRS)",
  "anios": [
   2018,
@@ -95,12 +95,12 @@
    null
   ],
   "caja": [
-   null,
-   null,
-   null,
-   null,
-   null,
-   null
+   55.064,
+   47.555,
+   24.6,
+   55.365,
+   68.515,
+   106.745
   ],
   "deuda": [
    3.2979999999999996,
@@ -193,11 +193,10 @@
   "Datos automáticos de la SEC (XBRL de los 10-K). Revísalos contra el informe anual antes de decidir: pueden faltar líneas o haber reexpresiones.",
   "Caja = efectivo + inversiones a corto plazo; deuda = deuda financiera (sin arrendamientos). Intereses = gasto bruto (no netos de ingresos). Minoritarios de la SEC (atribuido a minoritarios, o beneficio total − el de la dominante); otros y arrendamientos van a 0 o sin dato: complétalos si importan.",
   "Acciones y BPA anteriores a 2022 descartados: saltan de 256 a 77 millones (probable split sin reexpresar), así que no son comparables.",
-  "Líneas sin datos en la SEC: caja, goodwill, dividendos, recompras.",
+  "Líneas sin datos en la SEC: goodwill, dividendos, recompras.",
   "Cuentas IFRS de un 20-F/40-F, en CAD. Sin informes trimestrales en la SEC: no hay últimos 12 meses."
  ],
  "faltan": [
-  "caja",
   "goodwill",
   "dividendos",
   "recompras"

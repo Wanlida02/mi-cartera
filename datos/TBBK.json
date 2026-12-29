@@ -3,7 +3,7 @@
  "nombre": "THE BANCORP, INC.",
  "cik": "0001295401",
  "divisa": "USD",
- "generado": "2026-12-27T13:18:41.781Z",
+ "generado": "2026-12-29T20:25:09.387Z",
  "fuente": "SEC EDGAR (XBRL, 10-K/20-F)",
  "anios": [
   2019,
@@ -39,8 +39,8 @@
    3.301,
    3.3,
    3.472,
-   null,
-   null
+   4.2,
+   4.6
   ],
   "intereses": [
    38.281,

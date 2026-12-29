@@ -3,7 +3,7 @@
  "nombre": "Laureate Education, Inc.",
  "cik": "0000912766",
  "divisa": "USD",
- "generado": "2026-12-27T13:18:35.382Z",
+ "generado": "2026-12-29T20:25:03.221Z",
  "fuente": "SEC EDGAR (XBRL, 10-K/20-F)",
  "anios": [
   2016,
@@ -43,11 +43,11 @@
    431.102
   ],
   "da": [
-   null,
-   null,
-   null,
-   null,
-   null,
+   11.176,
+   11.514,
+   0,
+   0,
+   7.583,
    101.231,
    59.132,
    69.618,

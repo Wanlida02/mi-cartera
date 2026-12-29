@@ -3,7 +3,7 @@
  "nombre": "MICROSOFT CORP",
  "cik": "0000789019",
  "divisa": "USD",
- "generado": "2026-12-27T13:18:37.780Z",
+ "generado": "2026-12-29T20:25:05.579Z",
  "fuente": "SEC EDGAR (XBRL, 10-K/20-F)",
  "anios": [
   2017,
@@ -43,16 +43,16 @@
    155237
   ],
   "da": [
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null
+   7800,
+   9900,
+   11600,
+   12300,
+   10900,
+   14600,
+   13500,
+   20000,
+   28000,
+   39000
   ],
   "intereses": [
    2222,
@@ -284,10 +284,7 @@
  "precio": null,
  "notas": [
   "Datos automáticos de la SEC (XBRL de los 10-K). Revísalos contra el informe anual antes de decidir: pueden faltar líneas o haber reexpresiones.",
-  "Caja = efectivo + inversiones a corto plazo; deuda = deuda financiera (sin arrendamientos). Intereses = gasto bruto (no netos de ingresos). Minoritarios de la SEC (atribuido a minoritarios, o beneficio total − el de la dominante); otros y arrendamientos van a 0 o sin dato: complétalos si importan.",
-  "Líneas sin datos en la SEC: da."
+  "Caja = efectivo + inversiones a corto plazo; deuda = deuda financiera (sin arrendamientos). Intereses = gasto bruto (no netos de ingresos). Minoritarios de la SEC (atribuido a minoritarios, o beneficio total − el de la dominante); otros y arrendamientos van a 0 o sin dato: complétalos si importan."
  ],
- "faltan": [
-  "da"
- ]
+ "faltan": []
 }
