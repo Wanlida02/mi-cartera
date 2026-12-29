@@ -17,7 +17,7 @@ const srv = http.createServer((q, r) => { const p = path.join(root, q.url.split(
   const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 390, height: 844 } }), pg = await ctx.newPage(), errs = [];
   pg.on('pageerror', e => errs.push(e.message)); await ctx.route(/api\.github\.com|accounts\.google\.com/, r => r.abort());
   await ctx.addInitScript(x => { if (!sessionStorage.getItem('t')) { localStorage.setItem('mi-cartera:datos:v1', x); sessionStorage.setItem('t', '1'); } }, DATOS);
-  const grupos = () => pg.$$eval('#vista details.vgrp', ds => ds.map(x => ({ g: x.dataset.vg, open: x.open, ks: [...x.querySelectorAll('[data-k]')].map(e => e.dataset.k + (e.closest('.row') && /pendiente/.test(e.closest('.row').textContent) ? '*' : '')) })));
+  const grupos = () => pg.$$eval('#vista details.vgrp', ds => ds.map(x => ({ g: x.dataset.vg, open: x.open, ks: [...x.querySelectorAll('[data-k]:not([data-enc])')].map(e => e.dataset.k + (e.closest('.row') && /pendiente/.test(e.closest('.row').textContent) ? '*' : '')) })));
   const de = (G, g) => (G.find(x => x.g === g) || { ks: [] });
   try {
     await pg.goto('http://localhost:' + srv.address().port + '/'); await pg.waitForTimeout(500);

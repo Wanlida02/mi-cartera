@@ -201,6 +201,7 @@
       '<div style="margin-top:10px"><div class="small" style="display:flex;justify-content:space-between"><span>Calidad (A, B, C' + (R.S.length ? ', S' : '') + ')</span><b>' + (R.calidad == null ? '—' : nf(R.calidad, 0) + ' %') + '</b></div>' + barH(cc, calif.filter(x => x.estado !== 'n').length) +
       '<div class="small" style="display:flex;justify-content:space-between;margin-top:8px"><span>Múltiplo (D1, D3)</span><b>' + (R.precioPct == null ? '—' : nf(R.precioPct, 0) + ' %') + '</b></div>' + barH(cd, cd.g + cd.y + cd.r) + '</div>' +
       '<p class="small mut" style="margin:8px 0 0">Precio: ' + px + '</p></div>' +
+      (U.encargoHtml ? '<div style="margin:10px 0">' + U.encargoHtml(sel) + '</div>' : '') +
       '<div class="tools"><button class="btn sm" data-c="editar">Editar datos</button><button class="btn sec sm" data-c="ficha">Datos desde la ficha</button><button class="btn sec sm" data-c="web">Buscar en internet</button><button class="btn sec sm" data-c="precio">Precio</button><button class="btn sec sm" data-c="ia">Pedir a una IA</button><button class="btn sec sm" data-c="verif">Datos verificados hoy</button></div>' +
       alertas(R, c, sel) +
       secH('F', 'Filtro de tu proyecto', 'Si las ventas a 5 años son negativas, se descarta directamente.', [R.filtro]) +
