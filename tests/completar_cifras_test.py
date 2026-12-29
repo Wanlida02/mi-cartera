@@ -203,6 +203,51 @@ Total assets{87}4,722,590{8}4,535,417
 r = c.leer("bal", c.Tabla(IN, 2023)); assert r.get("cierra") and r["dom"][0] == 1117507 and r[c.DLP][0] == 479063 and r[c.DCP][0] == 223528 and r[c.CAJA][0] == 595741, r
 t = c.Tabla("At 31 December 2024 and 2025 (euros thousands)\n   2025   2024\nTotal assets   2,314   2,308\nGoodwill   258,8   258,7", 2025); assert t.buscar("total assets")[0][3] == 2314   # manda la cabecera, no el título
 assert c.cortar("Net Cash Flows from Operating Activities   5,924   (7, 260)")[1] == ["5,924", "(7,260)"]
+BO = esp("""(Dollars in millions, except per share data)
+Years ended December 31,{79}2023{14}2022{14}2021
+Total revenues{86}77,794{12}66,608{12}62,286
+Loss from operations{83}(773){11}(3,519){10}(2,870)
+Interest and debt expense{76}(2,459){11}(2,561){10}(2,714)
+Loss before income taxes{77}(2,005){11}(5,022){10}(5,033)
+Income tax (expense)/benefit{75}(237){14}(31){14}743
+Net loss{93}(2,242){11}(5,053){10}(4,290)
+Less: net loss attributable to noncontrolling interest{50}(20){13}(118){14}(88)
+Net loss attributable to Boeing Shareholders{55}($2,222){10}($4,935){10}($4,202)
+Diluted loss per share{79}($3.67){11}($8.30){10}($7.15)""")
+r = c.leer("res", c.Tabla(BO, 2023)); assert r[c.NI][:2] == (-2222, -4935) and r[c.TAX][0] == 237 and r[c.BPA][0] == -3.67, r
+AZ = esp("""{103}2022{18}2023{17}2024
+{5}Total net sales{85}513,983{14}574,785{15}637,959
+Operating income{90}12,248{16}36,852{15}68,593
+Income (loss) before income taxes{74}(5,936){14}37,557{15}68,614
+Benefit (provision) for income taxes{72}3,217{15}(7,120){15}(9,265)
+Equity-method investment activity, net of tax{67}(3){17}(12){16}(101)
+Net income (loss){79}${10}(2,722){4}${9}30,425{5}${9}59,248
+Diluted earnings per share{70}${11}(0.27){4}${12}2.90{4}${12}5.53
+Weighted-average shares used in computation of earnings per share:
+{5}Diluted{94}10,189{16}10,492{15}10,721""")
+r = c.leer("res", c.Tabla(AZ, 2024)); assert r[c.NI][:2] == (59248, 30425) and r[c.BPA][0] == 5.53 and r[c.TAX][0] == 9265, r
+PE = esp("""{97}2024{18}2023{18}2022
+{5}Total revenue{81}681,263{15}710,004{15}695,208
+Operating income{83}174,253{15}150,446{15}129,637
+PRETAX INCOME{86}201,440{15}192,121{15}134,269
+Provision for income taxes{74}53,850{17}44,469{16}38,402
+NET INCOME{80}${8}147,590{7}${7}147,652{7}${9}95,867
+NET INCOME PER SHARE - DILUTED:{59}${12}2.19{6}${11}2.18{6}${12}1.39
+WEIGHTED AVERAGE SHARES OUTSTANDING:
+   Diluted{90}67,242{17}67,826{16}69,031""")
+r = c.leer("res", c.Tabla(PE, 2024)); assert r[c.BPA][0] == 2.19 and r[c.NI][0] == 147590, r
+MC = esp("""In millions, except per share data{81}December 31, 2024{18}2023
+Cash and equivalents{100}${10}1,085{5}${6}4,579
+Goodwill{123}3,145{12}3,040
+Total assets{108}${8}55,182{6}${5}56,147
+Short-term borrowings and current maturities of long-term debt{58}${14}—{5}${6}2,192
+{11}Total current liabilities{95}3,861{12}6,859
+Long-term debt{115}38,424{12}37,153
+Long-term lease liability{104}12,888{12}13,058
+{11}Total shareholders’ equity (deficit){83}(3,797){10}(4,707)
+Total liabilities and shareholders’ equity (deficit){68}${8}55,182{6}${5}56,147""")
+r = c.leer("bal", c.Tabla(MC, 2024)); assert r.get("cierra") and r[c.DLP][:2] == (38424, 37153) and r["pn"][0] == -3797 and r[c.CAJA][0] == 1085, r
+assert c.cortar("Cash and cash equivalents at end of period17,336  28,618")[1] == ["17,336", "28,618"]
 # cuentas en unidades, sin decir la unidad: se deduce del nº de acciones; si nada casa, no se escribe
 uni = lambda z: c.re.sub(r"(?<![\d.,])(\(?)(\d{1,3}(?:,\d{3})*)(\)?)(?=\s|$)", lambda m: m.group() if m.group(2) in ("2022", "2023", "2024", "2025", "30") or "," not in m.group(2) else m.group(1) + m.group(2) + ",000" + m.group(3), z.replace("£’000", "£"))
 LIB = {k: [v[0], uni(v[1]), v[2], v[3], v[4]] for k, v in LIB.items()}; (d / "Uno_datos.csv").unlink()

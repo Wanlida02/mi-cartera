@@ -53,6 +53,7 @@ def cortar(linea: str):
     """(etiqueta, [celdas numéricas del final]) de una línea en modo columnas."""
     ln = re.sub(r"(?<=[A-Za-z)] )(\d{1,2}[a-z]?)(\()", r"\1  \2", linea.rstrip())   # «Taxation 8(3,245)»: la nota va pegada al importe
     ln = re.sub(r"(\s\d{1,2})(\(\d)", r"\1  \2", ln)
+    ln = re.sub(r"(?<=[a-z])(\(?\d{1,3},\d{3})", r"  \1", ln)            # «end of period17,336»
     ln = re.sub(r"(\(\d{1,3}), (\d{3}\))", r"\1,\2", ln)            # «(7, 260)»: espacio suelto dentro del número
     partes, cel = re.split(r"\s{2,}", ln.strip()), []
     while len(partes) > 1 and (CELDA.fullmatch(partes[-1].strip()) or PCT.fullmatch(partes[-1].strip())):
@@ -124,6 +125,8 @@ class Tabla:
                     sec = {"o": "operating", "i": "investing", "f": "financing"}[m.group(1)[0].lower()] if m and not re.match(r"net", etq, re.I) else sec
                     b = re.match(r"(non-current|current|total)? ?(assets|liabilities|equity)\b", etq, re.I)
                     sec = b.group(0).lower() if b else sec
+                    if re.match(r"weighted.average|number of (ordinary )?shares|shares (outstanding|used)|average (number of )?shares", etq, re.I):
+                        sec = "acciones"
                 previa = etq if not c else ""
                 continue
             larga = (previa + " " + etq).strip() if previa and (etq[:1].islower() or previa.endswith((",", "/", "and", "of", "to"))) else etq
@@ -159,7 +162,7 @@ def unidad(txt: str):
 # ---------------------------------------------------------------- PDF
 CLAVES = {
     "res": [r"\b(revenue|turnover|net sales|sales)\b", r"operating (profit|income|result)|profit from operations|\bebit\b", r"taxation|income tax|tax (expense|charge)|\btax(es)?\b", r"(profit|loss|income|earnings).{0,40}(for the|before)|net (profit|income)"],
-    "bal": [r"total assets", r"cash and cash equivalent|cash at bank", r"(total|net).{0,30}(equity|liabilities)|net assets", r"payables"],
+    "bal": [r"total assets", r"cash and (cash )?equivalent|cash at bank", r"(total|net).{0,30}(equity|liabilities)|net assets", r"payables?|borrowings|debt"],
     "flu": [r"operating activities", r"investing activities", r"financing activities", r"cash and cash equivalents?"],
 }
 TITULO = {"res": r"(statement|account)s? of (total )?(comprehensive )?(income|profit|operations|earnings)|income statement|profit (and|or|&) loss",
@@ -190,8 +193,8 @@ def estados(llano: list[str], columnas, anio: int) -> dict:
     for tipo in ("res", "flu", "bal"):
         cand, elegida = [], None
         for i, t in enumerate(llano):
-            cab = t[:700]
-            if not re.search(TITULO[tipo], t, re.I):
+            plano = re.sub(r"\s+", " ", t); cab = plano[:700]          # el título puede venir partido en dos líneas
+            if not re.search(TITULO[tipo], plano, re.I):
                 continue
             if re.search(r"separate financial|individual (annual )?(accounts|financial)|(parent )?company (only|statement|balance|income|cash)|five.year|ten.year|pro.?forma", cab, re.I) and not re.search(r"consolidated", cab, re.I):
                 continue                                        # cuentas de la matriz sola o series históricas
@@ -252,15 +255,19 @@ def leer(tipo: str, t: Tabla) -> dict:
         una(EB, r"(group |total |statutory )?(operating (profit|\(?loss\)?|income|result)|profit from operations|(profit|result|income)[ /()a-z]{0,10} from (operating activities|operations)|ebit\b)", no=no)
         una(GF, r"(finance|financial|interest) (costs?|expenses?|payable)|interest expense", absol=True)
         rb = r"(group )?(net )?(profit|\(?loss\)?|income|earnings|result)[ /()a-z]{0,12} ?(before|on ordinary activities before) (provision for )?(income )?tax|pre-?tax (profit|income|earnings)"
-        rt = r"(total )?(provision for )?(income |corporation |corporate )?(tax|taxes|taxation)( |$|\()|tax (expense|charge|on)"
+        rt = r"(total )?((benefit |provision |\(provision\) |\(benefit\) )*(from |for ))?(income |corporation |corporate )?(tax|taxes|taxation)( |$|\()|tax (expense|charge|on)"
         bs, ts = t.buscar(rb, no=r"adjusted|underlying|interest"), t.buscar(rt, no=r"before|after|r&d|deferred|effect|relating|current tax")
         rs = [f for f in t.filas if f[3] is not None and f[4] is not None and re.search(r"profit|loss|income|result|earnings|owners|holders|shareholders|parent|^$", f[2] + f[8], re.I)]
         ds = [f for f in t.buscar(r".*discontinued", no=r"per share|continuing and") if f[3] or f[4]][:1]
-        ms = [f for f in t.filas if f[3] is not None and f[4] is not None and re.search(r"minorit|non-controlling|attributable to non-$", f[2], re.I)]
+        ms = [f for f in t.filas if f[3] is not None and f[4] is not None and re.search(r"minorit|non-?\s?controlling|attributable to non-$", f[2], re.I)]
         ig = lambda f, x: abs(f[3] - x[0]) <= 1.01 and abs(f[4] - x[1]) <= 1.01
         for b, x, s in ((b, x, s) for b in bs for x in ts for s in (1, -1)):
             tot = [b[3] - s * x[3], b[4] - s * x[4]]
             fila = next((f for f in rs if f is not b and ig(f, tot)), None)
+            for q in (t.buscar(r"(share of|equity.method|.*associates)") if not fila else ()):
+                y = [tot[0] + q[3], tot[1] + q[4]]; fila = next((f for f in rs if f is not b and ig(f, y)), None)
+                if fila:
+                    tot = y; break
             if not fila or not (x[3] or x[4]):
                 continue
             d[BAI], d[TAX] = (b[3], b[4], b[2]), (s * x[3], s * x[4], x[2])
@@ -273,13 +280,13 @@ def leer(tipo: str, t: Tabla) -> dict:
                 if g:
                     d[NI], d["dom"] = (g[3], g[4], g[2]), True; break
             break
-        for met, rx in ((BPA, r"(- ?)?(diluted|basic and diluted|(earnings|profit|loss|income).{0,40}(diluted))"), ("BPA básico", r"(- ?)?(basic|(earnings|profit|loss|income) per .{0,30}basic)")):
-            fs = [f for f in t.buscar(rx, no=r"adjusted|underlying|headline|weighted|number") if f[5] is not None and 0 < abs(f[5]) < 5000]
+        for met, rx in ((BPA, r"(- ?)?(diluted|basic and diluted|(net )?(earnings|profit|loss|income).{0,40}(diluted))"), ("BPA básico", r"(- ?)?(basic|(net )?(earnings|profit|loss|income) per .{0,30}basic|earnings per (ordinary )?share( \(.{1,12}\))?$)")):
+            fs = [f for f in t.buscar(rx, no=r"adjusted|underlying|headline|weighted|number") if f[5] is not None and 0 < abs(f[5]) < 5000 and f[0] != "acciones"]
             if fs:
                 f = fs[0]
                 pen = re.search(r"\(?(pence|cents)\)?|\(p\)|\(c\)", t.txt, re.I) and not re.search(r"p|c", f[7], re.I)
                 d[met] = (f[5] / 100, f[6] / 100, f[2]) if pen else (f[5], f[6], f[2])
-        suma(DA, r"(depreciation|amortisation|amortization)", no=r"before")
+        suma(DA, r"(allocations? to |provisions? for )?(depreciation|amorti[sz]ation)", no=r"before|lease liabilit")
         una(SBC, r"(share|equity|stock)[- ]based (payment|compensation)", no=r"before", absol=True)
     elif tipo == "bal":
         una(AT, r"total assets$|assets, total$")
@@ -291,16 +298,18 @@ def leer(tipo: str, t: Tabla) -> dict:
         cor = ("current liabilities",)
         act = {"assets", "non-current assets", "current assets", "total assets"}
         deu = [f for f in t.buscar(rd, {f[0] for f in t.filas} - act, nl) if (f[3] or f[4])]
-        corto = lambda f: bool(re.match(r"current|short", f[2], re.I)) or f[0] in cor and not re.match(r"non-current|long", f[2], re.I)
+        corto = lambda f: bool(re.search(r"(?<!non-)(?<!non )\bcurrent (?!maturities|portion)|\bshort.term", f[2], re.I)) or f[0] in cor and not re.search(r"non-?current|long.term", f[2], re.I)
+        if any(re.search(r"other .*financial liabilities", f[2], re.I) for f in deu):
+            d["amplia"] = True
         for met, si in ((DCP, True), (DLP, False)):
             fs = [f for f in deu if corto(f) == si]
             if fs:
                 d[met] = (abs(sum(f[3] for f in fs)), abs(sum(f[4] for f in fs)), " + ".join(f[2][:60] for f in fs))
         una("pas", r"(total )?liabilities$")
         una("dom", r"(total )?(equity|shareholders' (equity|funds)|capital and reserves) attributable to|(total )?shareholders' (equity|funds)|equity attributable")
-        una("nci", r"(non-controlling|minority) interests?")
-        una("pn", r"(total equity|net assets|total (shareholders'|stockholders') equity|equity)$")
-        una("pyp", r"total (equity and liabilities|liabilities and (shareholders' |stockholders' )?equity|equity & liabilities)")
+        una("nci", r"(non-?controlling|minority) interests?")
+        una("pn", r"(total equity|net assets|total (shareholders'|stockholders') equity|equity)( \(deficit\))?$")
+        una("pyp", r"total (equity and liabilities|liabilities and (total )?(shareholders' |stockholders' )?equity|equity & liabilities)")
         at, ps, pt, dm = d.get(AT), d.get("pas"), d.get("pn"), d.get("dom")
         if at and ps and not pt:
             pt = (at[0] - ps[0], at[1] - ps[1], "activo total − pasivo total")
@@ -317,10 +326,10 @@ def leer(tipo: str, t: Tabla) -> dict:
         una("ini", r"cash.{0,55}(beginning|start) of|cash and cash equivalents.{0,25}(opening|1 )|opening cash|cash.*brought forward")
         una("fin", r"cash.{0,55}end of|cash and cash equivalents.{0,25}(closing|31 |30 )|closing cash|cash.*carried forward")
         suma("fx", r"(effects?|impact|net|exchange|foreign|currency|translation).{0,40}(exchange|currency|difference)", sec=None, absol=False, no=r"net cash.*activities")
-        suma(DA, r"(depreciation|amortisation|amortization)", op)
+        suma(DA, r"(allocations? to |provisions? for )?(depreciation|amorti[sz]ation)", op, no=r"lease liabilit|debt|financing")
         una(SBC, r"(share|equity|stock)[- ]based (payment|compensation)|share option", op, absol=True)
         suma(CX, r"(net )?(increases? in (in)?tangible|increases? in (property|fixed)|(payments?|cash paid) (to acquire|for|on)|purchases? of|acquisitions? of|additions? to|investments? in|expenditure on|capital expenditure|capitali[sz]ed|capitali[sz]ation|development (costs|expenditure)|software)", inv,
-             r"proceeds|disposal|subsidiar|business|associate|joint|financial assets|securities|deposits|shares|net of cash|contingent|investment propert")
+             r"proceeds|disposal|equity|subsidiar|business|associate|joint|financial assets|securities|deposits|shares|net of cash|contingent|investment propert")
         suma(DIV, r"(equity |interim |final |ordinary )*dividends? (paid|to )|payments? of dividends?|dividends?$", fi, r"non-controlling|minority|received")
         una("neto", r"(net )?\(?(increase|decrease|change)[ /()a-z]{0,24} in cash")
         x = [d.get(k) for k in (FCO, "cfi", "cff")]
@@ -361,14 +370,16 @@ def informe(ruta: Path, anio: int, log=print) -> dict | None:
         ctx = todo[max(0, m.start() - 400):m.end() + 200]
         entero = len(re.sub(r"\D", "", m.group())) >= 7        # 99.732.071; si va en miles o millones, tiene que decir que es un número de acciones
         if re.search(r"share|stock", ctx, re.I) and (entero or re.search(r"weighted|number of", ctx, re.I) and not re.match(r"\s?[pc%]", todo[m.end():m.end() + 2])):
-            accs.add(m.group())
+            accs.add((m.group(), bool(re.search(r"weighted|number of|average", ctx, re.I))))
     dec = max(2, len((re.search(r"\.(\d+)", f"{bp:.6f}".rstrip("0")) or [0, ""])[1])) if bp else 2
 
+    declarada = es["res"].escala is not None                    # acciones en miles («15,004,697»): solo si la cuenta dice su unidad; si no, sería ambiguo
+
     def casa(e):                                                # beneficio / nº de acciones = BPA
-        for z in accs:
+        for z, media in accs:
             x = a_numero(z)
             for f in (1e-6, 1e-3, 1.0):
-                if x and (f == 1e-6) == (x >= 1e6) and (f == 1.0) == ("." in z and x < 1e4) and x * f > 0.5 and abs(ni * e / (x * f) - bp) <= 0.51 * 10 ** -dec and abs(bp) >= 2 * 10 ** -dec:
+                if x and (f != 1e-6 or x >= 1e6) and (f != 1e-3 or x < 1e6 or media and declarada) and (f == 1.0) == ("." in z and x < 1e4) and x * f > 0.5 and abs(ni * e / (x * f) - bp) <= 0.51 * 10 ** -dec and abs(bp) >= 2 * 10 ** -dec:
                     return True
         return False
     acc_ok = bool(bp) and (casa(esc) if esc else False)
@@ -388,7 +399,9 @@ def informe(ruta: Path, anio: int, log=print) -> dict | None:
         if k not in es:
             log(f"  {ruta.name}: no hay {'balance' if k == 'bal' else 'estado de flujos'} que cuadre; quedan vacías sus cifras")
     pag = {k: t.pag for k, t in es.items()}
-    v, buenas = {}, set()
+    v, buenas, dudas = {}, set(), {}
+    if B.get("amplia"):
+        dudas = {m: "incluye otros pasivos financieros" for m in (DCP, DLP)}
 
     def pon(met, x, de):
         if x is not None and met not in v:
@@ -430,7 +443,9 @@ def informe(ruta: Path, anio: int, log=print) -> dict | None:
             if sin_deuda:
                 v[DCP] = v[DLP] = cero("sin deuda en el balance ni en los flujos"); buenas |= {DCP, DLP}
         else:
-            v.setdefault(DCP, cero("no figura")); v.setdefault(DLP, cero("no figura"))
+            for m in (DCP, DLP):
+                if m not in v:
+                    v[m] = cero("no figura"); dudas[m] = "el balance no la separa: puede estar en otra partida o en las notas"
         if ARR not in v and not re.search(r"lease", norm(es["bal"].txt), re.I) and not re.search(r"lease liabilit", todo, re.I):
             v[ARR] = cero("no figura"); buenas.add(ARR)
         if FC not in v and not re.search(r"goodwill[^\n]{0,60}\d,\d{3}", todo, re.I):
@@ -449,7 +464,7 @@ def informe(ruta: Path, anio: int, log=print) -> dict | None:
     m = re.search(r"(?:year|months|weeks) ended (\d{1,2}) (" + "|".join(MESES) + r") " + str(anio), todo, re.I)
     webs = re.findall(r"(?:https?://)?(www\.[a-z0-9\-]+(?:\.[a-z]{2,}){1,2})", todo.lower())
     cruce = {m for m, x in v.items() for k in ("bal", "flu") if k in es and not es[k].cruza and x[3] == pag[k] and m not in (V, EB, GF, NI, BAI, TAX, BPA)}
-    return {"acc_ok": acc_ok, "sin_cruce": cruce, "divisa": div, "v": v, "suma": buenas, "propia": propia, "cierre": (MESES.index(m.group(2).lower()) + 1) if m else None, "webs": webs}
+    return {"acc_ok": acc_ok, "dudas": dudas, "sin_cruce": cruce, "divisa": div, "v": v, "suma": buenas, "propia": propia, "cierre": (MESES.index(m.group(2).lower()) + 1) if m else None, "webs": webs}
 
 
 # ---------------------------------------------------------------- varios informes → serie
@@ -495,7 +510,7 @@ def serie(infs: dict[int, dict]) -> tuple[dict, dict, dict]:
                     aj = "incluye dinero de clientes: ese informe no da la cifra sin él"
             if m in infs.get(y, infs.get(y + 1, {})).get("sin_cruce", ()):
                 por = "; ".join(z for z in (por, "no se ha podido cruzar con los otros estados del informe") if z)
-            por = "; ".join(z for z in (aj, por) if z) or None
+            por = "; ".join(z for z in (aj, por, infs.get(y, infs.get(y + 1, {})).get("dudas", {}).get(m)) if z) or None
             val.setdefault(m, {})[y] = v0
             if por:
                 ast.setdefault(m, {})[y] = por
