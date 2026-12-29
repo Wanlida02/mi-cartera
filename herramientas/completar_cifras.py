@@ -6,8 +6,9 @@ completar_cifras.py — Saca de los PDF de una empresa las cifras que ninguna fu
   · Si falta el último informe, lo busca en la web de la propia empresa (la dirección sale de sus PDF).
 
 Cómo se contrasta cada cifra (las que no pasan ningún control llevan asterisco y su explicación)
-  1) Cada informe trae su ejercicio y el anterior: la cifra debe repetirse en el informe del año contiguo.
-  2) Las cuentas tienen que sumar: BAI − impuestos = beneficio, activo = pasivo + patrimonio, flujos = variación de caja…
+  1) Cada estado tiene que cuadrar entero (BAI − impuestos = beneficio, activo = pasivo + patrimonio, flujos = variación de caja).
+     Si no cuadra, no se usa ninguna de sus cifras: es la señal de que se ha leído la página, la columna o la unidad equivocada.
+  2) Cada informe trae su ejercicio y el anterior: la cifra debe repetirse en el informe del año contiguo.
   Si dos informes discrepan se usa el valor más conservador, con asterisco.
 
 Uso:  python completar_cifras.py "Fonix Mobile" [--simular] [--sin-web] [--comparar]
@@ -16,7 +17,7 @@ Requisitos: pip install pypdf
 """
 from __future__ import annotations
 
-import argparse, csv, datetime as dt, html, re, shutil, sys, unicodedata, urllib.parse, urllib.request, urllib.robotparser
+import argparse, csv, datetime as dt, html, os, re, shutil, sys, tempfile, unicodedata, urllib.error, urllib.parse, urllib.request, urllib.robotparser
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -36,6 +37,7 @@ PRUDENTE_ALTO = {GF, TAX, CX, DCP, DLP, ARR, ACC, SBC, DA}          # en estas, 
 norm = lambda s: re.sub(r"[’‘ʹˊ`´]", "'", re.sub(r"[‐‑‒–—−]", "-", unicodedata.normalize("NFKC", s or "")))
 NUM = r"\(?-?\s?[£€$]?\(?\d{1,3}(?:[ .,]\d{3})+(?:[.,]\d+)?\)?|\(?-?[£€$]?\(?\d+(?:[.,]\d+)?\)?"
 CELDA = re.compile(rf"(?:{NUM})\s?(?:p|c|pence|cents)?|-|nil", re.I)
+PCT = re.compile(r"[(-]?-?\d+(?:[.,]\d+)?\s?%\)?|[£€$]|\(\*\)")                # columnas de porcentajes y símbolos sueltos: no cuentan
 
 
 def valor(tok: str, bpa=False):
@@ -52,13 +54,35 @@ def cortar(linea: str):
     ln = re.sub(r"(?<=[A-Za-z)] )(\d{1,2}[a-z]?)(\()", r"\1  \2", linea.rstrip())   # «Taxation 8(3,245)»: la nota va pegada al importe
     ln = re.sub(r"(\s\d{1,2})(\(\d)", r"\1  \2", ln)
     partes, cel = re.split(r"\s{2,}", ln.strip()), []
-    while len(partes) > 1 and CELDA.fullmatch(partes[-1].strip()):
-        cel.insert(0, partes.pop().strip())
-    etq = " ".join(partes)
-    toks = etq.split(" ")                                       # importes separados por un solo espacio
-    while len(toks) > 1 and CELDA.fullmatch(toks[-1]) and not (cel and re.fullmatch(r"-|\d{4}", toks[-1])):
-        cel.insert(0, toks.pop())
-    return re.sub(r"^[-•*]\s*", "", " ".join(toks)).strip(), cel
+    while len(partes) > 1 and (CELDA.fullmatch(partes[-1].strip()) or PCT.fullmatch(partes[-1].strip())):
+        x = partes.pop().strip()
+        if not PCT.fullmatch(x):
+            cel.insert(0, x)
+    toks = " ".join(partes).split(" ")                          # importes separados por un solo espacio
+    while len(toks) > 1 and (CELDA.fullmatch(toks[-1]) or PCT.fullmatch(toks[-1])) and not (cel and re.fullmatch(r"-|\d{4}", toks[-1])):
+        x = toks.pop()
+        if not PCT.fullmatch(x):
+            cel.insert(0, x)
+    sinnota = lambda z: re.sub(r"(?:[\s,]+\d{1,2}(?:\.\d)?)+$", "", re.sub(r"^[-•*]\s*", "", z)).strip()
+    return sinnota(" ".join(toks)), cel, sinnota(partes[-1]) if len(partes) > 1 else ""
+
+
+def en_dos(texto: str) -> str:
+    """Página con dos cuadros en paralelo (activo | pasivo): se corta por el hueco del medio y se pone uno debajo del otro."""
+    ls = [norm(x) for x in texto.splitlines()]
+    mejor = None
+    for x in ls:
+        ys = list(re.finditer(r"(?<!\d)20\d\d(?!\d)", x))
+        if len(ys) == 4 and [y.group() for y in ys[:2]] == [y.group() for y in ys[2:]] and ys[0].group() != ys[1].group():
+            resto = len(re.sub(r"\s|20\d\d", "", x))
+            if mejor is None or resto < mejor[0]:
+                mejor = (resto, ys[1].end(), ys[2].start())
+    if not mejor:
+        return texto
+    _, a, b = mejor
+    cruce = {x: sum(len(l) > x and l[x] != " " for l in ls) + sum(len(l) > x - 1 and l[x - 1] != " " for l in ls) for x in range(a, b + 1)}
+    corte = min(cruce, key=lambda x: (cruce[x], x))
+    return "\n".join([l[:corte] for l in ls] + [l[corte:] for l in ls])
 
 
 class Tabla:
@@ -66,10 +90,10 @@ class Tabla:
 
     def __init__(self, texto: str, anio: int):
         self.txt, self.filas, self.divisa, self.escala = texto, [], None, None
-        ls = [norm(x) for x in texto.splitlines()]
+        ls = [norm(x) for x in en_dos(texto).splitlines()]
         brutas = [cortar(x) for x in ls if x.strip()]
         cuenta = {}
-        for _, c in brutas:
+        for _, c, _ in brutas:
             if len(c) >= 2 and any(len(re.sub(r"\D", "", x)) > 2 for x in c):
                 cuenta[len(c)] = cuenta.get(len(c), 0) + 1
         orden = [re.findall(r"(?<!\d)20\d\d(?!\d)", x) for x in ls]
@@ -89,7 +113,7 @@ class Tabla:
         ia, ip = distintos.index(str(anio)), distintos.index(str(anio - 1))
         ca, cp = ia * k + k - 1, ip * k + k - 1
         sec, previa = "", ""
-        for etq, c in brutas:
+        for etq, c, corta in brutas:
             if len(c) == n + 1 and re.fullmatch(r"\d{1,2}(?:\.\d)?", c[0]):
                 c = c[1:]
             if len(c) != n:
@@ -101,37 +125,42 @@ class Tabla:
                 previa = etq if not c else ""
                 continue
             larga = (previa + " " + etq).strip() if previa and (etq[:1].islower() or previa.endswith((",", "/", "and", "of", "to"))) else etq
-            self.filas.append((sec, etq, larga, valor(c[ca]), valor(c[cp]), valor(c[ca], True), valor(c[cp], True), c[ca]))
+            self.filas.append((sec, etq, larga, valor(c[ca]), valor(c[cp]), valor(c[ca], True), valor(c[cp], True), c[ca], corta or etq))
             previa = ""
 
     def buscar(self, patron, sec=None, no=None):
         rx, rn = re.compile(patron, re.I), re.compile(no, re.I) if no else None
-        return [f for f in self.filas if (rx.match(f[1]) or rx.match(f[2])) and not (rn and rn.search(f[2])) and (sec is None or f[0] in sec) and f[3] is not None and f[4] is not None]
+        return [f for f in self.filas if (rx.match(f[1]) or rx.match(f[2]) or rx.match(f[8])) and not (rn and rn.search(f[2] if rx.match(f[1]) or rx.match(f[2]) else f[8])) and (sec is None or f[0] in sec) and f[3] is not None and f[4] is not None]
+
+
+MON = {"£": "GBP", "€": "EUR", "$": "USD", "us$": "USD", "a$": "AUD", "c$": "CAD", "euro": "EUR", "euros": "EUR", "pounds": "GBP", "sterling": "GBP", "dollars": "USD", "us dollars": "USD", "u.s. dollars": "USD"}
+M_ = r"US\$|A\$|C\$|[£€$]|U\.?S\.? dollars|(?<![a-z])(?:GBP|EUR|USD|CHF|SEK|NOK|DKK|PLN|AUD|CAD)|(?<![a-z])euros?|(?<![a-z])(?:pounds|dollars)"
+E_ = r"'?000s?(?!\d)|k(?![a-z])|mn?(?![a-z])|millions?|thousands?"
 
 
 def unidad(txt: str):
-    """(divisa, factor a millones) según lo que declara la página."""
+    """(divisa, factor a millones) según lo que declara la página; la divisa puede ser None si solo dice «in millions»."""
     t = norm(txt)
-    sim = {"£": "GBP", "€": "EUR", "$": "USD", "us$": "USD", "a$": "AUD", "c$": "CAD"}
-    m = re.search(r"(US\$|A\$|C\$|[£€$]|\b(?:GBP|EUR|USD|CHF|SEK|NOK|DKK|PLN|AUD|CAD)\b)\s?('?000s?\b|k\b|m\b|mn\b|millions?\b|thousands?\b|in thousands|in millions)", t, re.I)
-    if not m:
-        m = re.search(r"\b(?:in )?(thousands|millions) of (US\$|[£€$]|euros?|GBP|EUR|USD|CHF|SEK|NOK|DKK|PLN)", t, re.I)
-        if not m:
-            return None, None
-        d, e = m.group(2), m.group(1)
-    else:
-        d, e = m.group(1), m.group(2)
-    d = sim.get(d.lower(), "EUR" if d.lower().startswith("euro") else d.upper())
-    return d, 1.0 if re.search(r"m", e, re.I) and "thou" not in e.lower() else 1e-3
+    esc = lambda e: 1.0 if re.match(r"m", e, re.I) else 1e-3
+    div = lambda d: MON.get(d.lower(), d.upper())
+    for rx, d, e in ((rf"({M_})\s?(?:in )?({E_})", 1, 2), (rf"({E_})\s(?:of )?({M_})", 2, 1), (r"(?<![a-z])(m|k|t)(SEK|NOK|DKK|EUR|CHF|USD)", 2, 1)):
+        m = re.search(rx, t, re.I)
+        if m:
+            return div(m.group(d)), 1e-3 if m.group(e).lower() == "t" else esc(m.group(e))
+    m = re.search(r"\(?(?:amounts )?in (millions|thousands)", t, re.I)
+    if m:
+        return ("USD" if "$" in t else None), esc(m.group(1))
+    m = re.search(r"\((?:amounts )?in (euros?|pounds|dollars|£|€)\)", t, re.I)
+    return (div(m.group(1)), 1e-6) if m else (None, None)
 
 
 # ---------------------------------------------------------------- PDF
 CLAVES = {
-    "res": [r"\b(revenue|turnover|net sales|sales)\b", r"operating (profit|income|result)|profit from operations|\bebit\b", r"taxation|income tax|tax (expense|charge)", r"(profit|loss|income|earnings).{0,40}(for the|before)|net (profit|income)"],
+    "res": [r"\b(revenue|turnover|net sales|sales)\b", r"operating (profit|income|result)|profit from operations|\bebit\b", r"taxation|income tax|tax (expense|charge)|\btax(es)?\b", r"(profit|loss|income|earnings).{0,40}(for the|before)|net (profit|income)"],
     "bal": [r"total assets", r"cash and cash equivalent|cash at bank", r"(total|net).{0,30}(equity|liabilities)|net assets", r"payables"],
     "flu": [r"operating activities", r"investing activities", r"financing activities", r"cash and cash equivalents?"],
 }
-TITULO = {"res": r"(statement|account)s? of (total )?(comprehensive )?(income|profit)|income statement|profit (and|or|&) loss",
+TITULO = {"res": r"(statement|account)s? of (total )?(comprehensive )?(income|profit|operations|earnings)|income statement|profit (and|or|&) loss",
           "bal": r"statements? of financial position|balance sheet", "flu": r"statements? of cash ?flows?|cash ?flow statement"}
 
 
@@ -162,10 +191,12 @@ def estados(llano: list[str], columnas, anio: int) -> dict:
             cab = t[:700]
             tit = bool(re.search(TITULO[tipo], cab, re.I))
             if pts >= 3 and str(anio) in t and str(anio - 1) in t and len(re.findall(r"\d[\d,.]{2,}", t)) >= 16:
-                malo = bool(re.search(r"underlying cash|parent company|company (statement|balance|income)|five.year|auditor'?s' report", cab, re.I)) and not re.search(r"consolidated|group", cab, re.I)
+                if re.search(r"separate financial|individual (annual )?(accounts|financial)|(parent )?company (only|statement|balance|income|cash)|five.year|ten.year", cab, re.I) and not re.search(r"consolidated", cab, re.I):
+                    continue                                    # cuentas de la matriz sola o series históricas
+                malo = bool(re.search(r"underlying (free )?cash|parent company", cab, re.I))
                 cand.append((-(pts + 3 * tit + 2 * bool(re.search(r"consolidated|group", cab, re.I)) - 4 * malo), i))
         mejor = None
-        for _, i in sorted(cand)[:4]:
+        for _, i in sorted(cand)[:6]:
             for extra in ((), (i + 1,)):                       # el estado puede seguir en la página siguiente
                 if extra and i + 1 >= len(llano):
                     continue
@@ -173,12 +204,16 @@ def estados(llano: list[str], columnas, anio: int) -> dict:
                 if not tb.ok:
                     continue
                 d = leer(tipo, tb)
-                pts = len(d) + (0 if extra else 0.5)
+                pts = len(d) + (0 if extra else 0.5) + (100 if d.get("cierra") else 0)
                 if mejor is None or pts > mejor[0]:
                     tb.pag, tb.d = i + 1, d
                     tb.divisa, tb.escala = unidad(tb.txt)
                     mejor = (pts, tb)
-        if mejor:
+                if d.get("cierra"):
+                    break
+            if mejor and mejor[1].d.get("cierra"):
+                break                                           # el primero que cuadra (el consolidado va antes que el de la matriz)
+        if mejor and mejor[1].d.get("cierra"):
             out[tipo] = mejor[1]
     return out
 
@@ -201,13 +236,30 @@ def leer(tipo: str, t: Tabla) -> dict:
     if tipo == "res":
         no = r"adjusted|underlying|before (exceptional|interest)|cost of|deferred|other"
         una(V, r"(total |group |net )*(revenues?|turnover|sales)( from .*)?$", no=r"cost of|adjusted|underlying")
-        una(EB, r"(group |total |statutory )?(operating (profit|\(?loss\)?|income|result)|profit from operations|(profit|result) from operating activities|ebit\b)", no=no)
+        una(EB, r"(group |total |statutory )?(operating (profit|\(?loss\)?|income|result)|profit from operations|(profit|result|income)[ /()a-z]{0,10} from (operating activities|operations)|ebit\b)", no=no)
         una(GF, r"(finance|financial|interest) (costs?|expenses?|payable)|interest expense", absol=True)
-        una(BAI, r"(group )?(profit|\(?loss\)?|income|earnings|result)[ /()a-z]{0,12} (before|on ordinary activities before) (income )?tax", no=r"adjusted|underlying|interest")
-        una(TAX, r"(total )?(income )?(tax|taxation)( |$|\()|(corporation|income) tax|tax (expense|charge|on)", no=r"before|after|credit.*r&d|r&d|deferred")
-        una("nci", r"(attributable to )?(the )?(non-controlling|minority) interests?")
-        una("dom", r"(profit |attributable |- )*(attributable )?(to )?(the )?(owners|equity holders|equity shareholders|shareholders|ordinary shareholders)( of .*)?$", no=r"adjusted|per share|dividend")
-        una("res", r"(total )?(comprehensive )?(net )?(profit|\(?loss\)?|income|result|earnings)[ /()a-z]{0,14}(for the (financial )?(year|period)|after tax(ation)?)|net (profit|income|result|earnings)$|retained profit for", no=r"before|other comprehensive|adjusted|per share|continuing|discontinued")
+        rb = r"(group )?(net )?(profit|\(?loss\)?|income|earnings|result)[ /()a-z]{0,12} ?(before|on ordinary activities before) (provision for )?(income )?tax"
+        rt = r"(total )?(provision for )?(income |corporation |corporate )?(tax|taxes|taxation)( |$|\()|tax (expense|charge|on)"
+        bs, ts = t.buscar(rb, no=r"adjusted|underlying|interest"), t.buscar(rt, no=r"before|after|r&d|deferred|effect|relating|current tax")
+        rs = [f for f in t.filas if f[3] is not None and f[4] is not None and re.search(r"profit|loss|income|result|earnings|owners|holders|shareholders|parent|^$", f[2] + f[8], re.I)]
+        ds = [f for f in t.buscar(r".*discontinued", no=r"per share|continuing and") if f[3] or f[4]][:1]
+        ms = [f for f in t.filas if f[3] is not None and f[4] is not None and re.search(r"minorit|non-controlling", f[2], re.I)]
+        ig = lambda f, x: abs(f[3] - x[0]) <= 1.01 and abs(f[4] - x[1]) <= 1.01
+        for b, x, s in ((b, x, s) for b in bs for x in ts for s in (1, -1)):
+            tot = [b[3] - s * x[3], b[4] - s * x[4]]
+            fila = next((f for f in rs if f is not b and ig(f, tot)), None)
+            if not fila or not (x[3] or x[4]):
+                continue
+            d[BAI], d[TAX] = (b[3], b[4], b[2]), (s * x[3], s * x[4], x[2])
+            if ds:
+                y = [tot[0] + ds[0][3], tot[1] + ds[0][4]]; g = next((f for f in rs if ig(f, y)), None)
+                tot, fila = (y, g) if g else (tot, fila)
+            d[NI], d["cierra"] = (fila[3], fila[4], fila[2]), True
+            for m in ms:                                        # parte de los minoritarios: el beneficio que vale es el de la matriz
+                g = next((f for z in (1, -1) for f in rs if f is not m and (m[3] or m[4]) and ig(f, (tot[0] - z * m[3], tot[1] - z * m[4])) and not ig(f, tot)), None)
+                if g:
+                    d[NI], d["dom"] = (g[3], g[4], g[2]), True; break
+            break
         for met, rx in ((BPA, r"(- ?)?(diluted|basic and diluted|(earnings|profit|loss|income).{0,40}(diluted))"), ("BPA básico", r"(- ?)?(basic|(earnings|profit|loss|income) per .{0,30}basic)")):
             fs = [f for f in t.buscar(rx, no=r"adjusted|underlying|headline|weighted|number") if f[5] is not None and 0 < abs(f[5]) < 5000]
             if fs:
@@ -217,24 +269,32 @@ def leer(tipo: str, t: Tabla) -> dict:
         suma(DA, r"(depreciation|amortisation|amortization)", no=r"before")
         una(SBC, r"(share|equity|stock)[- ]based (payment|compensation)", no=r"before", absol=True)
     elif tipo == "bal":
-        una(AT, r"total assets$")
+        una(AT, r"total assets$|assets, total$")
         una(CAJA, r"cash( and (short.term deposits|cash equivalents?|bank balances?)| at bank)?")
         una(FC, r"goodwill")
         suma(ARR, r"(obligations under )?(current |non-current )?(lease|finance lease)s?( liabilit| oblig|$)|obligations under .*lease|lease liabilities")
-        rd = r"((current|non-current|short.term|long.term|interest.bearing|bank|other|secured|unsecured) )*(borrowings?|loans?|bank (loans?|overdrafts?)|overdrafts?|debt|bonds?|loan notes|notes payable)( and .*)?"
+        rd = r"((current|non-current|short.term|long.term|interest.bearing|bank|other|secured|unsecured) )*(borrowings?|loans?|bank (loans?|overdrafts?)|overdrafts?|debt|due to banks|financial liabilities|commercial paper|term debt|bonds?|loan notes|notes payable)( and .*)?"
         nl = r"receivable|to (associates|joint)|lease"
         cor = ("current liabilities",)
-        suma(DCP, rd, cor, nl); suma(DLP, rd, ("non-current liabilities", "liabilities", "total liabilities"), nl)
+        act = {"assets", "non-current assets", "current assets", "total assets"}
+        suma(DCP, rd, cor, nl); suma(DLP, rd, {f[0] for f in t.filas} - act - set(cor), nl)
         una("pas", r"total liabilities$")
         una("dom", r"(total )?(equity|shareholders' (equity|funds)|capital and reserves) attributable to|(total )?shareholders' (equity|funds)|equity attributable")
         una("nci", r"(non-controlling|minority) interests?")
-        una("pn", r"(total equity|net assets)$")
-        una("pyp", r"total (equity and liabilities|liabilities and equity)")
+        una("pn", r"(total equity|net assets|total (shareholders'|stockholders') equity)$")
+        una("pyp", r"total (equity and liabilities|liabilities and (shareholders' |stockholders' )?equity|equity & liabilities)")
+        at, ps, pt, dm = d.get(AT), d.get("pas"), d.get("pn"), d.get("dom")
+        if at and ps and not pt:
+            pt = (at[0] - ps[0], at[1] - ps[1], "activo total − pasivo total")
+            if any(f[3] is not None and abs(f[3] - pt[0]) <= 1.01 for f in t.filas) or re.search(re.escape(f"{pt[0]:,.0f}"), norm(t.txt)):
+                d["pn"] = pt; d["cierra"] = True
+        elif at and (ps and all(cuadra(ps[i] + pt[i], at[i], 0) for i in (0, 1)) or d.get("pyp") and all(cuadra(d["pyp"][i], at[i], 0) for i in (0, 1))):
+            d["cierra"] = True
     else:
         op, fi, inv = ("operating",), ("financing",), ("investing",)
-        una(FCO, r"net cash.{0,40}operating activities|net cash.{0,30}operations|cash flows? from operating activities|net cash (in|out)flow from operating", ultima=True)
-        una("cfi", r"net cash.{0,40}investing activities", ultima=True)
-        una("cff", r"net cash.{0,40}financing activities", ultima=True)
+        una(FCO, r"net cash.{0,40}operating activities|net cash.{0,30}operations|cash flows? from operating activities|net cash (in|out)flow from operating|cash generated by operating activities", ultima=True)
+        una("cfi", r"(net )?cash.{0,40}investing activities", ultima=True)
+        una("cff", r"(net )?cash.{0,40}financing activities", ultima=True)
         una("ini", r"cash and cash equivalents.{0,25}(beginning|start|opening|1 )|opening cash|cash.*brought forward")
         una("fin", r"cash and cash equivalents.{0,25}(end|closing|31 |30 )|closing cash|cash.*carried forward")
         suma("fx", r"(effects?|impact|net|exchange|foreign).{0,40}(exchange|currency)", sec=None, absol=False, no=r"net cash.*activities")
@@ -243,12 +303,22 @@ def leer(tipo: str, t: Tabla) -> dict:
         suma(CX, r"(net )?((payments?|cash paid) (to acquire|for|on)|purchases? of|acquisitions? of|additions? to|investments? in|expenditure on|capital expenditure|capitali[sz]ed|capitali[sz]ation|development (costs|expenditure)|software)", inv,
              r"proceeds|disposal|subsidiar|business|associate|joint|financial assets|securities|deposits|shares|net of cash|contingent|investment propert")
         suma(DIV, r"(equity |interim |final |ordinary )*dividends? (paid|to )|payments? of dividends?|dividends?$", fi, r"non-controlling|minority|received")
+        una("neto", r"(net )?\(?(increase|decrease|change)[ /()a-z]{0,24} in cash")
+        x = [d.get(k) for k in (FCO, "cfi", "cff")]
+        if all(x):
+            for i in (0, 1):
+                tot, fx = sum(z[i] for z in x), (d.get("fx") or (0, 0))[i]
+                obj = ([d["neto"][i]] if d.get("neto") else []) + ([d["fin"][i] - d["ini"][i]] if d.get("fin") and d.get("ini") else [])
+                if not any(cuadra(tot + e, o, 0) for o in obj for e in (0, fx)):
+                    break
+            else:
+                d["cierra"] = True
         suma(REC, r"(purchase|repurchase|buy.?back|acquisition)s? of (own|treasury|ordinary|company)? ?(shares|share capital)|share (buy.?back|repurchase)|own shares (purchased|acquired)", fi)
     return d
 
 
 def cuadra(a, b, tol=0.005):
-    return a is not None and b is not None and abs(a - b) <= max(2.01, tol * abs(b))
+    return a is not None and b is not None and abs(a - b) <= max(1.51, tol * abs(b))
 
 
 def informe(ruta: Path, anio: int, log=print) -> dict | None:
@@ -258,52 +328,47 @@ def informe(ruta: Path, anio: int, log=print) -> dict | None:
         log(f"  {ruta.name}: es una imagen sin texto; no se puede leer"); return None
     es = estados(llano, col, anio)
     if "res" not in es:
-        log(f"  {ruta.name}: no encuentro la cuenta de resultados"); return None
+        log(f"  {ruta.name}: no encuentro una cuenta de resultados que cuadre"); return None
     todo = "\n".join(llano)
-    div, esc = next(((t.divisa, t.escala) for t in es.values() if t.escala), (None, None))
-    if not esc:
-        div, esc = unidad(todo)
-    if not esc:
+    U, D0 = {}, unidad(todo)
+    for k, t in es.items():                                     # cada estado, con su propia unidad
+        U[k] = t.escala
+    divs = [t.divisa for t in es.values() if t.divisa] or [D0[0]]
+    div, esc = divs[0], U.get("res") or next((e for e in U.values() if e), None) or D0[1]
+    if not esc or not div:
         log(f"  {ruta.name}: no declara en qué unidad van las cifras"); return None
+    U = {k: U.get(k) or esc for k in ("res", "bal", "flu")}
     R, B, F = (dict(es[k].d) if k in es else {} for k in ("res", "bal", "flu"))
+    ve = abs((R.get(V) or R[BAI])[0]) * U["res"]                # una unidad mal leída se nota en la magnitud
+    if B and not 0.03 <= abs(B[AT][0]) * U["bal"] / (ve or 1) <= 60:
+        log(f"  {ruta.name}: el balance no casa en magnitud con las ventas; no lo uso"); B = {}; es.pop("bal")
+    if F and abs(F[FCO][0]) * U["flu"] / (ve or 1) > 8 or F and F[FCO][0] and abs(F[FCO][0]) * U["flu"] / (ve or 1) < 1e-4:
+        log(f"  {ruta.name}: los flujos no casan en magnitud con las ventas; no los uso"); F = {}; es.pop("flu")
+    for k in ("bal", "flu"):
+        if k not in es:
+            log(f"  {ruta.name}: no hay {'balance' if k == 'bal' else 'estado de flujos'} que cuadre; quedan vacías sus cifras")
     pag = {k: t.pag for k, t in es.items()}
     v, buenas = {}, set()
 
     def pon(met, x, de):
         if x is not None and met not in v:
-            v[met] = (x[0], x[1], x[2], pag.get(de))
-    # resultados: BAI − impuestos = beneficio, y de ahí el atribuible
-    b, t, n = R.get(BAI), R.get(TAX), R.get("res")
-    if b and t:
-        for s in (1, -1):
-            if n and cuadra(b[0] + s * t[0], n[0], 0) and cuadra(b[1] + s * t[1], n[1], 0):
-                R[TAX] = (-s * t[0], -s * t[1], t[2]); buenas |= {BAI, TAX, "res"}; break
-        else:
-            R[TAX] = (abs(t[0]), abs(t[1]), t[2])
-    dom = R.get("dom")
-    if dom and n and (abs(dom[0]) > abs(n[0]) * 1.5 or not dom[0]):
-        dom = None
-    if dom and R.get("nci") and n and cuadra(dom[0] + R["nci"][0], n[0], 0):
-        buenas.add(NI)
-    elif not dom and "res" in buenas and not R.get("nci"):
-        buenas.add(NI)
-    for m in (V, EB, GF, BAI, TAX):
+            e = 1 if met == BPA else U[de]
+            v[met] = (x[0] * e, x[1] * e, x[2], pag.get(de))
+    buenas |= {BAI, TAX} | ({NI} if R.get("dom") or not (B.get("nci") and B["nci"][0]) else set())
+    if R.get(V) and R.get(EB) and R[V][0] < R[EB][0]:
+        R.pop(EB)
+    for m in (V, EB, GF, BAI, TAX, NI):
         pon(m, R.get(m), "res")
-    pon(NI, dom or n, "res")
     pon(BPA, R.get(BPA) or R.get("BPA básico"), "res")
     if NI in v and BPA in v and v[BPA][0]:                     # nº de acciones: el BPA debe salir de algún recuento de acciones del informe
         for x in {a_numero(z) for z in re.findall(r"(?<![\d.,])\d{1,3}(?:,\d{3})+(?![\d,])", todo)}:
             for e in (1e-6, 1e-3):
-                q = v[NI][0] * esc / (x * e) if x else 0
+                q = v[NI][0] / (x * e) if x else 0
                 dec = len((re.search(r"\.(\d+)", f"{v[BPA][0]:.6f}".rstrip("0")) or [0, ""])[1])
                 if x * e > 1 and q and abs(q - v[BPA][0]) <= 0.51 * 10 ** -max(dec, 2) and (e == 1e-6) == (x >= 1e6):
                     buenas.add(BPA)
-    # flujos: los tres suman la variación de caja
-    c = [F.get(k) for k in (FCO, "cfi", "cff", "ini", "fin")]
-    if all(c):
-        fx = F.get("fx") or (0, 0, "")
-        if any(cuadra(c[0][0] + c[1][0] + c[2][0] + e, c[4][0] - c[3][0], 0) for e in (0, fx[0])):
-            buenas.add(FCO)
+    if F:
+        buenas.add(FCO)
     pon(DA, F.get(DA) or R.get(DA), "flu" if F.get(DA) else "res")
     if F.get(DA) and R.get(DA) and cuadra(F[DA][0], R[DA][0], 0):
         buenas.add(DA)
@@ -315,25 +380,17 @@ def informe(ruta: Path, anio: int, log=print) -> dict | None:
     # balance
     for m in (CAJA, FC, AT, ARR, DCP, DLP):
         pon(m, B.get(m), "bal")
-    if CAJA in v and F.get("fin") and cuadra(F["fin"][0], v[CAJA][0], 0):
+    if CAJA in v and F.get("fin") and abs(F["fin"][0] * U["flu"] - v[CAJA][0]) <= max(0.02, 0.002 * v[CAJA][0]):
         buenas.add(CAJA)
-    if AT in v and B.get("pas"):
-        p = B.get("pn") or B.get("dom") or tuple(v[AT][i] - B["pas"][i] for i in (0, 1)) + ("activo total − pasivo total",)
-        if cuadra(p[0] + B["pas"][0], v[AT][0], 0):
-            buenas.add(AT)
-            calc = p[2].startswith("activo")
-            if B.get("dom"):
-                pon(PN, B["dom"], "bal"); buenas |= {PN} if B.get("nci") is None or cuadra(B["dom"][0] + B["nci"][0], p[0], 0) else set()
-            elif not B.get("nci"):
-                pon(PN, p, "bal")
-                if not calc or any(cuadra(f[3], p[0], 0) and len(f[1]) < 3 for f in es["bal"].filas) or re.search(re.escape(f"{p[0]:,.0f}"), es["bal"].txt):
-                    buenas.add(PN)
-    elif B.get("dom") or B.get("pn") and not B.get("nci"):
-        pon(PN, B.get("dom") or B.get("pn"), "bal")
+    if AT in v:
+        buenas |= {AT, PN}; n, x = B.get("nci"), B.get("dom")
+        if not x and B.get("pn"):
+            x = (B["pn"][0] - (n[0] if n else 0), B["pn"][1] - (n[1] if n else 0), B["pn"][2] + (" − minoritarios" if n else ""))
+        pon(PN, x, "bal")
     # partidas que el balance no tiene: son cero solo si el balance cuadra y tampoco aparecen en los flujos
-    if AT in buenas and B.get("pas"):
+    if AT in buenas:
         cero = lambda txt: (0.0, 0.0, txt, pag["bal"])
-        sin_deuda = not re.search(r"borrowing|\bloans?\b|overdraft|\bdebt\b|\bbonds?\b", norm(es["bal"].txt), re.I) and not (("flu" in es) and re.search(r"(proceeds|repayment|drawdown).{0,30}(borrowing|loan|debt|facilit)", norm(es["flu"].txt), re.I))
+        sin_deuda = not re.search(r"borrowing|\bloans?\b|overdraft|\bdebt\b|\bbonds?\b|bank|financial liabilit|notes payable|commercial paper", norm(es["bal"].txt), re.I) and not (("flu" in es) and re.search(r"(proceeds|repayment|drawdown).{0,30}(borrowing|loan|debt|facilit)", norm(es["flu"].txt), re.I))
         if DCP not in v and DLP not in v:
             if sin_deuda:
                 v[DCP] = v[DLP] = cero("sin deuda en el balance ni en los flujos"); buenas |= {DCP, DLP}
@@ -343,19 +400,17 @@ def informe(ruta: Path, anio: int, log=print) -> dict | None:
             v[ARR] = cero("no figura"); buenas.add(ARR)
         if FC not in v and not re.search(r"goodwill[^\n]{0,60}\d,\d{3}", todo, re.I):
             v[FC] = cero("no figura"); buenas.add(FC)
-    sin = {BPA}
-    v = {m: ((x[0], x[1]) if m in sin else (x[0] * esc, x[1] * esc)) + x[2:] for m, x in v.items()}
     # dinero de clientes: algunas empresas publican su caja propia («underlying cash»), que es la que vale para valorar
     propia = None
     for i, tx in enumerate(llano):
-        if re.search(r"underlying cash flow", tx[:900], re.I) and re.search(r"underlying cash.{0,40}end of", tx, re.I | re.S):
+        if re.search(r"underlying (free )?cash ?flow", tx[:900], re.I) and re.search(r"underlying (free )?cash.{0,40}end of", tx, re.I | re.S):
             tb = Tabla(col(i), anio)
             if tb.ok:
-                f1, f2 = tb.buscar(r"underlying cash.{0,40}end of"), tb.buscar(r"net (underlying )?cash flows?.{0,20}operating activities", no=None)
+                f1, f2 = tb.buscar(r"underlying (free )?cash.{0,40}end of"), tb.buscar(r"net (underlying )?(free )?cash flows?.{0,20}operating activities")
                 if f1:
-                    propia = {CAJA: (f1[-1][3] * esc, f1[-1][4] * esc, f1[-1][2], i + 1)}
+                    propia = {CAJA: (f1[-1][3] * U["flu"], f1[-1][4] * U["flu"], f1[-1][2], i + 1)}
                     if f2:
-                        propia[FCO] = (f2[-1][3] * esc, f2[-1][4] * esc, f2[-1][2], i + 1)
+                        propia[FCO] = (f2[-1][3] * U["flu"], f2[-1][4] * U["flu"], f2[-1][2], i + 1)
     m = re.search(r"(?:year|months|weeks) ended (\d{1,2}) (" + "|".join(MESES) + r") " + str(anio), todo, re.I)
     webs = re.findall(r"(?:https?://)?(www\.[a-z0-9\-]+(?:\.[a-z]{2,}){1,2})", todo.lower())
     return {"divisa": div, "v": v, "suma": buenas, "propia": propia, "cierre": (MESES.index(m.group(2).lower()) + 1) if m else None, "webs": webs}
@@ -373,6 +428,7 @@ def serie(infs: dict[int, dict]) -> tuple[dict, dict, dict]:
                 i["v"][m] = x; i["suma"].discard(m)
                 if viejo:
                     i.setdefault("aj", {})[m] = f"sin el dinero de clientes, según la propia empresa (en el estado oficial, {viejo[0]:.2f} M)"
+    hayp = any(i["propia"] for i in infs.values())
     for m in ORDEN:
         for y in range(min(infs) - 1, ult + 1):
             a, s = infs.get(y, {}).get("v", {}).get(m), infs.get(y + 1, {}).get("v", {}).get(m)
@@ -394,6 +450,13 @@ def serie(infs: dict[int, dict]) -> tuple[dict, dict, dict]:
             elif not (y + 1 in infs and (m in infs[y + 1]["suma"] or (infs.get(y + 2, {}).get("v", {}).get(m) and ig(s[0], infs[y + 2]["v"][m][1])))):
                 por = "solo aparece como comparativo en un informe"
             aj = (infs.get(y, {}).get("aj") or {}).get(m) or ((infs.get(y + 1, {}).get("aj") or {}).get(m) and "sin el dinero de clientes, según la propia empresa")
+            if hayp and m in (CAJA, FCO):
+                sinp = [z for z, i in ((y, a), (y + 1, s)) if i and not (infs[z]["propia"] or {}).get(m)]
+                if len(sinp) == 1 and a and s:                  # un informe da la caja propia y el otro la total: manda la propia
+                    v0, por = (s[1] if sinp[0] == y else a[0]), None
+                    aj = "sin el dinero de clientes, según la propia empresa"
+                elif sinp and not aj:
+                    aj = "incluye dinero de clientes: ese informe no da la cifra sin él"
             por = "; ".join(z for z in (aj, por) if z) or None
             val.setdefault(m, {})[y] = v0
             if por:
@@ -449,8 +512,12 @@ def buscar_informe(webs: list[str], anio: int, tomar=descargar, log=print):
     rb = urllib.robotparser.RobotFileParser()
     try:
         rb.parse(tomar(f"https://{dom}/robots.txt")[0].decode("utf-8", "ignore").splitlines())
-    except Exception:
-        rb.parse([])
+    except urllib.error.HTTPError as e:
+        if e.code not in (404, 410):
+            log(f"  {dom} no deja leer su robots.txt ({e.code}); no sigo"); return None
+        rb.parse([])                                            # no tiene: sin restricciones
+    except Exception as e:
+        log(f"  No puedo leer el robots.txt de {dom} ({e}); no sigo"); return None
     propio = lambda u: (urllib.parse.urlparse(u).scheme == "https" and (h := urllib.parse.urlparse(u).hostname or "") and (h == raiz or h.endswith("." + raiz)))
     cola, vistas, n = [f"https://{dom}/investors/", f"https://{dom}/"], set(), 0
     while cola and n < 8:
@@ -506,7 +573,15 @@ def anuales(carpeta: Path, nombre: str) -> dict[int, Path]:
     return out
 
 
-def completar(carpeta: Path, simular=False, web=True, comparar=False, hoy=None, log=print) -> dict:
+def leer_uno(a):
+    avisos = []
+    try:
+        return informe(a[0], a[1], avisos.append), avisos
+    except Exception as e:
+        return None, avisos + [f"  no se ha podido leer ({type(e).__name__}: {e})"]
+
+
+def completar(carpeta: Path, simular=False, web=True, comparar=False, hoy=None, log=print, paralelo=False) -> dict:
     """Devuelve {'escrito': bool, 'faltan': [métricas básicas que siguen sin salir], 'asteriscos': n}"""
     nombre, hoy = carpeta.name.removesuffix(SUFIJO).strip(), hoy or dt.date.today()
     ruta = next(iter(carpeta.glob("*_datos.csv")), None)
@@ -523,12 +598,17 @@ def completar(carpeta: Path, simular=False, web=True, comparar=False, hoy=None, 
     pdfs, infs = anuales(carpeta, nombre), {}
     if ruta:
         pdfs = {y: p for y, p in pdfs.items() if min(anios0) <= y <= max(anios0) + 1}
-    for y in sorted(pdfs)[-6:]:
-        log(f"{nombre} {y}: leyendo {pdfs[y].name}…")
-        try:
-            r = informe(pdfs[y], y, log)
-        except Exception as e:
-            log(f"  no se ha podido leer ({e})"); r = None
+    lista = sorted(pdfs)[-6:]
+    if paralelo and len(lista) > 1:
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(min(4, len(lista), max(1, (os.cpu_count() or 2) - 1))) as ex:
+            rs = list(ex.map(leer_uno, [(pdfs[y], y) for y in lista]))
+    else:
+        rs = [leer_uno((pdfs[y], y)) for y in lista]
+    for y, (r, avisos) in zip(lista, rs):
+        log(f"{nombre} {y}: {pdfs[y].name}")
+        for x in avisos:
+            log(x)
         if r:
             infs[y] = r
     if infs and web and not ruta and toca(infs[max(infs)]["cierre"], max(pdfs), hoy):
@@ -536,19 +616,20 @@ def completar(carpeta: Path, simular=False, web=True, comparar=False, hoy=None, 
         log(f"{nombre}: el informe de {y} ya debería estar publicado; lo busco en la web de la empresa")
         b = buscar_informe([w for i in infs.values() for w in i["webs"]], y, log=log)
         if b:
-            tmp = carpeta / f"{nombre}_AR_{y}.pdf"
-            tmp.write_bytes(b[0])
-            try:
-                r = informe(tmp, y, log)
-            except Exception as e:
-                log(f"  no se ha podido leer ({e})"); r = None
-            if not r or not all(m in r["v"] for m in NUCLEO[:3]) or simular:
-                tmp.unlink()
-            if r and all(m in r["v"] for m in NUCLEO[:3]):
-                infs[y] = r; log(f"  Encontrado: {b[1]}")
-                fu = next(iter(carpeta.glob("*_fuentes.md")), None)
-                if fu and not simular:
-                    fu.write_text(fu.read_text(encoding="utf-8").rstrip("\n") + f"\n| {y} | AR | {hoy} | [Web de la empresa]({b[1]}) |\n", encoding="utf-8")
+            with tempfile.TemporaryDirectory() as td:
+                tmp = Path(td) / f"{nombre}_AR_{y}.pdf"
+                tmp.write_bytes(b[0])
+                try:
+                    r = informe(tmp, y, log)
+                except Exception as e:
+                    log(f"  no se ha podido leer ({e})"); r = None
+                if r and all(m in r["v"] for m in NUCLEO[:3]):
+                    infs[y] = r; log(f"  Encontrado: {b[1]}")
+                    if not simular:
+                        shutil.copyfile(tmp, carpeta / tmp.name)
+                        fu = next(iter(carpeta.glob("*_fuentes.md")), None)
+                        if fu:
+                            fu.write_text(fu.read_text(encoding="utf-8").rstrip("\n") + f"\n| {y} | AR | {hoy} | [Web de la empresa]({b[1]}) |\n", encoding="utf-8")
     if not infs:
         return {"escrito": False, "faltan": list(NUCLEO), "asteriscos": 0}
     ds = [i["divisa"] for i in infs.values() if i["divisa"]]
@@ -637,7 +718,7 @@ def main():
     c = a.carpeta / (a.empresa + SUFIJO)
     if not c.is_dir():
         sys.exit(f"No existe {c}")
-    r = completar(c, a.simular, not a.sin_web, a.comparar)
+    r = completar(c, a.simular, not a.sin_web, a.comparar, paralelo=True)
     print("Resultado:", r)
 
 

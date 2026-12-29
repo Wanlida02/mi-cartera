@@ -70,5 +70,56 @@ b = c.buscar_informe(["www.frc.org.uk"] * 9 + ["www.uno.co.uk"] * 2, 2026, web, 
 assert c.buscar_informe(["www.uno.co.uk"], 2027, web, mudo) is None and all("uno.co.uk" in u for u in vis)
 vis.clear(); assert c.buscar_informe(["www.uno.co.uk"], 2026, lambda u: web(u, "User-agent: *\nDisallow: /"), mudo) is None and len(vis) == 1
 # formatos
-assert c.cortar("Taxation   8(3,245)   (3,317)") == ("Taxation", ["8", "(3,245)", "(3,317)"]) and c.unidad("£’000") == ("GBP", 1e-3) and c.unidad("€ million")[1] == 1 and abs(c.valor("11.2p", True) - .112) < 1e-9 and c.valor("-") == 0
+assert c.cortar("Taxation   8(3,245)   (3,317)") [:2] == ("Taxation", ["8", "(3,245)", "(3,317)"]) and c.unidad("£’000") == ("GBP", 1e-3) and c.unidad("€ million")[1] == 1 and abs(c.valor("11.2p", True) - .112) < 1e-9 and c.valor("-") == 0
+# estilos reales de otros informes (extractos): porcentajes intercalados y resultado global, cuadros en paralelo, menú lateral, tres años con símbolos sueltos
+def filas(*r): return "\n".join("".join(str(x).ljust(w) for x, w in zip(z, (44, 9, 14, 14, 6, 48, 14, 14))) for z in r)
+SOL = """CONSOLIDATED INCOME STATEMENT
+(amounts in thousands of Euro)
+                              Notes   12.31.2024   %   12.31.2023   %
+Revenues   1,644,608   102.1%   1,529,569   102.9%
+Depreciation/amortisation   5   156,478   9.7%   144,765   9.7%
+Operating result   237,177   14.7%   227,125   15.3%
+Financial expense   (28,966)   -1.8%   (22,320)   -1.5%
+Profit (Loss) before income taxes   215,743   13.4%   210,609   14.2%
+Income taxes   7   60,787   3.8%   57,905   3.9%
+Net result from business activities   154,957   9.6%   152,704   10.3%
+(Profit)/Loss pertaining to minority interests   (7,259)   -0.5%   (6,972)   -0.5%
+Net Profit/(Loss)   147,698   9.2%   145,733   9.8%
+Earnings per share   1.628   1.607
+CONSOLIDATED STATEMENT OF COMPREHENSIVE INCOME
+   12.31.2024   12.31.2023
+Profit/(Loss) for the year (A)   154,957   152,704
+Tax effect   151   180
+- shareholders of the parent company   145,083   141,037
+- minority interest   7,259   6,057"""
+t = c.Tabla(SOL, 2024); r = c.leer("res", t)
+assert r.get("cierra") and r[c.NI][0] == 147698 and r[c.TAX][:2] == (60787, 57905) and r[c.V][0] == 1644608 and r[c.EB][0] == 237177 and c.unidad(SOL) == ("EUR", 1e-3), r
+MIPS = filas(("Market overview", "", "", ""), ("", "Note", "2024", "2023", "", "SEKm", "2024", "2023"), ("Net sales", "2", "483", "357", "", "Profit for the year", "141", "64"), ("Operating profit/loss", "4, 5", "174", "70"),
+    ("Financial income", "", "10", "15", "", "Other comprehensive income for the year", "0", "4"), ("Financial expenses", "", "–2", "–2", "", "Comprehensive income for the year", "141", "68"), ("Profit/loss before tax", "", "183", "84"), ("Tax", "9", "–42", "–20"), ("Profit for the year", "", "141", "64"), ("Earnings per share diluted, SEK", "10", "5.32", "2.42"))
+r = c.leer("res", c.Tabla(MIPS, 2024)); assert r.get("cierra") and r[c.NI][0] == 141 and r[c.TAX][0] == 42 and r[c.V][0] == 483 and r[c.BPA][0] == 5.32 and c.unidad(MIPS) == ("SEK", 1), r
+VID = filas(("Consolidated Balance Sheet",), ("ASSETS", "", "2024", "2023", "(*)", "LIABILITIES AND EQUITY", "2024", "2023(*)"), ("Goodwill", "", "258,675", "275,114", "", "Retained earnings", "1,336,128", "1,244,478"), ("", "", "", "", "", "Equity attributed to equity holders of the Parent", "1,309,830", "1,224,332"),
+    ("Investments", "", "6,546", "—", "", "Loans and borrowings", "300,624", "414,277"), ("Cash and cash equivalents", "", "100,094", "81,506", "", "Loans and borrowings", "92,688", "184,771"), ("Total assets", "", "2,308,172", "2,508,927", "", "Total liabilities", "998,342", "1,284,595"))
+r = c.leer("bal", c.Tabla(VID, 2024)); assert r.get("cierra") and r[c.FC][0] == 258675 and r[c.CAJA][:2] == (100094, 81506) and r[c.DLP][0] == 393312, r
+PYG = """Profit and Loss Account   2024   2023(*)
+Revenues   1,588,267   1,427,473
+Amortisation and depreciation   (117,720)   (87,210)
+Profit loss from operating activities   331,008   267,508
+Finance costs   (42,551)   (12,949)
+Profit before income tax from continuing operations   303,218   268,649
+Income tax expense   (64,968)   (54,813)
+Profit for the year from continuing operations   238,250   213,836
+Profit for the year from discontinued operations   60,065   19,559
+Profit for the year   298,315   233,395"""
+r = c.leer("res", c.Tabla(PYG, 2024)); assert r[c.NI][0] == 298315 and r[c.EB][0] == 331008 and c.unidad("(euros thousands)") == ("EUR", 1e-3), r
+AAPL = """CONSOLIDATED STATEMENTS OF OPERATIONS
+(In millions, except number of shares, which are reflected in thousands, and per-share amounts)
+   2025   2024   2023
+   Total net sales   416,161   391,035   383,285
+Operating income   133,050   123,216   114,301
+Income before provision for income taxes   132,729   123,485   113,736
+Provision for income taxes   20,719   29,749   16,741
+Net income   $   112,010   $   93,736   $   96,995
+   Diluted   $   7.46   $   6.08   $   6.13"""
+r = c.leer("res", c.Tabla(AAPL, 2025)); assert r.get("cierra") and r[c.NI][:2] == (112010, 93736) and r[c.BPA][0] == 7.46 and c.unidad(AAPL) == ("USD", 1), r
+assert "cierra" not in c.leer("res", c.Tabla(SOL.replace("60,787", "50,787"), 2024))      # si no cuadra, no se usa
 print("completar_cifras ok")
