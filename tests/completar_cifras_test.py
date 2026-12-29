@@ -280,3 +280,14 @@ with tempfile.TemporaryDirectory() as t:
     for n in ("Anual report 2024.pdf", "K_AR_2023.pdf", "Annual report 2023.pdf", "Q3 2024 annual results.pdf", "folleto 2022.pdf"): (b / n).write_text("x")
     assert {y: p.name for y, p in c.anuales(b, "K").items()} == {2023: "K_AR_2023.pdf", 2024: "Anual report 2024.pdf"}
 print("de_fiar ok")
+# lo retirado a mano no vuelve, y ningún cero suelto de deuda entra en un CSV que ya existe
+with tempfile.TemporaryDirectory() as t:
+    b = pathlib.Path(t) / ("K" + c.SUFIJO); b.mkdir(); (b.parent / "_herramientas").mkdir()
+    (b.parent / "_herramientas" / "no_completar.json").write_text('{"K": ["%s"]}' % c.FCO, encoding="utf-8")
+    fs = [["Concepto", "2025", "2024", "Fuente"], [c.V, "120", "110", ""], [c.NI, "12", "11", ""]]; visto = []
+    g, c.guardar = c.guardar, lambda ruta, filas, *a: visto.extend(filas)
+    try: c.rellenar(None, fs, fs[0], [2025, 2024], {c.V: {2025: 120, 2024: 110}, c.NI: {2025: 12, 2024: 11}, c.FCO: {2025: 9, 2024: 8}, c.DLP: {2025: 0, 2024: 7}, c.PN: {2025: 50, 2024: 45}}, {m: "PDF" for m in (c.FCO, c.DLP, c.PN)}, {}, b, True, lambda *a: None)
+    finally: c.guardar = g
+    d = {f[0]: f[1:3] for f in visto}
+    assert c.FCO not in d and d[c.DLP][0] == "" and d[c.DLP][1] and all(d[c.PN]), d
+print("no_completar ok")
