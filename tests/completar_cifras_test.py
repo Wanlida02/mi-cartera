@@ -268,3 +268,15 @@ with tempfile.TemporaryDirectory() as t:
     vistos.clear(); c.repasar(b, mem, uno=uno, log=mudo); assert vistos == ["C"]
     (b / ("B" + c.SUFIJO) / "B_AR_2026.pdf").write_text("y"); vistos.clear(); c.repasar(b, mem, uno=uno, log=mudo); assert vistos == ["B", "C"]
 print("repaso ok")
+# completar un CSV oficial: nada de ceros deducidos, otra definición ni saltos absurdos
+f = c.de_fiar; vt = {2023: 100, 2024: 110, 2025: 120}
+assert f(c.DLP, {2023: None, 2024: None}, {2023: 0, 2024: 0}, vt, "x") and f(c.DLP, {2023: None}, {2023: 9}, vt, "PDF, «Other financial liabilities»")
+assert f(c.CX, {2023: 1, 2024: 1, 2025: None}, {2025: 90}, vt, "x") and f(c.DA, {2023: 9, 2024: None}, {2023: 15, 2024: 16}, vt, "x")
+assert f(c.CX, {2023: 5, 2024: 6, 2025: None}, {2024: 6.1, 2025: 7}, vt, "x") is None and f(c.REC, {2023: None}, {2023: 0}, vt, "x") is None
+t = c.Tabla.__new__(c.Tabla); t.txt = ""; t.filas = [("operating", e, e, a, b, a, b, str(a), e) for e, a, b in (("Depreciation and amortization", 77, 60), ("Amortization of intangible assets", 16, 15), ("Amortization of deferred contract acquisition costs", 170, 120))]
+assert c.leer("flu", t)[c.DA][:2] == (93, 75), c.leer("flu", t)
+with tempfile.TemporaryDirectory() as t:
+    b = pathlib.Path(t) / ("K" + c.SUFIJO); b.mkdir()
+    for n in ("Anual report 2024.pdf", "K_AR_2023.pdf", "Annual report 2023.pdf", "Q3 2024 annual results.pdf", "folleto 2022.pdf"): (b / n).write_text("x")
+    assert {y: p.name for y, p in c.anuales(b, "K").items()} == {2023: "K_AR_2023.pdf", 2024: "Anual report 2024.pdf"}
+print("de_fiar ok")
