@@ -281,7 +281,7 @@ def leer(tipo: str, t: Tabla) -> dict:
                     d[NI], d["dom"] = (g[3], g[4], g[2]), True; break
             break
         for met, rx in ((BPA, r"(- ?)?(diluted|basic and diluted|(net )?(earnings|profit|loss|income).{0,40}(diluted))"), ("BPA básico", r"(- ?)?(basic|(net )?(earnings|profit|loss|income) per .{0,30}basic|earnings per (ordinary )?share( \(.{1,12}\))?$)")):
-            fs = [f for f in t.buscar(rx, no=r"adjusted|underlying|headline|weighted|number") if f[5] is not None and 0 < abs(f[5]) < 5000 and f[0] != "acciones"]
+            fs = [f for f in t.buscar(rx, no=r"adjusted|underlying|headline|weighted|number") if f[5] is not None and 0 < abs(f[5]) < 5000 and f[0] != "acciones" and not re.fullmatch(r"20\d\d", f[7])]
             if fs:
                 f = fs[0]
                 pen = re.search(r"\(?(pence|cents)\)?|\(p\)|\(c\)", t.txt, re.I) and not re.search(r"p|c", f[7], re.I)
@@ -292,7 +292,7 @@ def leer(tipo: str, t: Tabla) -> dict:
         una(AT, r"total assets$|assets, total$")
         una(CAJA, r"cash( and (short.term deposits|cash equivalents?|bank balances?)| at bank)?")
         una(FC, r"goodwill")
-        suma(ARR, r"(obligations under )?(current |non-current )?(lease|finance lease)s?( liabilit| oblig|$)|obligations under .*lease|lease liabilities")
+        suma(ARR, r"(obligations under )?(current |non-current |long.term |short.term |operating |finance )*(lease|finance lease)s?( liabilit| oblig|$)|obligations under .*lease|lease liabilities")
         rd = r"((current|non-current|short.term|long.term|interest.bearing|bank|other|secured|unsecured) )*(borrowings?|loans?|bank (loans?|overdrafts?)|overdrafts?|debt|due to banks|financial liabilities|commercial paper|term debt|bonds?|loan notes|notes payable)( and .*)?"
         nl = r"receivable|to (associates|joint)|lease"
         cor = ("current liabilities",)

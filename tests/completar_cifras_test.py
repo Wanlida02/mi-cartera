@@ -241,12 +241,13 @@ Cash and equivalents{100}${10}1,085{5}${6}4,579
 Goodwill{123}3,145{12}3,040
 Total assets{108}${8}55,182{6}${5}56,147
 Short-term borrowings and current maturities of long-term debt{58}${14}—{5}${6}2,192
+Lease liability{118}636{15}688
 {11}Total current liabilities{95}3,861{12}6,859
 Long-term debt{115}38,424{12}37,153
 Long-term lease liability{104}12,888{12}13,058
 {11}Total shareholders’ equity (deficit){83}(3,797){10}(4,707)
 Total liabilities and shareholders’ equity (deficit){68}${8}55,182{6}${5}56,147""")
-r = c.leer("bal", c.Tabla(MC, 2024)); assert r.get("cierra") and r[c.DLP][:2] == (38424, 37153) and r["pn"][0] == -3797 and r[c.CAJA][0] == 1085, r
+r = c.leer("bal", c.Tabla(MC, 2024)); assert r.get("cierra") and r[c.DLP][:2] == (38424, 37153) and r["pn"][0] == -3797 and r[c.CAJA][0] == 1085 and r[c.ARR][0] == 13524, r
 assert c.cortar("Cash and cash equivalents at end of period17,336  28,618")[1] == ["17,336", "28,618"]
 # cuentas en unidades, sin decir la unidad: se deduce del nº de acciones; si nada casa, no se escribe
 uni = lambda z: c.re.sub(r"(?<![\d.,])(\(?)(\d{1,3}(?:,\d{3})*)(\)?)(?=\s|$)", lambda m: m.group() if m.group(2) in ("2022", "2023", "2024", "2025", "30") or "," not in m.group(2) else m.group(1) + m.group(2) + ",000" + m.group(3), z.replace("£’000", "£"))

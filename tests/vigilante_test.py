@@ -50,4 +50,9 @@ with tempfile.TemporaryDirectory() as t:
     est["encargos"]["r"] = {"estado": "lista", "cifras": False}; orden.clear()
     assert V.vuelta(dr, est, base) == 1 and est["encargos"]["r"]["cifras"] and any("completar_cifras" in o[0] for o in orden) and V.vuelta(dr, est, base) == 0
     est["encargos"]["r"]["cifras"] = False; assert V.vuelta(dr, est, base) == 0
+    # al repetir un encargo no se pierden los enlaces a los informes
+    c = base / "Royal annual report"; f = c / "Royal_fuentes.md"; cab = "# R\n\nticker ROY\n\n| Año | Tipo | Fecha | Doc |\n|---|---|---|---|\n"
+    f.write_text(cab + "| 2024 | AR | — | ya estaba |\n| 2025 | AR | x | [n](https://n) |\n\nNota: z\n", encoding="utf-8")
+    V.conservar_fuentes(c, cab + "| 2024 | AR | x | [a](https://a) |\n| 2025 | AR | x | [v](https://v) |\n| 2026 | AR | x | [w](https://w) |\n")
+    assert f.read_text(encoding="utf-8") == cab + "| 2024 | AR | x | [a](https://a) |\n| 2025 | AR | x | [n](https://n) |\n| 2026 | AR | x | [w](https://w) |\n\nNota: z\n", f.read_text(encoding="utf-8")
 print("vigilante ok")

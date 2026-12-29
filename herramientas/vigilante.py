@@ -146,6 +146,22 @@ def nombre_carpeta(base: Path, enc: dict, titulo: str) -> str:
     return f"{n} {base_tk(sim)}" if (base / (n + SUFIJO)).exists() else n
 
 
+def conservar_fuentes(carpeta: Path, antes: str):
+    """informes_anuales.py rehace la tabla de fuentes y olvida el enlace de los PDF que ya estaban: se recuperan las filas de antes."""
+    f = next(iter(carpeta.glob("*_fuentes.md")), None)
+    if not f or not antes:
+        return
+    filas = lambda t: {m.group(1): m.group(0) for m in re.finditer(r"^\| (\d{4}) \|.*$", t, re.M)}
+    txt = f.read_text(encoding="utf-8"); v, n = filas(antes), filas(txt)
+    for a, x in v.items():
+        if "](http" in x and "](http" not in n.get(a, ""):
+            n[a] = x
+    ls = txt.splitlines(); i = next((k for k, x in enumerate(ls) if x.startswith("|---")), None)
+    if i is not None and n:
+        resto = [x for x in ls[i + 1:] if not re.match(r"\| \d{4} \|", x)]
+        f.write_text("\n".join(ls[:i + 1] + [n[a] for a in sorted(n)] + resto) + "\n", encoding="utf-8")
+
+
 def ejecutar(args: list, minutos: int) -> tuple[int, str]:
     env = dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
     r = subprocess.run([sys.executable, *map(str, args)], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8",
@@ -185,8 +201,10 @@ def atender(enc: dict, base: Path, avisar) -> dict:
         return {"estado": "confirmar", "empresa": titulo, "msg": f"Con «{sim}» sale «{titulo}», y tú pediste «{enc.get('nombre')}»"}
     nombre = nombre_carpeta(base, enc, titulo)
     avisar({"estado": "descargando", "empresa": titulo})
+    fu = next(iter((base / (nombre + SUFIJO)).glob("*_fuentes.md")), None); antes = fu.read_text(encoding="utf-8") if fu else ""
     rc, out = ejecutar([AQUI / "informes_anuales.py", sim, "--nombre", nombre, "--carpeta", base], 40)
     carpeta = base / (nombre + SUFIJO)
+    conservar_fuentes(carpeta, antes)
     if rc != 0:
         return {"estado": "error", "empresa": titulo, "msg": motivo(out)}
     avisar({"estado": "cifras", "empresa": titulo})
