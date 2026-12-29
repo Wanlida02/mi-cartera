@@ -18,7 +18,7 @@
     const x = de(tk), b = (txt, cls) => '<button class="btn ' + (cls || '') + ' sm" data-enc="pedir" data-k="' + esc(tk) + '">' + txt + '</button>';
     if (!x) return b('Pasar a valoración');
     const s = estado(x), m = mins(est.latido), parado = vivo(x) && s.estado === 'cola' && mins(x.pedido) >= 1 && (m == null || m > 10);
-    if (x.hecho) return corto ? '<span class="pill ' + (x.falta ? 'warn' : 'ok') + '">' + (x.falta ? 'faltan cifras' : 'informes listos') + '</span>' : '<div class="alert ' + (x.falta ? 'warn' : '') + '">Informes de ' + esc(s.empresa || tk) + ' descargados el ' + esc((s.ts || '').slice(0, 10)) + '.' + (x.falta ? ' No he podido crear la ficha: faltan ' + esc(x.falta) + '. Complétalo en Informes.' : '') + ' ' + b('Volver a bajar informes', 'sec') + '</div>';
+    if (x.hecho) return corto ? '<span class="pill ' + (x.falta ? 'warn' : 'ok') + '">' + (x.falta ? 'faltan cifras' : 'informes listos') + '</span>' : '<div class="alert ' + (x.falta ? 'warn' : '') + '">Informes de ' + esc(s.empresa || tk) + ' descargados el ' + esc((s.ts || '').slice(0, 10)) + '.' + (x.falta ? ' No he podido crear la ficha: faltan ' + esc(x.falta) + ', y el PC tampoco las ha encontrado en los informes. <button class="btn sm" data-enc="ia" data-k="' + esc(tk) + '">Consultar con una IA</button>' : '') + ' ' + b('Volver a bajar informes', 'sec') + '</div>';
     if (s.estado === 'error') return corto ? b('Reintentar', 'sec') + ' <span class="pill bad">falló</span>' : '<div class="alert bad"><b>El PC no ha podido con ' + esc(tk) + '.</b><br><span style="white-space:pre-line">' + esc(s.msg || '') + '</span><br>' + b('Reintentar o cambiar el símbolo', 'sec') + '</div>';
     if (s.estado === 'confirmar') return corto ? '<span class="pill warn">¿es esta empresa?</span> ' + b('Revisar', 'sec') : '<div class="alert warn">' + esc(s.msg || '') + '. ¿Es la misma empresa?<br><button class="btn sm" data-enc="confirmar" data-k="' + esc(tk) + '">Sí, es esa</button> ' + b('No, cambiar el símbolo', 'sec') + '</div>';
     if (corto) return '<span class="pill warn">' + (parado ? 'esperando al PC' : TXT[s.estado] || s.estado) + '</span>';
@@ -40,7 +40,7 @@
   const simboloDe = tk => { const x = de(tk), s = ((U.simbolos && U.simbolos()) || {})[tk]; return (x && x.simbolo) || (s && s.y && s.y[0]) || tk; };
   function pedirDlg(tk) {
     if (!Drive.estado().conectado) return aviso('Conecta primero Google Drive en ⚙ Ajustes: por ahí le llega el encargo a tu PC.');
-    U.dlg('<h2>Pasar ' + esc(tk) + ' a valoración</h2><p class="small">Tu PC bajará los informes anuales, sacará las cifras y la ficha se creará sola.</p><label for="enc-s">Símbolo con su bolsa</label><input id="enc-s" autocapitalize="characters" value="' + esc(simboloDe(tk)) + '"><p class="small mut">EE. UU. sin nada detrás (AZO). Fuera, con su bolsa: .MC Madrid, .PA París, .DE Alemania, .MI Milán, .L Londres, .ST Estocolmo, .AT Atenas.</p>' +
+    U.dlg('<h2>Pasar ' + esc(tk) + ' a valoración</h2><p class="small">Tu PC bajará los informes anuales, sacará las cifras (también de los PDF si hace falta) y la ficha se creará sola.</p><label for="enc-s">Símbolo con su bolsa</label><input id="enc-s" autocapitalize="characters" value="' + esc(simboloDe(tk)) + '"><p class="small mut">EE. UU. sin nada detrás (AZO). Fuera, con su bolsa: .MC Madrid, .PA París, .DE Alemania, .MI Milán, .L Londres, .ST Estocolmo, .AT Atenas.</p>' +
       '<div class="acts"><button class="btn sec" data-a="cerrar">Cancelar</button><button class="btn" id="enc-ok">Pasar a valoración</button></div>', dd => {
       dd.querySelector('#enc-ok').onclick = () => { const s = U.val('enc-s').trim().toUpperCase(); if (!/^[A-Z0-9][A-Z0-9.\-]{0,14}$/.test(s)) return U.toast('Símbolo no válido'); U.cerrar(); pedir(tk, s, false); };
     });
@@ -66,7 +66,7 @@
       else { f.ticker = tk; f.estado = 'watchlist'; const c = (d.cribado || {})[tk]; if (c && c.nombre) f.nombre = c.nombre; d.fichas[tk] = f; msg = tk + ': ficha creada en Valoración'; }
     }
     Store.save();
-    await escribir(l => l.map(y => (y.id === x.id ? Object.assign({}, y, { hecho: new Date().toISOString() }, falta ? { falta } : {}) : y)));
+    await escribir(l => l.map(y => (y.id === x.id ? Object.assign({}, y, { hecho: new Date().toISOString(), falta: falta || undefined }) : y)));
     U.render(); U.toast(msg);
   }
   async function mirar() {
@@ -74,7 +74,7 @@
     try {
       if (!Drive.estado().conectado || !Drive.tienePermiso()) return;
       const antes = JSON.stringify([enc, est.encargos]); await leer();
-      for (const x of enc.filter(y => !y.hecho && estado(y).estado === 'lista')) await terminar(x);
+      for (const x of enc.filter(y => estado(y).estado === 'lista' && (!y.hecho || (y.falta && Date.parse(estado(y).ts) > Date.parse(y.hecho) && !D().fichas[y.tk])))) await terminar(x);
       if (JSON.stringify([enc, est.encargos]) !== antes && !document.querySelector('#dlg[open]')) U.render();
     } catch (e) { console.warn('encargos:', e.message); } finally { mirando = false; programar(); }
   }
@@ -83,7 +83,8 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { cargado = false; programar(); } });
   U.clicks.push(ev => {
     const t = ev.target.closest('[data-enc]'); if (!t) return false; const tk = t.dataset.k, a = t.dataset.enc, x = de(tk);
-    if (a === 'pedir') pedirDlg(tk); else if (a === 'confirmar' && x) pedir(tk, x.simbolo, true);
+    if (a === 'ia') { const e = (L.informes(D()) || { lista: [] }).lista.find(y => y.tk === tk); if (e) U.completarIA(e); else aviso('No encuentro la carpeta de informes de ' + tk + '.'); }
+    else if (a === 'pedir') pedirDlg(tk); else if (a === 'confirmar' && x) pedir(tk, x.simbolo, true);
     else if (a === 'cancelar') Drive.permiso(true).then(() => escribir(l => l.filter(y => y.tk !== tk))).then(() => { U.render(); U.toast('Encargo cancelado'); }).catch(e => U.toast('No se pudo cancelar: ' + e.message));
     return true;
   });

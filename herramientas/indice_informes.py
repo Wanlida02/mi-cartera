@@ -55,6 +55,17 @@ def numero(txt: str):
         return None
 
 
+def resumir(ast: list) -> str:
+    """Junta los años con el mismo motivo: «2021 a 2026: sin el dinero de clientes (en 2026, el estado oficial da 28.58 M)»."""
+    g = {}
+    for x in ast:
+        a, _, m = x.partition(": ")
+        base, _, of = m.partition(" (en el estado oficial, ")
+        g.setdefault(base, []).append((a, of.rstrip(")")))
+    return "; ".join((v[0][0] if len(v) == 1 else f"{v[0][0]} a {v[-1][0]}" if int(v[-1][0]) - int(v[0][0]) == len(v) - 1 else ", ".join(a for a, _ in v)) + ": " + b +
+                     (f" (en {v[-1][0]}, el estado oficial da {v[-1][1]})" if v[-1][1] else "") for b, v in g.items())
+
+
 def leer_csv(ruta: Path) -> dict:
     """{'divisa': 'USD', 'anios': [2019..], 'metricas': {nombre: [valor|None, ...]}}"""
     with ruta.open(encoding="utf-8-sig", newline="") as fh:
@@ -65,12 +76,15 @@ def leer_csv(ruta: Path) -> dict:
     m = re.search(r"\(([A-Z]{3})", cab[0])
     col_anios = [(i, int(c)) for i, c in enumerate(cab) if re.fullmatch(r"\d{4}", c.strip())]
     col_anios = col_anios[-ANIOS_RESUMEN:]
-    out = {}
+    out, notas = {}, {}
     for f in filas[1:]:
         nombre = f[0].strip() if f else ""
+        ast = [x.strip() for x in f[-1].split(" | * ")[1:]] if f else []     # «* año: motivo» (completar_cifras.py): sin contrastar
+        if ast and nombre in METRICAS:
+            notas[nombre] = resumir(ast)[:600]
         if nombre in METRICAS:
             out[nombre] = [numero(f[i]) if i < len(f) else None for i, _ in col_anios]
-    return {"divisa": m.group(1) if m else None, "anios": [a for _, a in col_anios], "metricas": out}
+    return {"divisa": m.group(1) if m else None, "anios": [a for _, a in col_anios], "metricas": out, **({"notas": notas} if notas else {})}
 
 
 def leer_fuentes(ruta: Path) -> tuple[dict, str | None, str | None]:

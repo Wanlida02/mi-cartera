@@ -4,8 +4,9 @@ vigilante.py — Atiende en tu PC los encargos «Pasar a valoración» de la app
 
 La app deja el encargo en tu Google Drive (mi-cartera-encargos.json). Este programa lo mira cada pocos segundos y, por cada uno:
   1) informes_anuales.py  baja los informes y las cifras a «<Empresa> annual report»
-  2) indice_informes.py --drive  rehace el índice y lo sube a tu Drive
-  3) apunta el resultado en mi-cartera-encargos-estado.json, que la app lee para crear la ficha
+  2) completar_cifras.py  saca de los PDF las cifras que falten y las contrasta entre sí
+  3) indice_informes.py --drive  rehace el índice y lo sube a tu Drive
+  4) apunta el resultado en mi-cartera-encargos-estado.json, que la app lee para crear la ficha
 
 Cada archivo lo escribe un solo lado (encargos: la app; estado: este programa), así no se pisan.
 Solo trabaja con el PC enchufado. Se instala con instalar_vigilante.ps1 (arranca solo al iniciar sesión, sin ventana).
@@ -28,6 +29,7 @@ SUFIJO = " annual report"
 F_ENC, F_EST = "mi-cartera-encargos.json", "mi-cartera-encargos-estado.json"
 CADA, LATIDO, CANDADO = 8, 300, 8766
 FINAL = {"lista", "error", "confirmar"}
+MOTOR = 2          # versión del lector de cifras: al subirla se repiten solos los encargos que quedaron sin cifras
 API, UP = "https://www.googleapis.com/drive/v3/files", "https://www.googleapis.com/upload/drive/v3/files"
 log = logging.getLogger("vigilante")
 ahora = lambda: dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
@@ -144,6 +146,22 @@ def nombre_carpeta(base: Path, enc: dict, titulo: str) -> str:
     return f"{n} {base_tk(sim)}" if (base / (n + SUFIJO)).exists() else n
 
 
+def conservar_fuentes(carpeta: Path, antes: str):
+    """informes_anuales.py rehace la tabla de fuentes y olvida el enlace de los PDF que ya estaban: se recuperan las filas de antes."""
+    f = next(iter(carpeta.glob("*_fuentes.md")), None)
+    if not f or not antes:
+        return
+    filas = lambda t: {m.group(1): m.group(0) for m in re.finditer(r"^\| (\d{4}) \|.*$", t, re.M)}
+    txt = f.read_text(encoding="utf-8"); v, n = filas(antes), filas(txt)
+    for a, x in v.items():
+        if "](http" in x and "](http" not in n.get(a, ""):
+            n[a] = x
+    ls = txt.splitlines(); i = next((k for k, x in enumerate(ls) if x.startswith("|---")), None)
+    if i is not None and n:
+        resto = [x for x in ls[i + 1:] if not re.match(r"\| \d{4} \|", x)]
+        f.write_text("\n".join(ls[:i + 1] + [n[a] for a in sorted(n)] + resto) + "\n", encoding="utf-8")
+
+
 def ejecutar(args: list, minutos: int) -> tuple[int, str]:
     env = dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
     r = subprocess.run([sys.executable, *map(str, args)], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8",
@@ -183,16 +201,22 @@ def atender(enc: dict, base: Path, avisar) -> dict:
         return {"estado": "confirmar", "empresa": titulo, "msg": f"Con «{sim}» sale «{titulo}», y tú pediste «{enc.get('nombre')}»"}
     nombre = nombre_carpeta(base, enc, titulo)
     avisar({"estado": "descargando", "empresa": titulo})
+    fu = next(iter((base / (nombre + SUFIJO)).glob("*_fuentes.md")), None); antes = fu.read_text(encoding="utf-8") if fu else ""
     rc, out = ejecutar([AQUI / "informes_anuales.py", sim, "--nombre", nombre, "--carpeta", base], 40)
     carpeta = base / (nombre + SUFIJO)
+    conservar_fuentes(carpeta, antes)
     if rc != 0:
         return {"estado": "error", "empresa": titulo, "msg": motivo(out)}
     avisar({"estado": "cifras", "empresa": titulo})
+    try:                                # si falla o tarda, se sigue: la app dirá qué falta
+        ejecutar([AQUI / "completar_cifras.py", nombre, "--carpeta", base], 15)
+    except subprocess.TimeoutExpired:
+        log.warning("completar_cifras.py ha tardado demasiado")
     rc, out2 = ejecutar([AQUI / "indice_informes.py", "--carpeta", base, "--drive"], 20)
     if rc != 0:
         return {"estado": "error", "empresa": titulo, "msg": "Informes descargados, pero no se pudo subir el índice: " + motivo(out2)}
     n = sum(1 for p in carpeta.iterdir() if p.suffix.lower() in (".pdf", ".htm", ".xhtml"))
-    return {"estado": "lista", "empresa": titulo, "carpeta": carpeta.name, "informes": n, "cifras": any(carpeta.glob("*_datos.csv"))}
+    return {"estado": "lista", "empresa": titulo, "carpeta": carpeta.name, "informes": n, "cifras": any(carpeta.glob("*_datos.csv")), "motor": MOTOR}
 
 
 def vuelta(dr, est: dict, base: Path) -> int:
@@ -201,7 +225,9 @@ def vuelta(dr, est: dict, base: Path) -> int:
     hechos = 0
     for x in enc.get("encargos") or []:
         i = str(x.get("id") or "")
-        if not i or est["encargos"].get(i, {}).get("estado") in FINAL:
+        e0 = est["encargos"].get(i, {})
+        repetir = e0.get("estado") == "lista" and not e0.get("cifras") and e0.get("motor", 1) < MOTOR
+        if not i or e0.get("estado") in FINAL and not repetir:
             continue
 
         def avisar(o, i=i):

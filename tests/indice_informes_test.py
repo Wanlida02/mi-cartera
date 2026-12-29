@@ -25,3 +25,6 @@ with tempfile.TemporaryDirectory() as t:
     assert "informe_final.pdf" in av and "Vacia annual report" in av and "Mal Annual Report" in av, av
     assert "_herramientas" not in av
 print("indice_informes ok")
+import importlib.util as _u, pathlib as _p
+_s = _u.spec_from_file_location("ii", _p.Path(__file__).resolve().parent.parent / "herramientas" / "indice_informes.py"); _m = _u.module_from_spec(_s); _s.loader.exec_module(_m)
+assert _m.resumir(["2020: sin clientes", "2021: sin clientes (en el estado oficial, 17.34 M)", "2022: otra cosa"]) == "2020 a 2021: sin clientes (en 2021, el estado oficial da 17.34 M); 2022: otra cosa"
