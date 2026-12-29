@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory() as t:
     assert V.vuelta(dr, est, base) == 4
     e = est["encargos"]
     assert e["a"]["estado"] == "lista" and e["a"]["carpeta"] == "Fonix Plc annual report" and e["a"]["cifras"], e
-    assert ("a", "descargando") in dr.vistos and "--drive" in orden[1]
+    assert ("a", "descargando") in dr.vistos and "completar_cifras" in orden[1][0] and "--drive" in orden[2]
     assert e["b"]["estado"] == "confirmar" and "Keysight" in e["b"]["msg"], e
     assert e["c"]["estado"] == "error" and "no es válido" in e["c"]["msg"], e
     assert e["d"]["estado"] == "error" and "1. A" in e["d"]["msg"], e
@@ -46,4 +46,8 @@ with tempfile.TemporaryDirectory() as t:
     try: V.vuelta(dr, est, base); raise AssertionError("debía propagar el fallo de red")
     except urllib.error.URLError: pass
     dr.roto = False; assert V.vuelta(dr, est, base) == 1 and est["encargos"]["r"]["estado"] == "lista"
+    # un encargo antiguo que quedó sin cifras se repite solo una vez con el lector nuevo
+    est["encargos"]["r"] = {"estado": "lista", "cifras": False}; orden.clear()
+    assert V.vuelta(dr, est, base) == 1 and est["encargos"]["r"]["cifras"] and any("completar_cifras" in o[0] for o in orden) and V.vuelta(dr, est, base) == 0
+    est["encargos"]["r"]["cifras"] = False; assert V.vuelta(dr, est, base) == 0
 print("vigilante ok")

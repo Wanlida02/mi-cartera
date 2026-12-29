@@ -80,6 +80,11 @@ const DatosWeb = (function () {
       if (conUlt(imp)) { f.hist.impuestos = imp; f.conf.impuestos = 'E'; f.notas.push('Impuestos ESTIMADOS por diferencia (EBIT − intereses − beneficio neto): el CSV no trae la línea de impuestos. Revísalos con el informe.'); }
     }
     if (puestas.length) f.notas.push('Líneas tomadas del CSV de informes: ' + puestas.join(', ') + '.');
+    /* Cifras con asterisco (completar_cifras.py): sin contrastar o ajustadas; se avisa y cuentan como estimación */
+    const ast = dt.notas || {}, claveDe = Object.assign({ ventas: 'Ventas', ebit: 'Beneficio operativo (EBIT)', ni_reportado: 'Beneficio neto', bpa: 'BPA diluido' }, lineas);
+    Object.keys(claveDe).forEach(k => { if (ast[claveDe[k]] && f.conf[k]) f.conf[k] = 'E'; });
+    if (['Deuda corto plazo', 'Deuda largo plazo'].some(k => ast[k]) && f.conf.deuda) f.conf.deuda = 'E';
+    if (Object.keys(ast).length) f.notas.push('* Cifras con asterisco: ' + Object.keys(ast).map(k => k + ' (' + ast[k] + ')').join(' · '));
     const dne = last('Deuda neta / EBITDA'), fps = last('FCF / acción'), roe = last('ROE %');
     if (dne != null) f.extra_cribado.deuda_neta_ebitda = dne;
     if (fps != null) f.extra_cribado.fcf_por_accion = fps;

@@ -65,12 +65,15 @@ def leer_csv(ruta: Path) -> dict:
     m = re.search(r"\(([A-Z]{3})", cab[0])
     col_anios = [(i, int(c)) for i, c in enumerate(cab) if re.fullmatch(r"\d{4}", c.strip())]
     col_anios = col_anios[-ANIOS_RESUMEN:]
-    out = {}
+    out, notas = {}, {}
     for f in filas[1:]:
         nombre = f[0].strip() if f else ""
+        ast = [x.strip() for x in f[-1].split(" | * ")[1:]] if f else []     # «* año: motivo» (completar_cifras.py): sin contrastar
+        if ast and nombre in METRICAS:
+            notas[nombre] = "; ".join(ast)[:600]
         if nombre in METRICAS:
             out[nombre] = [numero(f[i]) if i < len(f) else None for i, _ in col_anios]
-    return {"divisa": m.group(1) if m else None, "anios": [a for _, a in col_anios], "metricas": out}
+    return {"divisa": m.group(1) if m else None, "anios": [a for _, a in col_anios], "metricas": out, **({"notas": notas} if notas else {})}
 
 
 def leer_fuentes(ruta: Path) -> tuple[dict, str | None, str | None]:

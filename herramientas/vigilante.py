@@ -4,8 +4,9 @@ vigilante.py — Atiende en tu PC los encargos «Pasar a valoración» de la app
 
 La app deja el encargo en tu Google Drive (mi-cartera-encargos.json). Este programa lo mira cada pocos segundos y, por cada uno:
   1) informes_anuales.py  baja los informes y las cifras a «<Empresa> annual report»
-  2) indice_informes.py --drive  rehace el índice y lo sube a tu Drive
-  3) apunta el resultado en mi-cartera-encargos-estado.json, que la app lee para crear la ficha
+  2) completar_cifras.py  saca de los PDF las cifras que falten y las contrasta entre sí
+  3) indice_informes.py --drive  rehace el índice y lo sube a tu Drive
+  4) apunta el resultado en mi-cartera-encargos-estado.json, que la app lee para crear la ficha
 
 Cada archivo lo escribe un solo lado (encargos: la app; estado: este programa), así no se pisan.
 Solo trabaja con el PC enchufado. Se instala con instalar_vigilante.ps1 (arranca solo al iniciar sesión, sin ventana).
@@ -28,6 +29,7 @@ SUFIJO = " annual report"
 F_ENC, F_EST = "mi-cartera-encargos.json", "mi-cartera-encargos-estado.json"
 CADA, LATIDO, CANDADO = 8, 300, 8766
 FINAL = {"lista", "error", "confirmar"}
+MOTOR = 2          # versión del lector de cifras: al subirla se repiten solos los encargos que quedaron sin cifras
 API, UP = "https://www.googleapis.com/drive/v3/files", "https://www.googleapis.com/upload/drive/v3/files"
 log = logging.getLogger("vigilante")
 ahora = lambda: dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
@@ -188,11 +190,15 @@ def atender(enc: dict, base: Path, avisar) -> dict:
     if rc != 0:
         return {"estado": "error", "empresa": titulo, "msg": motivo(out)}
     avisar({"estado": "cifras", "empresa": titulo})
+    try:                                # si falla o tarda, se sigue: la app dirá qué falta
+        ejecutar([AQUI / "completar_cifras.py", nombre, "--carpeta", base], 15)
+    except subprocess.TimeoutExpired:
+        log.warning("completar_cifras.py ha tardado demasiado")
     rc, out2 = ejecutar([AQUI / "indice_informes.py", "--carpeta", base, "--drive"], 20)
     if rc != 0:
         return {"estado": "error", "empresa": titulo, "msg": "Informes descargados, pero no se pudo subir el índice: " + motivo(out2)}
     n = sum(1 for p in carpeta.iterdir() if p.suffix.lower() in (".pdf", ".htm", ".xhtml"))
-    return {"estado": "lista", "empresa": titulo, "carpeta": carpeta.name, "informes": n, "cifras": any(carpeta.glob("*_datos.csv"))}
+    return {"estado": "lista", "empresa": titulo, "carpeta": carpeta.name, "informes": n, "cifras": any(carpeta.glob("*_datos.csv")), "motor": MOTOR}
 
 
 def vuelta(dr, est: dict, base: Path) -> int:
@@ -201,7 +207,9 @@ def vuelta(dr, est: dict, base: Path) -> int:
     hechos = 0
     for x in enc.get("encargos") or []:
         i = str(x.get("id") or "")
-        if not i or est["encargos"].get(i, {}).get("estado") in FINAL:
+        e0 = est["encargos"].get(i, {})
+        repetir = e0.get("estado") == "lista" and not e0.get("cifras") and e0.get("motor", 1) < MOTOR
+        if not i or e0.get("estado") in FINAL and not repetir:
             continue
 
         def avisar(o, i=i):

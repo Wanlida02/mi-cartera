@@ -236,7 +236,7 @@ def extraer(texto: str, filas: list, anios: list[int], anio: int, aviso=print):
 def fmt(met: str, v: float) -> str:
     if met.endswith("%") or met in ("BPA diluido", "FCF / acción", "Deuda neta / EBITDA"):
         return f"{v:.2f}".replace(".", ",")
-    return f"{v:.0f}"
+    return f"{v:.{0 if abs(v) >= 1000 else 2}f}".replace(".", ",")      # en empresas pequeñas, redondear a millones falsea los ratios
 
 
 def actualizar(carpeta: Path, anio: int | None = None, simular: bool = False) -> bool:

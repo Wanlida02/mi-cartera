@@ -44,8 +44,14 @@ const espera = async (fn, m) => { for (let i = 0; i < 80; i++) { if (await fn())
   let z = await pide('TFW', 'TFW.L'); pc(z.id, { estado: 'error', msg: '<b>No encuentro</b> TFW' }); await espera(async () => /<b>No encuentro<\/b> TFW/.test(await vista()), 'error visible');
   z = await pide('TFW', 'TFW.L'); const o = JSON.parse(F[INF]); o.generado = '2026-12-29T16:00:00'; o.empresas.push(emp('Thorpe', { 'Ventas': [1, 2, 3] })); F[INF] = JSON.stringify(o); pc(z.id, { estado: 'lista', carpeta: 'Thorpe annual report' });
   await espera(async () => /faltan .*Beneficio neto/.test(await vista()), 'faltan cifras'); assert(!(await pg.evaluate(() => Store.get().fichas.TFW)));
+  assert(await pg.locator('[data-enc=ia]').count(), 'queda la opción de la IA');
+  // el PC completa después las cifras: la ficha se crea sola, con el asterisco explicado
+  { const o2 = JSON.parse(F[INF]); o2.generado = '2026-12-29T17:00:00'; const t = o2.empresas.find(q => q.nombre === 'Thorpe'); t.datos.metricas = M; t.datos.notas = { 'Ventas': '2026: solo aparece en un informe' }; F[INF] = JSON.stringify(o2); pc(z.id, { estado: 'lista', carpeta: 'Thorpe annual report', ts: new Date(Date.now() + 2000).toISOString() });
+    await pg.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await espera(() => pg.evaluate(() => !!Store.get().fichas.TFW), 'ficha tardía');
+    const g = await pg.evaluate(() => Store.get().fichas.TFW); assert.equal(g.conf.ventas, 'E'); assert(g.notas.some(q => /asterisco: Ventas \(2026/.test(q)));
+    await espera(() => !JSON.parse(F[ENC]).encargos.find(q => q.tk === 'TFW').falta, 'ya no falta'); }
   // Valoración: las pendientes llevan su botón o su estado
-  await pg.evaluate(() => { UI.cribadoPasa = () => true; }); await pg.click('[data-tab=valoracion]'); await pg.$$eval('details', ds => ds.forEach(x => { x.open = true; })); await pg.waitForTimeout(150); assert(await pg.locator('[data-enc=pedir][data-k=KEYS]').count(), 'botón en pendientes'); assert(/faltan cifras/.test(await vista()));
+  await pg.evaluate(() => { UI.cribadoPasa = () => true; }); await pg.click('[data-tab=valoracion]'); await pg.$$eval('details', ds => ds.forEach(x => { x.open = true; })); await pg.waitForTimeout(150); assert(await pg.locator('[data-enc=pedir][data-k=KEYS]').count(), 'botón en pendientes'); 
   if (process.argv[2]) await pg.screenshot({ path: process.argv[2] });
   assert.deepEqual(errs, []); console.log('encargos ok'); await b.close(); srv.close();
 })().catch(e => { console.error('FALLO', e.message); process.exit(1); });
