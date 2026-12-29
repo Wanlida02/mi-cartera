@@ -454,7 +454,7 @@
       if (!rows.length && !pp.length) return;
       h += bloque(g, t, '<span class="mut small">' + (rows.length + pp.length) + (pp.length ? ' · ' + pp.length + ' pendiente' + (pp.length > 1 ? 's' : '') : '') + '</span>',
         (ayuda ? '<p class="small mut vg-ayuda">' + ayuda + '</p>' : '') + '<div class="card">' + rows.map(fila).join('') +
-        pp.map(k => '<div class="row"><div class="main"><div class="name">' + esc(d.cribado[k].nombre || k) + ' <span class="pill warn">pendiente</span></div><div class="meta">' + esc(k) + ' · pasa el cribado pero aún no tiene ficha de valoración</div></div><button class="btn sm" data-v="nuevade" data-k="' + esc(k) + '">Crear ficha</button></div>').join('') + '</div>');
+        pp.map(k => '<div class="row"><div class="main"><div class="name">' + esc(d.cribado[k].nombre || k) + ' <span class="pill warn">pendiente</span></div><div class="meta">' + esc(k) + ' · pasa el cribado pero aún no tiene ficha de valoración</div></div><div class="num">' + (U.encargoHtml ? U.encargoHtml(k, true) + ' ' : '') + '<button class="btn sec sm" data-v="nuevade" data-k="' + esc(k) + '">Crear a mano</button></div></div>').join('') + '</div>');
     });
     if (!filas.length && !pend.length) h += '<div class="card empty">' + (ks.length ? 'Sin resultados.' : 'Aún no hay fichas. Importa tus datos o crea una nueva.') + '</div>';
     return h;

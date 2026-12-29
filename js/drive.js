@@ -42,10 +42,10 @@ const Drive = (function () {
     const j = await r.json(); return (j.files || []).sort((a, b) => (a.modifiedTime < b.modifiedTime ? 1 : -1))[0] || null;
   }
   async function bajar(id) { const r = await api(API + '/' + id + '?alt=media'); return r.json(); }
-  async function subir(id, texto) {
+  async function subir(id, texto, nombre) {
     if (id) { const r = await api(UP + '/' + id + '?uploadType=media', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: texto }); return (await r.json()).id; }
     const b = '----cartera' + Date.now();
-    const body = '--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify({ name: NAME, mimeType: 'application/json' }) +
+    const body = '--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify({ name: nombre || NAME, mimeType: 'application/json' }) +
       '\r\n--' + b + '\r\nContent-Type: application/json\r\n\r\n' + texto + '\r\n--' + b + '--';
     const r = await api(UP + '?uploadType=multipart&fields=id', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body });
     return (await r.json()).id;
@@ -94,7 +94,13 @@ const Drive = (function () {
   }
   function programar() { clearTimeout(timer); if (!meta().on) return; timer = setTimeout(() => sincronizar(false), 2500); }
 
+  /* Archivos sueltos de la app en tu Drive (encargos para el PC): leer y escribir por nombre */
+  async function buscarNombre(n) { const r = await api(API + '?q=' + encodeURIComponent("name='" + n + "' and trashed=false") + '&fields=files(id,modifiedTime)&spaces=drive&pageSize=5'); return ((await r.json()).files || []).sort((a, b) => (a.modifiedTime < b.modifiedTime ? 1 : -1))[0] || null; }
+  async function leerJson(n) { const f = await buscarNombre(n); return f ? bajar(f.id) : null; }
+  async function escribirJson(n, o) { const f = await buscarNombre(n); return subir(f && f.id, JSON.stringify(o), n); }
+
   return {
+    leerJson, escribirJson, permiso: i => conseguirToken(i), tienePermiso: () => !!token && Date.now() < tokenExp - 60000,
     init(o) {
       onEstado = o.onEstado; onDatos = o.onDatos; preguntar = o.preguntar;
       if (meta().on) { set('reconectar', 'toca para reconectar'); sincronizar(false); } else set('off');
