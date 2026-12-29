@@ -163,7 +163,8 @@ function construir(cf, splits) {
   if (anios.length < 3) throw new Error('Menos de 3 años de ventas en la SEC.');
   const col = k => anios.map(a => (s[k] && isN(s[k][a]) ? s[k][a] : null));
   const suma = (...ks) => anios.map(a => { const v = ks.map(k => (s[k] && isN(s[k][a]) ? s[k][a] : null)); return v.every(x => x == null) ? null : v.reduce((p, c) => p + (c || 0), 0); });
-  const daSuma = suma('da_inm', 'da_int'), daCol = col('da').map((x, i) => (x != null ? x : daSuma[i] != null ? Math.round(daSuma[i] * 1000) / 1000 : null));
+  /* La suma solo vale si están las dos partes ese año (o la empresa nunca publica intangibles) */
+  const daSuma = anios.map(a => { const v = k => (s[k] && isN(s[k][a]) ? s[k][a] : null), d = v('da_inm'), n = v('da_int'); return d > 0 && (n != null || !s.da_int) ? d + (n || 0) : null; }), daCol = col('da').map((x, i) => (x != null ? x : daSuma[i] != null ? Math.round(daSuma[i] * 1000) / 1000 : null));
   const hist = {
     ventas: col('ventas'), ebit: col('ebit'), da: daCol, intereses: col('intereses'), impuestos: col('impuestos'), minoritarios: anios.map(a => minoritariosDe(s, a)), otros: anios.map(() => 0),
     acciones: col('acciones'), capex: col('capex'), leases: anios.map(() => null), caja: suma('caja', 'inv_cp'), deuda: suma('deuda_lp', 'deuda_cp'), leases_deuda: anios.map(() => null),

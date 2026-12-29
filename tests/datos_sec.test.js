@@ -63,3 +63,7 @@ console.log('datos_sec ok');
   assert.deepStrictEqual(r, { fin: '2026-09-30', valor: 480 });
   console.log('ttm ok');
 }
+{ /* Amortizaciones por suma: solo con las dos partes del mismo año */
+  const h = (a, v) => ({ start: a + '-01-01', end: a + '-12-31', val: v * 1e6, form: '10-K', filed: (a + 1) + '-02-01' }), T = o => ({ units: { USD: Object.keys(o).map(a => h(+a, o[a])) } });
+  const r = require('../scripts/datos_sec.js').construir({ facts: { 'us-gaap': { Revenues: T({ 2022: 10, 2023: 11, 2024: 12 }), Depreciation: T({ 2022: 1, 2023: 2, 2024: 3 }), AmortizationOfIntangibleAssets: T({ 2022: 4, 2024: 6 }) } } });
+  require('assert').deepEqual(r.hist.da, [5, null, 9]); console.log('datos_sec suma da ok'); }
