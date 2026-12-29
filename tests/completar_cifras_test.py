@@ -256,3 +256,15 @@ r = c.completar(d, hoy=hoy, log=mudo); F = {f[0]: f for f in c.leer_csv(d / "Uno
 LIB = {k: v[:4] + ["Weighted average number of shares 12,345,678"] for k, v in LIB.items()}; (d / "Uno_datos.csv").unlink()
 r = c.completar(d, hoy=hoy, log=mudo); assert not r["escrito"] and r["faltan"] and not (d / "Uno_datos.csv").exists(), r
 print("completar_cifras ok")
+# repaso de todas las empresas: lo ya mirado no se relee, un cambio sí, y una carpeta rara no lo para
+with tempfile.TemporaryDirectory() as t:
+    b = pathlib.Path(t); mem, vistos = b / "m" / "repaso.json", []
+    for n in ("A", "B", "C"): (b / (n + c.SUFIJO)).mkdir(); (b / (n + c.SUFIJO) / f"{n}_AR_2025.pdf").write_text("x")
+    def uno(p):
+        vistos.append(p.name[0])
+        if p.name[0] == "C": raise ValueError("raro")
+        return {"escrito": p.name[0] == "A"}
+    assert c.repasar(b, mem, uno=uno, log=mudo) == ["A" + c.SUFIJO] and vistos == ["A", "B", "C"]
+    vistos.clear(); c.repasar(b, mem, uno=uno, log=mudo); assert vistos == ["C"]
+    (b / ("B" + c.SUFIJO) / "B_AR_2026.pdf").write_text("y"); vistos.clear(); c.repasar(b, mem, uno=uno, log=mudo); assert vistos == ["B", "C"]
+print("repaso ok")

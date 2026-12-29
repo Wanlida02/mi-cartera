@@ -219,6 +219,16 @@ def atender(enc: dict, base: Path, avisar) -> dict:
     return {"estado": "lista", "empresa": titulo, "carpeta": carpeta.name, "informes": n, "cifras": any(carpeta.glob("*_datos.csv")), "motor": MOTOR}
 
 
+def repaso(base: Path) -> None:
+    """Cada vez que se actualiza algo se repasa lo que falta en TODAS las empresas (sin tarea programada). Lo ya mirado no se relee."""
+    try:
+        _, out = ejecutar([AQUI / "completar_cifras.py", "--todas", "--carpeta", base], 90)
+        if not re.search(r"^Repaso: 0 ", out, re.M):
+            ejecutar([AQUI / "indice_informes.py", "--carpeta", base, "--drive"], 20)
+    except subprocess.TimeoutExpired:
+        log.warning("el repaso ha tardado demasiado; seguirá la próxima vez")
+
+
 def vuelta(dr, est: dict, base: Path) -> int:
     """Una pasada: atiende todos los encargos sin estado final. Devuelve cuántos ha hecho."""
     enc = dr.leer(F_ENC) or {}
@@ -246,6 +256,12 @@ def vuelta(dr, est: dict, base: Path) -> int:
             despierto(False)
         avisar(r); hechos += 1
         log.info("Encargo %s → %s", i, r)
+    if hechos:
+        despierto(True)
+        try:
+            repaso(base)
+        finally:
+            despierto(False)
     vivos = {str(x.get("id")) for x in enc.get("encargos") or []}
     est["encargos"] = {k: v for k, v in est["encargos"].items() if k in vivos}
     return hechos
@@ -255,12 +271,16 @@ def main():
     ap = argparse.ArgumentParser(description="Atiende los encargos «Pasar a valoración» de Mi Cartera.")
     ap.add_argument("--una", action="store_true", help="Atiende lo pendiente y termina")
     ap.add_argument("--carpeta", type=Path, default=BASE)
+    ap.add_argument("--repaso", action="store_true", help="Repasa lo que falta en todas las empresas, sube el índice (con correcciones.json) y termina")
     a = ap.parse_args()
     SD.DIR.mkdir(exist_ok=True)
     hs = [logging.handlers.RotatingFileHandler(SD.DIR / "vigilante.log", maxBytes=500_000, backupCount=1, encoding="utf-8")]
     if sys.stdout:
         hs.append(logging.StreamHandler(sys.stdout))
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", handlers=hs)
+    if a.repaso:
+        ejecutar([AQUI / "completar_cifras.py", "--todas", "--carpeta", a.carpeta], 90)
+        sys.exit(ejecutar([AQUI / "indice_informes.py", "--carpeta", a.carpeta, "--drive"], 20)[0])
     s = socket.socket()                 # candado: un solo vigilante a la vez
     try:
         s.bind(("127.0.0.1", CANDADO)); s.listen(1)

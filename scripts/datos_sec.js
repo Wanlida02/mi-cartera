@@ -18,7 +18,10 @@ const LINEAS = {
   impuestos: { tipo: 'flujo', tags: ['IncomeTaxExpenseBenefit'] },
   intereses: { tipo: 'flujo', tags: ['InterestExpense', 'InterestExpenseNonoperating', 'InterestExpenseDebt', 'InterestAndDebtExpense'] },
   acciones: { tipo: 'flujo', tags: ['WeightedAverageNumberOfDilutedSharesOutstanding'], escala: 1e6, unidad: 'shares' },
-  capex: { tipo: 'flujo', tags: ['PaymentsToAcquirePropertyPlantAndEquipment', 'PaymentsToAcquireProductiveAssets', 'PaymentsForCapitalImprovements'] },
+  capex: { tipo: 'flujo', tags: ['PaymentsToAcquirePropertyPlantAndEquipment', 'PaymentsToAcquireProductiveAssets', 'PaymentsForCapitalImprovements', 'PaymentsToExploreAndDevelopOilAndGasProperties'] },
+  /* Solo para completar las amortizaciones de quien no publica el total (Collegium, AXIL): inmovilizado + intangibles */
+  da_inm: { tipo: 'flujo', tags: ['Depreciation'] },
+  da_int: { tipo: 'flujo', tags: ['AmortizationOfIntangibleAssets'] },
   fco: { tipo: 'flujo', tags: ['NetCashProvidedByUsedInOperatingActivities'] },
   sbc: { tipo: 'flujo', tags: ['ShareBasedCompensation', 'AllocatedShareBasedCompensationExpense'] },
   dividendos: { tipo: 'flujo', tags: ['PaymentsOfDividendsCommonStock', 'PaymentsOfDividends'] },
@@ -51,7 +54,7 @@ const LINEAS_IFRS = {
   dividendos: { tipo: 'flujo', tags: ['DividendsPaidToEquityHoldersOfParentClassifiedAsFinancingActivities', 'DividendsPaidClassifiedAsFinancingActivities', 'DividendsPaid'] },
   recompras: { tipo: 'flujo', tags: ['PaymentsToAcquireOrRedeemEntitysShares'] },
   bpa: { tipo: 'flujo', tags: ['DilutedEarningsLossPerShare'], escala: 1, unidad: '/shares' },
-  caja: { tipo: 'saldo', tags: ['CashAndCashEquivalents'] },
+  caja: { tipo: 'saldo', tags: ['CashAndCashEquivalents', 'Cash'] },
   inv_cp: { tipo: 'saldo', tags: ['ShorttermDepositsNotClassifiedAsCashEquivalents'] },
   deuda_lp: { tipo: 'saldo', tags: ['LongtermBorrowings', 'NoncurrentPortionOfNoncurrentBorrowings', 'Borrowings'] },
   deuda_cp: { tipo: 'saldo', tags: ['ShorttermBorrowings', 'CurrentBorrowingsAndCurrentPortionOfNoncurrentBorrowings', 'CurrentPortionOfLongtermBorrowings'] },
@@ -160,8 +163,9 @@ function construir(cf, splits) {
   if (anios.length < 3) throw new Error('Menos de 3 años de ventas en la SEC.');
   const col = k => anios.map(a => (s[k] && isN(s[k][a]) ? s[k][a] : null));
   const suma = (...ks) => anios.map(a => { const v = ks.map(k => (s[k] && isN(s[k][a]) ? s[k][a] : null)); return v.every(x => x == null) ? null : v.reduce((p, c) => p + (c || 0), 0); });
+  const daSuma = suma('da_inm', 'da_int'), daCol = col('da').map((x, i) => (x != null ? x : daSuma[i] != null ? Math.round(daSuma[i] * 1000) / 1000 : null));
   const hist = {
-    ventas: col('ventas'), ebit: col('ebit'), da: col('da'), intereses: col('intereses'), impuestos: col('impuestos'), minoritarios: anios.map(a => minoritariosDe(s, a)), otros: anios.map(() => 0),
+    ventas: col('ventas'), ebit: col('ebit'), da: daCol, intereses: col('intereses'), impuestos: col('impuestos'), minoritarios: anios.map(a => minoritariosDe(s, a)), otros: anios.map(() => 0),
     acciones: col('acciones'), capex: col('capex'), leases: anios.map(() => null), caja: suma('caja', 'inv_cp'), deuda: suma('deuda_lp', 'deuda_cp'), leases_deuda: anios.map(() => null),
     goodwill: col('goodwill'), equity: col('equity'), ni_reportado: col('ni_reportado'), fco: col('fco'), sbc: col('sbc'), dividendos: col('dividendos'), recompras: col('recompras'), bpa: col('bpa')
   };
