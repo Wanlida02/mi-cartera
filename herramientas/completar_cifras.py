@@ -761,7 +761,11 @@ def rellenar(ruta, filas, cab, anios, t, orig, ast, carpeta, simular, log):
     of = lambda m, a: num_csv(por[m][1 + anios.index(a)]) if m in por else None
     vale = [a for a in anios if all(of(m, a) is not None and a in t.get(m, {}) and abs(of(m, a) - t[m][a]) <= max(0.6, 0.005 * abs(of(m, a))) for m in (V, NI))]
     puestos = {}
-    for m in [x for x in ORDEN if x in orig]:
+    try:                                                        # líneas que una revisión a mano retiró: {"Empresa": ["Deuda LP", …]}
+        fuera = json.loads((carpeta.parent / "_herramientas" / "no_completar.json").read_text(encoding="utf-8-sig")).get(carpeta.name.removesuffix(SUFIJO).strip(), [])
+    except (OSError, ValueError, AttributeError):
+        fuera = []
+    for m in [x for x in ORDEN if x in orig and x not in fuera]:
         no = de_fiar(m, {a: of(m, a) for a in vale}, {a: t[m][a] for a in vale if a in t.get(m, {})}, {a: of(V, a) for a in vale}, orig[m])
         if no:
             if any(of(m, a) is None and a in t.get(m, {}) for a in vale):
@@ -770,7 +774,7 @@ def rellenar(ruta, filas, cab, anios, t, orig, ast, carpeta, simular, log):
         if m == GF and re.search(r"\bnet\b", orig[m], re.I):
             ast.setdefault(m, {}).update({a: "neto de ingresos financieros" for a in vale if a in t[m]})
         for a in vale:
-            if a in t.get(m, {}) and of(m, a) is None:
+            if a in t.get(m, {}) and of(m, a) is None and (t[m][a] or m not in (DCP, DLP, DT, ARR, FC)):
                 if m not in por:
                     por[m] = [m] + [""] * len(anios) + [""]; filas.append(por[m])
                 por[m][1 + anios.index(a)] = texto_num(m, t[m][a]); puestos.setdefault(m, []).append(a)
@@ -797,9 +801,12 @@ def contraste(por, anios, t, ast, log):
     return {"escrito": False, "faltan": [], "asteriscos": 0, "bien": bien, "mal": mal, "mal_ast": conast}
 
 
+LECTOR = "1"      # subirlo solo cuando el lector sepa leer algo más: obliga a releer todas las empresas (una hora)
+
+
 def huella(carpeta: Path) -> str:
-    """Cambia si cambian los PDF, el CSV o el propio lector: así el repaso no relee lo que ya miró."""
-    h = hashlib.sha1(Path(__file__).read_bytes())
+    """Cambia si cambian los PDF, el CSV o LECTOR: así el repaso no relee lo que ya miró."""
+    h = hashlib.sha1(LECTOR.encode())
     for p in sorted(carpeta.iterdir()):
         if p.suffix.lower() == ".pdf" or p.name.endswith("_datos.csv"):
             s = p.stat(); h.update(f"{p.name}|{s.st_size}|{int(s.st_mtime)}".encode())
