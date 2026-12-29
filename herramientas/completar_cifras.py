@@ -17,7 +17,7 @@ Requisitos: pip install pypdf
 """
 from __future__ import annotations
 
-import argparse, csv, datetime as dt, html, os, re, shutil, sys, tempfile, unicodedata, urllib.error, urllib.parse, urllib.request, urllib.robotparser
+import argparse, csv, datetime as dt, hashlib, html, json, os, re, shutil, sys, tempfile, unicodedata, urllib.error, urllib.parse, urllib.request, urllib.robotparser
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -766,11 +766,48 @@ def contraste(por, anios, t, ast, log):
     return {"escrito": False, "faltan": [], "asteriscos": 0, "bien": bien, "mal": mal, "mal_ast": conast}
 
 
+def huella(carpeta: Path) -> str:
+    """Cambia si cambian los PDF, el CSV o el propio lector: así el repaso no relee lo que ya miró."""
+    h = hashlib.sha1(Path(__file__).read_bytes())
+    for p in sorted(carpeta.iterdir()):
+        if p.suffix.lower() == ".pdf" or p.name.endswith("_datos.csv"):
+            s = p.stat(); h.update(f"{p.name}|{s.st_size}|{int(s.st_mtime)}".encode())
+    return h.hexdigest()
+
+
+def repasar(base: Path, memoria: Path, simular=False, uno=None, log=print) -> list[str]:
+    """Repasa TODAS las empresas y completa lo que les falte. Devuelve las que han cambiado."""
+    uno = uno or (lambda c: completar(c, simular, log=log, paralelo=True))
+    try:
+        visto = json.loads(memoria.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        visto = {}
+    cambian = []
+    for c in sorted(base.iterdir()):
+        if not c.is_dir() or c.name[:1] in "_." or not c.name.endswith(SUFIJO) or visto.get(c.name) == huella(c):
+            continue
+        try:
+            r = uno(c)
+        except Exception as e:           # una carpeta rara no para el repaso; se reintenta en el siguiente
+            log(f"{c.name}: no se ha podido repasar ({e})"); continue
+        if r.get("escrito"):
+            cambian.append(c.name)
+        if not simular:
+            visto[c.name] = huella(c)
+            memoria.parent.mkdir(exist_ok=True); memoria.write_text(json.dumps(visto, ensure_ascii=False), encoding="utf-8")
+    return cambian
+
+
 def main():
     ap = argparse.ArgumentParser(description="Completa desde los PDF las cifras que faltan en el CSV de una empresa.")
-    ap.add_argument("empresa"); ap.add_argument("--carpeta", type=Path, default=CARPETA_BASE)
+    ap.add_argument("empresa", nargs="?"); ap.add_argument("--todas", action="store_true", help="Repasa todas las empresas"); ap.add_argument("--carpeta", type=Path, default=CARPETA_BASE)
     ap.add_argument("--simular", action="store_true"); ap.add_argument("--sin-web", action="store_true"); ap.add_argument("--comparar", action="store_true")
     a = ap.parse_args()
+    if a.todas:
+        r = repasar(a.carpeta, Path.home() / ".mi-cartera" / "repaso.json", a.simular)
+        print("Repaso:", len(r), "empresas completadas", ", ".join(r)); return
+    if not a.empresa:
+        ap.error("di la empresa o usa --todas")
     c = a.carpeta / (a.empresa + SUFIJO)
     if not c.is_dir():
         sys.exit(f"No existe {c}")

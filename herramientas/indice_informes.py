@@ -215,9 +215,16 @@ def main():
                 empresas.append(e)
         elif "annual report" in c.name.lower() or "informe" in c.name.lower():
             avisos.append(f"{c.name}: la carpeta debe llamarse «<Empresa>{SUFIJO}» (en minúsculas y con ese espacio) para que se indexe")
+    corr = []                            # correcciones de datos para la app (así ninguna exige publicar una versión)
+    fc = Path(__file__).resolve().parent / "correcciones.json"
+    if fc.exists():
+        try:
+            corr = json.loads(fc.read_text(encoding="utf-8-sig"))
+        except ValueError as e:
+            avisos.append(f"correcciones.json no se entiende ({e}); no se han enviado las correcciones")
     salida = a.salida or (a.carpeta / "indice_informes.json")
     salida.write_text(json.dumps({"version": 1, "generado": dt.datetime.now().isoformat(timespec="seconds"),
-                                  "empresas": empresas, "avisos": avisos}, ensure_ascii=False, indent=1), encoding="utf-8")
+                                  "empresas": empresas, "avisos": avisos, "correcciones": corr}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(empresas)} empresas indexadas → {salida}")
     if avisos:
         print(f"\n⚠ {len(avisos)} aviso(s):")

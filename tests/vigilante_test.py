@@ -55,4 +55,8 @@ with tempfile.TemporaryDirectory() as t:
     f.write_text(cab + "| 2024 | AR | — | ya estaba |\n| 2025 | AR | x | [n](https://n) |\n\nNota: z\n", encoding="utf-8")
     V.conservar_fuentes(c, cab + "| 2024 | AR | x | [a](https://a) |\n| 2025 | AR | x | [v](https://v) |\n| 2026 | AR | x | [w](https://w) |\n")
     assert f.read_text(encoding="utf-8") == cab + "| 2024 | AR | x | [a](https://a) |\n| 2025 | AR | x | [n](https://n) |\n| 2026 | AR | x | [w](https://w) |\n\nNota: z\n", f.read_text(encoding="utf-8")
+    # al terminar un encargo se repasan todas las empresas; si algo cambia, se vuelve a subir el índice
+    orden.clear(); V.ejecutar = lambda a, m: (orden.append([str(x) for x in a]), (0, "Repaso: 2 empresas completadas A, B"))[1]
+    V.repaso(base); assert "--todas" in orden[0] and "--drive" in orden[1]
+    orden.clear(); V.ejecutar = lambda a, m: (orden.append(a), (0, "Repaso: 0 empresas completadas "))[1]; V.repaso(base); assert len(orden) == 1
 print("vigilante ok")

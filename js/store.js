@@ -6,7 +6,7 @@ const Store = (function () {
   const INFO = 'mi-cartera:precios-info';
   let data = null, aviso = '', avisoCarga = '', info = null, gen = 0;   // gen: sube cuando los datos se sustituyen desde fuera (Drive, importar); invalida un «Deshacer» pendiente
   try { info = JSON.parse(localStorage.getItem(INFO) || 'null'); } catch (e) { info = null; }
-  const subs = [];
+  const subs = [], toques = [];   // toques: se avisan en CUALQUIER cambio de datos (también los que llegan solos), para el repaso de lo que falta
 
   function load() {
     try {
@@ -26,6 +26,7 @@ const Store = (function () {
     try { localStorage.setItem(KEY, JSON.stringify(data)); aviso = ''; }
     catch (e) { aviso = 'No se pudo guardar en este dispositivo (¿navegación privada o sin espacio?). Exporta una copia.'; }
     if (!silencioso) subs.forEach(f => f());
+    toques.forEach(f => f());
     return !aviso;
   }
   function validar(o) {
@@ -46,6 +47,7 @@ const Store = (function () {
     data = Logic.normalizar(validar(o));
     data.historico = Logic.unirHistorico(previo, data.historico); gen++;   // las fotos diarias de este dispositivo no se pierden al traer los datos de Drive
     try { localStorage.setItem(KEY, JSON.stringify(data)); aviso = ''; } catch (e) { aviso = 'No se pudo guardar en este dispositivo.'; }
+    toques.forEach(f => f());
   }
   /* Foto del día del valor de la cartera (no cuenta como edición tuya: viaja a Drive con la siguiente) */
   function foto() { if (data && Logic.fotoDiaria(data)) save(true); }
@@ -85,5 +87,5 @@ const Store = (function () {
       return n;
     } catch (e) { return false; }
   }
-  return { splitsNuevos: () => { const x = splitsNuevos; splitsNuevos = null; return x; }, avisoCarga: () => avisoCarga, copiaIlegible: () => { try { return localStorage.getItem(ROTA); } catch (e) { return null; } }, restaurar, generacion: () => gen, foto, load, save, adopt, importar, exportar, marcarCopia, ultimaCopia, cargarPreciosAuto, get: () => data, preciosInfo: () => info, aviso: () => aviso, onChange: f => subs.push(f) };
+  return { splitsNuevos: () => { const x = splitsNuevos; splitsNuevos = null; return x; }, avisoCarga: () => avisoCarga, copiaIlegible: () => { try { return localStorage.getItem(ROTA); } catch (e) { return null; } }, restaurar, generacion: () => gen, foto, load, save, adopt, importar, exportar, marcarCopia, ultimaCopia, cargarPreciosAuto, get: () => data, preciosInfo: () => info, aviso: () => aviso, onChange: f => subs.push(f), onToque: f => toques.push(f) };
 })();
