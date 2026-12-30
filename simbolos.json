@@ -317,7 +317,8 @@
     "DEZ": {
       "y": [
         "DEZ.DE"
-      ]
+      ],
+      "pausa": true
     },
     "ADBE": {
       "y": [
@@ -347,6 +348,16 @@
     "OGI": {
       "y": [
         "OGI"
+      ]
+    },
+    "AXIL": {
+      "y": [
+        "AXIL"
+      ]
+    },
+    "FONIX": {
+      "y": [
+        "FONIX"
       ]
     }
   },
