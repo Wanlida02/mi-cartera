@@ -24,13 +24,13 @@ const srv = http.createServer((q, r) => { const p = path.join(root, q.url.split(
   pg.on('pageerror', e => errs.push(e.message));
   await pg.goto('http://localhost:' + srv.address().port + '/');
   await pg.evaluate(t => { Store.importar(t); }, JSON.stringify(Object.assign(L.normalizar(null), { posiciones: d.posiciones, fichas: d.fichas })));
-  await pg.reload(); await pg.click('[data-tab=informes]');
+  await pg.reload(); await pg.evaluate(() => document.querySelector('[data-tab=informes]').click());
   assert((await pg.textContent('#vista')).includes('indice_informes.json'), 'sin índice: explica cómo cargarlo');
   const tmp = path.join(__dirname, '_indice.tmp.json'); fs.writeFileSync(tmp, JSON.stringify(indice));
   await pg.click('#btn-ajustes'); await pg.setInputFiles('#a-inf', tmp); await pg.waitForTimeout(300); fs.unlinkSync(tmp);
   const t = await pg.textContent('#vista'); assert(t.includes('Linde') && t.includes('Sin informes descargados') && t.includes('Microsoft'), t.slice(0, 200));
   await pg.fill('#qi', 'lin'); assert.equal(await pg.locator('[data-inf]').count(), 1);
-  await pg.click('[data-inf]'); const dlg = await pg.textContent('#dlg'); assert(dlg.includes('Linde_10K_2025.pdf') && dlg.includes('Ventas') && dlg.includes('33.500'), dlg.slice(0, 300));
+  await pg.click('[data-inf]'); await pg.waitForTimeout(150); const dlg = await pg.textContent((await pg.evaluate(() => document.getElementById('dlg').open)) ? '#dlg' : '#vista'); assert(dlg.includes('Linde_10K_2025.pdf') && dlg.includes('Ventas') && dlg.includes('33.500'), dlg.slice(0, 300));
   await pg.screenshot({ path: process.argv[2] || '/tmp/informes.png' });
   assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'sin scroll horizontal');
   assert.deepEqual(errs, []); console.log('informes ok'); await b.close(); srv.close();

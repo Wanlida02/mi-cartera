@@ -5,17 +5,17 @@
   const posDe = tk => D().posiciones.findIndex(p => L.tickerDe(D(), p) === tk);
   const infDe = tk => { const I = L.informes(D()); return I ? I.lista.findIndex(e => (e.tk || '').toUpperCase() === String(tk).toUpperCase()) : -1; };
   const destinos = tk => {
-    const d = D(), o = [];
+    const d = D(), o = [['pos', 'Resumen']];
     if (d.fichas[tk]) o.push(['val', 'Valoración']);
     if ((d.cribado || {})[tk]) o.push(['cri', 'Cribado']);
-    if (infDe(tk) >= 0) o.push(['inf', 'Informes']);
     if ((d.resultados || []).some(r => r.tk === tk) || (d.fichas[tk] && posDe(tk) >= 0)) o.push(['res', 'Resultados']);
-    if (posDe(tk) >= 0) o.push(['pos', 'Posición']);
+    if (infDe(tk) >= 0) o.push(['inf', 'Informes']);
     return o;
   };
-  /* actual: el destino en el que ya estás (no se muestra) */
+  U.destinos = destinos;
+  /* actual: el destino en el que ya estás (no se muestra). Dentro de la página de la empresa no hace falta: ya tiene sus apartados arriba */
   U.enlaces = (tk, actual) => {
-    if (!tk) return ''; const o = destinos(tk).filter(x => x[0] !== actual); if (!o.length) return '';
+    if (!tk || ['val', 'cri', 'inf', 'pos'].includes(actual)) return ''; const o = destinos(tk).filter(x => x[0] !== actual); if (!o.length) return '';
     return '<div class="links" role="navigation" aria-label="Ir a otra pestaña de ' + esc(tk) + '"><span class="mut small">Ir a</span>' + o.map(([g, n]) => '<button type="button" class="lk" data-go="' + g + '" data-tk="' + esc(tk) + '">' + n + '</button>').join('') + '</div>';
   };
   U.ir = (g, tk) => {

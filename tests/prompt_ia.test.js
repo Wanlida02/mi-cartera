@@ -7,7 +7,7 @@ const srv = http.createServer((q, r) => { const p = path.join(root, q.url.split(
   await pg.route('https://api.github.com/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: '{"simbolos":{}}' }));
   await pg.goto('http://localhost:' + srv.address().port + '/');
   await pg.evaluate(() => { const d = Store.get(); d.cribado.VID = { ticker: 'VID', nombre: 'Vidrala', origen: 'manual' }; });
-  await pg.click('[data-tab=cribado]'); await pg.evaluate(() => document.querySelectorAll('details').forEach(x => x.open = true)); await pg.click('[data-c=abrir][data-k=VID]'); await pg.click('[data-c=ia]'); await pg.click('#cr-cp'); await pg.waitForTimeout(300);
+  await pg.evaluate(() => document.querySelector('[data-tab=cribado]').click()); await pg.waitForTimeout(600); await pg.evaluate(() => document.querySelectorAll('details').forEach(x => x.open = true)); await pg.click('[data-c=abrir][data-k=VID]'); await pg.click('[data-c=ia]'); await pg.click('#cr-cp'); await pg.waitForTimeout(300);
   const txt = await pg.evaluate(async () => { const v = document.querySelector('#cr-json').value; return v || await navigator.clipboard.readText().catch(() => ''); });
   const dlg = await pg.textContent('#dlg'); assert(/búsqueda en internet/.test(dlg), dlg.slice(0, 300));
   const p = await pg.evaluate(() => Cribado.prompt('VID', '', null)); assert(/Yahoo Finance/.test(p) && /MarketScreener/.test(p) && !/responde con tu mejor conocimiento/.test(p) && !/mejor estimación aproximada/.test(p));

@@ -7,7 +7,7 @@ const srv = http.createServer((q, r) => { const p = path.join(root, q.url.split(
   pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => m.type() === 'error' && !/404/.test(m.text()) && errs.push(m.text())); pg.on('dialog', d => d.accept());
   await pg.route('https://api.github.com/**', r => r.fulfill({ status: 404, body: '' })); await pg.goto('http://localhost:' + srv.address().port + '/');
   await pg.click('#btn-ajustes'); await pg.setInputFiles('#a-imp', process.argv[2]); await pg.waitForTimeout(500);
-  await pg.click('[data-tab=valoracion]'); let t = await pg.textContent('#vista');
+  await pg.evaluate(() => document.querySelector('[data-tab=valoracion]').click()); let t = await pg.textContent('#vista');
   assert(t.includes('En cartera') && t.includes('Watchlist'), t.slice(0, 200));
   const n = await pg.locator('[data-v=abrir]').count(); assert(n > 20, 'fichas: ' + n);
   await pg.click('[data-v=abrir][data-k=LIN]'); t = await pg.textContent('#vista');
@@ -20,8 +20,8 @@ const srv = http.createServer((q, r) => { const p = path.join(root, q.url.split(
   assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'sin scroll horizontal');
   await pg.click('[data-v=reset]'); assert.equal(await pg.evaluate(() => Store.get().fichas.LIN.escenarios), undefined);
   await pg.click('[data-v=datos]'); assert(await pg.locator('#dlg .hc').count() > 50); await pg.click('#v-ds'); await pg.waitForTimeout(150);
-  for (const k of ['MSFT', 'JPM', 'BAC']) if (await pg.locator('[data-v=abrir][data-k=' + k + ']').count()) { await pg.click('[data-v=volver]'); await pg.click('[data-v=abrir][data-k=' + k + ']'); assert((await pg.textContent('#vista')).includes('Precio objetivo'), k); }
-  await pg.click('[data-v=volver]'); await pg.click('[data-v=nueva]'); await pg.fill('#n-tk', 'nvt'); await pg.fill('#n-nom', 'Nueva'); await pg.click('#n-ok'); await pg.waitForTimeout(200);
+  for (const k of ['MSFT', 'JPM', 'BAC']) if (await pg.locator('[data-v=abrir][data-k=' + k + ']').count()) { await pg.click('#emp-atras'); await pg.click('[data-v=abrir][data-k=' + k + ']'); assert((await pg.textContent('#vista')).includes('Precio objetivo'), k); }
+  await pg.click('#emp-atras'); await pg.click('[data-v=nueva]'); await pg.fill('#n-tk', 'nvt'); await pg.fill('#n-nom', 'Nueva'); await pg.click('#n-ok'); await pg.waitForTimeout(200);
   t = await pg.textContent('#vista'); assert(t.includes('NVT'), 'ficha nueva'); 
   assert.deepEqual(errs, []); console.log('valoracion ok'); await b.close(); srv.close();
 })().catch(e => { console.error('FALLO', e.message); process.exit(1); });

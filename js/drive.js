@@ -3,7 +3,7 @@
    El ID de cliente no es secreto (identifica la app, no da acceso a nada). */
 const Drive = (function () {
   const CLIENT_ID = '480691248279-u661oqhnte0qa5ffna3dkr6vf6c1q4gr.apps.googleusercontent.com';
-  const SCOPE = 'https://www.googleapis.com/auth/drive.file', NAME = 'mi-cartera-datos.json', NAME_INF = 'mi-cartera-informes.json', MK = 'mi-cartera:drive';
+  const SCOPE = 'https://www.googleapis.com/auth/drive.file', NAME = 'mi-cartera-datos.json', NAME_INF = 'mi-cartera-informes.json', NAME_IDEAS = 'mi-cartera-ideas.json', IK = 'mi-cartera:ideas', MK = 'mi-cartera:drive';
   const API = 'https://www.googleapis.com/drive/v3/files', UP = 'https://www.googleapis.com/upload/drive/v3/files';
   let token = null, tokenExp = 0, client = null, estado = 'off', detalle = '', timer = null, ocupado = false, pendiente = false, onEstado = () => { }, onDatos = () => { }, preguntar = null;
 
@@ -63,13 +63,25 @@ const Drive = (function () {
     } catch (e) { if (/sesión caducada/.test(e.message)) throw e; return false; }
   }
 
+  /* Ideas del agente: las sube el PC (vigilante.py); aquí solo se leen. Privadas: Drive y la copia de este dispositivo */
+  const ideas = () => { try { const o = JSON.parse(localStorage.getItem(IK) || 'null'); return o && Array.isArray(o.ideas) ? o : null; } catch (e) { return null; } };
+  let ideasT = 0;
+  async function traerIdeas(forzar) {
+    if (!forzar && Date.now() - ideasT < 600000) return;
+    try {
+      const o = await leerJson(NAME_IDEAS); ideasT = Date.now(); if (!o || !Array.isArray(o.ideas)) return;
+      const t = JSON.stringify(o); if (t === localStorage.getItem(IK)) return;
+      localStorage.setItem(IK, t); onDatos();
+    } catch (e) { if (/sesión caducada/.test(e.message)) throw e; }
+  }
+
   /* Sincroniza: decide si bajar, subir o preguntar. «synced» = updatedAt de la última versión que coincidió con Drive. */
   async function sincronizar(interactivo) {
     if (ocupado) { pendiente = true; return; }
     ocupado = true; set('sync', 'sincronizando…');
     try {
       await conseguirToken(interactivo);
-      await traerInformes();
+      await traerInformes(); await traerIdeas(interactivo);
       const loc = Store.get(), m = meta(); let f = null;
       if (m.fileId) { try { f = { id: m.fileId }; var remoto = await bajar(m.fileId); } catch (e) { if (/404/.test(e.message)) { f = null; } else throw e; } }
       if (!f) { f = await buscar(); if (f) var remoto = await bajar(f.id); }
@@ -100,7 +112,7 @@ const Drive = (function () {
   async function escribirJson(n, o) { const f = await buscarNombre(n); return subir(f && f.id, JSON.stringify(o), n); }
 
   return {
-    leerJson, escribirJson, permiso: i => conseguirToken(i), tienePermiso: () => !!token && Date.now() < tokenExp - 60000,
+    ideas, leerJson, escribirJson, permiso: i => conseguirToken(i), tienePermiso: () => !!token && Date.now() < tokenExp - 60000,
     init(o) {
       onEstado = o.onEstado; onDatos = o.onDatos; preguntar = o.preguntar;
       if (meta().on) { set('reconectar', 'toca para reconectar'); sincronizar(false); } else set('off');
@@ -109,7 +121,7 @@ const Drive = (function () {
     },
     conectar() { return sincronizar(true); },
     ahora() { return sincronizar(true); },
-    desconectar() { try { localStorage.removeItem(MK); } catch (e) { } if (token && window.google) try { google.accounts.oauth2.revoke(token, () => { }); } catch (e) { } token = null; set('off'); },
+    desconectar() { try { localStorage.removeItem(MK); localStorage.removeItem(IK); } catch (e) { } if (token && window.google) try { google.accounts.oauth2.revoke(token, () => { }); } catch (e) { } token = null; set('off'); },
     async releerInformes() { try { await conseguirToken(true); } catch (e) { return { ok: false, msg: e.message }; } const ok = await traerInformes(true); const I = Store.get().informes; return { ok: !!ok, n: I && I.empresas ? I.empresas.length : 0, generado: I && I.generado }; },
     estado: () => ({ estado, detalle, conectado: !!meta().on })
   };

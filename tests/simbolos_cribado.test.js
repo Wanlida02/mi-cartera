@@ -17,7 +17,7 @@ const srv = http.createServer((q, r) => { const p = path.join(root, q.url.split(
   await pg.evaluate(t => { localStorage.setItem('mc_gh_token', 'x'); const d = Store.get(); const f = tk => ({ ticker: tk, nombre: tk + ' Co', divisa: 'USD', anio_base: 2024, anios: t.anios, hist: t.hist, conf: {}, fuentes: [], notas: [], fecha_datos: '2026-01-01' });
     ['AAA', 'BBB', 'CCC'].forEach(k => { d.fichas[k] = f(k); d.cribado[k] = { ticker: k, nombre: k + ' Co', origen: 'ficha' }; });
     d.posiciones.push({ id: 'p1', ticker: 'AAA', empresa: 'AAA Co', cantidad: 1, precio_medio_compra: 10, moneda: 'USD' }); }, t);
-  await pg.click('[data-tab=cribado]'); await pg.waitForTimeout(700);
+  await pg.evaluate(() => document.querySelector('[data-tab=cribado]').click()); await pg.waitForTimeout(700);
   const x = await pg.textContent('#vista'); assert(x.includes('Fuera de cartera') && x.includes('En cartera'), x.slice(0, 300));
   assert(x.includes('Lista de precios por actualizar') && x.includes('BBB'), x.slice(0, 600));
   await pg.click('[data-c=simbolos]'); await pg.waitForTimeout(500);

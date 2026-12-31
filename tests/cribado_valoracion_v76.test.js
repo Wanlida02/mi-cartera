@@ -21,7 +21,7 @@ const srv = http.createServer((q, r) => { const p = path.join(root, q.url.split(
   const de = (G, g) => (G.find(x => x.g === g) || { ks: [] });
   try {
     await pg.goto('http://localhost:' + srv.address().port + '/'); await pg.waitForTimeout(500);
-    await pg.click('[data-tab=valoracion]'); await pg.waitForTimeout(300);
+    await pg.evaluate(() => document.querySelector('[data-tab=valoracion]').click()); await pg.waitForTimeout(300);
     let G = await grupos();
     /* Lo esperado sale del propio veredicto del cribado (depende del precio del día) */
     const pasa = await pg.evaluate(() => Object.fromEntries(['AAPL', 'AZO', 'GCT', 'KRI', 'LIN', 'ZZZ'].map(k => [k, UI.cribadoPasa(k)])));
@@ -37,30 +37,30 @@ const srv = http.createServer((q, r) => { const p = path.join(root, q.url.split(
     assert.equal(de(G, 'cartera').open, true);
     /* Plegar «En cartera» se recuerda al volver a abrir la app */
     await pg.click('details.vgrp[data-vg="cartera"] > summary'); await pg.waitForFunction(() => JSON.parse(localStorage.getItem('mi-cartera:val-plegado') || '{}').cartera === 0);   /* el «toggle» guarda el estado un instante después del clic */
-    await pg.reload(); await pg.waitForTimeout(1200); await pg.evaluate(() => UI.irA('valoracion')); await pg.waitForTimeout(300);   /* tras recargar, el arranque puede repintar el inicio después de un clic temprano */
+    await pg.reload(); await pg.waitForTimeout(1200); await pg.evaluate(() => document.querySelector('[data-tab=valoracion]').click()); await pg.waitForTimeout(300);   /* tras recargar, el arranque puede repintar el inicio después de un clic temprano */
     assert.equal(de(await grupos(), 'cartera').open, false, 'se recuerda plegado');
     /* LIN pendiente → «Crear ficha» abre la ficha nueva con el ticker y el nombre */
     await pg.click('[data-v="nuevade"][data-k="LIN"]'); await pg.waitForTimeout(150);
     assert.equal(await pg.inputValue('#n-tk'), 'LIN'); assert(/Linde/i.test(await pg.inputValue('#n-nom')), await pg.inputValue('#n-nom')); await pg.evaluate(() => UI.cerrar());
     /* Cribado: pasar KRI a mano, con nota */
-    await pg.click('[data-tab=cribado]'); await pg.waitForTimeout(200); await pg.click('[data-c="abrir"][data-k="KRI"]'); await pg.waitForTimeout(200);
+    await pg.evaluate(() => document.querySelector('[data-tab=cribado]').click()); await pg.waitForTimeout(200); await pg.click('[data-c="abrir"][data-k="KRI"]'); await pg.waitForTimeout(200);
     assert(/^Vigilar/.test(await pg.textContent('#vista h2')));
     await pg.click('[data-c="pasar"]'); await pg.fill('#pm-n', 'Múltiplo inflado por un año extraordinario'); await pg.click('#pm-ok'); await pg.waitForTimeout(200);
     const c = await pg.evaluate(() => Store.get().cribado.KRI.paso_manual);
     assert(c && c.nota === 'Múltiplo inflado por un año extraordinario' && c.fecha === L.today() && /^Vigilar/.test(c.antes), JSON.stringify(c));
     assert(/Pasa el cribado · a mano/.test(await pg.textContent('#vista h2')) && /La pasaste tú el .*Múltiplo inflado/.test(await pg.textContent('#vista')));
-    await pg.click('[data-c="volver"]'); await pg.waitForTimeout(150);
+    await pg.click('#emp-atras'); await pg.waitForTimeout(150);
     const grupoCr = await pg.$$eval('#vista details.card', ds => ds.map(x => x.querySelector('summary').textContent.trim().split(' ')[0] + ':' + [...x.querySelectorAll('[data-c="abrir"]')].map(e => e.dataset.k).join(',')));
     assert(grupoCr.some(x => /^Pasan:.*KRI/.test(x)), 'en el cribado, KRI en «Pasan»: ' + grupoCr);
     /* … y en Valoración pasa de «Otras» a la watchlist */
-    await pg.click('[data-tab=valoracion]'); await pg.waitForTimeout(200); G = await grupos();
+    await pg.evaluate(() => document.querySelector('[data-tab=valoracion]').click()); await pg.waitForTimeout(200); G = await grupos();
     assert(de(G, 'pasan').ks.includes('KRI') && !de(G, 'otras').ks.includes('KRI'), JSON.stringify(G));
     /* Volver a «Vigilar» (con Deshacer) */
-    await pg.click('[data-tab=cribado]'); await pg.click('[data-c="abrir"][data-k="KRI"]'); await pg.click('[data-c="despasar"]'); await pg.waitForTimeout(150);
+    await pg.evaluate(() => document.querySelector('[data-tab=cribado]').click()); await pg.click('[data-c="abrir"][data-k="KRI"]'); await pg.click('[data-c="despasar"]'); await pg.waitForTimeout(150);
     assert(!(await pg.evaluate(() => Store.get().cribado.KRI.paso_manual)) && /^Vigilar/.test(await pg.textContent('#vista h2')));
     await pg.click('#toast .toast-b'); await pg.waitForTimeout(150); assert(await pg.evaluate(() => !!Store.get().cribado.KRI.paso_manual), 'Deshacer devuelve el paso manual');
     /* Una en «Pasa» o «Descartar» no ofrece el botón */
-    await pg.click('[data-c="volver"]').catch(() => {}); await pg.evaluate(() => UI.irA('cribado')); await pg.click('[data-c="abrir"][data-k="AZO"]'); assert(!(await pg.$('[data-c="pasar"]')) || !(await pg.evaluate(() => UI.cribadoPasa('AZO'))), 'si ya pasa, sin botón');
+    await pg.click('#emp-atras').catch(() => {}); await pg.evaluate(() => document.querySelector('[data-tab=cribado]').click()); await pg.click('[data-c="abrir"][data-k="AZO"]'); assert(!(await pg.$('[data-c="pasar"]')) || !(await pg.evaluate(() => UI.cribadoPasa('AZO'))), 'si ya pasa, sin botón');
     assert.deepEqual(errs, []);
     console.log('cribado valoracion v76 ok');
   } catch (e) { console.error('FALLO', e.message); process.exitCode = 1; }

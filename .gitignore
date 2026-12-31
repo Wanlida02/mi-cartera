@@ -4,3 +4,4 @@ node_modules/
 herramientas/cliente_secreto.txt
 cliente_secreto*
 __pycache__/
+ideas.json

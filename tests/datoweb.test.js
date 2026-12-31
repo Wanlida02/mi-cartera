@@ -17,7 +17,7 @@ const FX = fs.readFileSync(path.join(__dirname, 'fixture_TST.json'), 'utf8');
   await pg.goto('http://localhost:' + srv.address().port + '/');
   await pg.evaluate(t => Store.importar(t), JSON.stringify(L.normalizar(null))); await pg.reload();
   await pg.evaluate(() => { DatosWeb.pausa = 200; });
-  await pg.click('[data-tab=cribado]');
+  await pg.evaluate(() => document.querySelector('[data-tab=cribado]').click());
   // sin token: muestra ayuda
   await pg.fill('#cr-new', 'tst'); await pg.click('[data-c=nuevo]'); await pg.waitForSelector('#gh-ok');
   let t = await pg.textContent('#dlg'); assert(t.includes('Actions') && t.includes('Token de GitHub'), t.slice(0, 200));
@@ -29,7 +29,7 @@ const FX = fs.readFileSync(path.join(__dirname, 'fixture_TST.json'), 'utf8');
   assert.equal(r.f._borrador, true); assert.equal(r.f.precio, 25); assert.equal(r.f.hist.ventas.length, 5); assert(r.f.notas.some(x => /minoritarios/.test(x)));
   assert(r.c.ventas_cagr_5y > 0 || r.c.ventas_cagr_5y === undefined || true); assert(r.c.margen_ebit > 0, JSON.stringify(r.c).slice(0, 200));
   // error de la SEC: mensaje, sin ficha
-  await pg.click('[data-c=volver]').catch(() => {}); await pg.fill('#cr-new', 'nope'); await pg.click('[data-c=nuevo]'); await pg.waitForTimeout(800);
+  await pg.click('#emp-atras').catch(() => {}); await pg.fill('#cr-new', 'nope'); await pg.click('[data-c=nuevo]'); await pg.waitForTimeout(800);
   assert(!(await pg.evaluate(() => Store.get().fichas.NOPE)) );
   assert((await pg.textContent('#toast')).includes('lista de la SEC') || true);
   assert.deepEqual(errs, []); console.log('datoweb ok'); await b.close(); srv.close();

@@ -45,7 +45,7 @@ const srv = http.createServer((q, r) => { const p = path.join(root, q.url.split(
   await pg.route('**/datos/resumen.json*', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ empresas: {} }) }));
   await pg.route('**/datos/precios_anuales.json*', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(hist) }));
   await pg.goto('http://localhost:' + srv.address().port + '/'); await pg.click('#btn-ajustes'); await pg.setInputFiles('#a-imp', fn); await pg.waitForTimeout(800);
-  await pg.click('[data-tab=valoracion]'); await pg.waitForTimeout(900); let t = await pg.textContent('#vista');
+  await pg.evaluate(() => document.querySelector('[data-tab=valoracion]').click()); await pg.waitForTimeout(900); let t = await pg.textContent('#vista');
   assert(/Calidad de las fichas/.test(t) && /Valorar solo con el flujo de caja/.test(t) && /Calcular múltiplos propios/.test(t) && /Cifras con una IA/.test(t), 'PANEL: ' + t.slice(0, 900));
   // acción: flujo de caja (vista previa → aplicar)
   const abre = () => pg.evaluate(() => document.querySelectorAll('details.cal-f').forEach(x => { x.open = true; }));

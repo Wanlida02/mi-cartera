@@ -20,7 +20,7 @@ const srv = http.createServer((q, r) => { const p = path.join(root, q.url.split(
     assert.deepEqual(await pg.evaluate(() => Store.get().fichas.TST.per_usuario.per), 15);
     const t = await pg.textContent('#vista'); assert(/Con tu PER 15/.test(t) && /\(sistema 10\)/.test(t), t.slice(0, 200));
     const r = await pg.evaluate(() => { const v = Logic.valoracion(Store.get(), 'TST'); return [v.ref, v.refUsuario]; }); assert(r[1] > r[0], 'con PER 15 rinde más: ' + r);
-    await pg.evaluate(() => UI.irA('valoracion')); await pg.waitForTimeout(300); await pg.evaluate(() => document.querySelectorAll('#vista details').forEach(x => { x.open = true; }));
+    await pg.evaluate(() => document.querySelector('[data-tab=valoracion]').click()); await pg.waitForTimeout(300); await pg.evaluate(() => document.querySelectorAll('#vista details').forEach(x => { x.open = true; }));
     assert(/tu PER 15/.test(await pg.textContent('#vista')), 'también en la lista');
     await pg.reload(); await pg.waitForTimeout(600); await abrir(); assert.equal(await pg.inputValue('[data-v-peru]'), '15', 'guardado');
     await poner(''); assert.equal(await pg.evaluate(() => Store.get().fichas.TST.per_usuario || null), null); assert(/quitado/.test(await pg.textContent('#toast')));

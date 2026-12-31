@@ -15,6 +15,8 @@ async function equipo(browser, nombre) {
     const json = o => r.fulfill({ contentType: 'application/json', body: JSON.stringify(o) });
     if (m === 'GET' && u.pathname === '/drive/v3/files' && /informes/.test(u.searchParams.get('q') || '')) return json({ files: inf ? [{ id: 'F2', modifiedTime: new Date().toISOString() }] : [] });
     if (m === 'GET' && u.pathname === '/drive/v3/files/F2') return r.fulfill({ contentType: 'application/json', body: inf });
+    if (m === 'GET' && u.pathname === '/drive/v3/files' && /ideas/.test(u.searchParams.get('q') || '')) return json({ files: ideas ? [{ id: 'F3', modifiedTime: new Date().toISOString() }] : [] });
+    if (m === 'GET' && u.pathname === '/drive/v3/files/F3') return r.fulfill({ contentType: 'application/json', body: ideas });
     if (m === 'GET' && u.pathname === '/drive/v3/files') return json({ files: file ? [{ id: 'F1', modifiedTime: new Date().toISOString() }] : [] });
     if (m === 'GET') return r.fulfill({ contentType: 'application/json', body: file });
     if (m === 'PATCH') { file = q.postData(); return json({ id: 'F1' }); }
@@ -23,7 +25,7 @@ async function equipo(browser, nombre) {
   });
   await pg.goto('http://localhost:' + srv.address().port + '/'); return pg;
 }
-let inf = null;
+let inf = null, ideas = null;
 const espera = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const b = await chromium.launch(), movil = await equipo(b, 'movil'), pc = await equipo(b, 'pc');
@@ -55,5 +57,10 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   inf = JSON.stringify({ version: 1, generado: '2030-01-01T17:00:00', empresas: [{ nombre: 'Linde', carpeta: 'x', ticker: 'LIN', documentos: [], datos: null }] });
   const u1 = await pc.evaluate(() => Store.get().updatedAt); await pc.click('#btn-ajustes'); await pc.click('#dr-now'); await espera(900);
   assert.equal(await pc.evaluate(() => Store.get().informes && Store.get().informes.empresas[0].nombre), 'Linde'); assert.equal(await pc.evaluate(() => Store.get().updatedAt), u1, 'no cuenta como edición'); console.log('6 ok');
+  // 7) las ideas del agente llegan desde Drive, no cuentan como edición, no viajan en los datos y se borran al desconectar
+  ideas = JSON.stringify({ actualizado: '2030-01-01', ideas: [{ tk: 'ZZZ', nombre: 'Zeta Uno', divisa: 'USD', precio: 10, entrada: 12, fecha: '2030-01-01' }] });
+  await pc.click('#btn-ajustes'); await pc.click('#dr-now'); await espera(900); await pc.evaluate(() => UI.irA('ideas'));
+  assert(/Zeta Uno/.test(await pc.textContent('#vista')), 'idea visible'); assert.equal(await pc.evaluate(() => Store.get().updatedAt), u1); assert(!/Zeta Uno/.test(await pc.evaluate(() => Store.exportar())));
+  await pc.evaluate(() => Drive.desconectar()); assert.equal(await pc.evaluate(() => Drive.ideas()), null); console.log('7 ok');
   console.log(log.length, 'llamadas a Drive simuladas'); await b.close(); srv.close();
 })().catch(e => { console.error('FALLO', e.message); process.exit(1); });

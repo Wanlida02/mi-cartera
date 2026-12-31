@@ -10,7 +10,7 @@
   const VER = { linea: ['ok', 'En línea'], mejor: ['ok', 'Mejor de lo esperado'], peor: ['bad', 'Peor de lo esperado'], mixto: ['warn', 'Mixto: revisa'] };
   const isN = v => typeof v === 'number' && isFinite(v);
   const pc = v => (v == null ? '—' : (v > 0 ? '+' : '') + nf(v * 100, 1) + ' %'), pc0 = v => (v == null ? '—' : nf(v * 100, 1) + ' %');
-  U.abrirResultados = tk => { U.irA('resultados'); };
+  U.abrirResultados = tk => { U.abrirEmpresa(tk, 'res'); };
   const enCartera = tk => D().posiciones.some(p => L.tickerDe(D(), p) === tk);
   const nombre = tk => (D().fichas[tk] || {}).nombre || ((D().posiciones.find(p => L.tickerDe(D(), p) === tk) || {}).empresa) || tk;
   const trimestre = f => { const t = new Date(f || hoy()); let q = Math.floor(t.getUTCMonth() / 3), y = t.getUTCFullYear(); if (--q < 0) { q = 3; y--; } return 'T' + (q + 1) + ' ' + y; };   // se publica el trimestre anterior
@@ -96,19 +96,27 @@
     }).join('') + '</div>';
   };
 
+  /* Una presentación pendiente (lista general y página de la empresa) */
+  const filaPend = r => {
+    const n = r.fecha ? dif(r.fecha) : null, pub = publico(r), v = pub || r.doce ? revDe(r) : null;
+    const tag = pub ? 'ya publicó' : n == null ? 'sin fecha' : n < 0 ? 'hace ' + (-n) + ' d: ¿ya publicó?' : n === 0 ? 'hoy' : 'en ' + n + ' d';
+    return '<div class="row click" data-r="rev" data-id="' + esc(r.id) + '"><div class="main"><div class="name">' + esc(nombre(r.tk)) + '</div><div class="meta">' + (v ? pillVer(v) + ' ' : '') + esc(r.tk) + ' · ' + esc(r.periodo || '') + ' · ' + (enCartera(r.tk) ? 'cartera' : 'watchlist') + (v && !v.error && isN(v.antes) && isN(v.despues) ? ' · rentab. ' + pc0(v.antes) + ' → ' + pc0(v.despues) : '') + '</div></div><div class="num"><span class="pill ' + (pub ? 'warn' : n != null && n < 0 ? 'warn' : n != null && n <= 7 ? 'ok' : '') + '">' + esc(r.fecha ? U.fLarga(r.fecha) : '—') + '</span><div class="meta">' + tag + (r.estimada ? ' · estimada' : '') + '</div></div></div>';
+  };
+  U.resultadosEmpresa = tk => {
+    cargarCal(); U.cargarSEC && U.cargarSEC();
+    const P = pendientes().filter(r => r.tk === tk).sort((a, b) => (a.fecha || '9').localeCompare(b.fecha || '9'));
+    return '<div class="sec-t"><h2>Próximos resultados</h2></div><div class="card">' + (P.length ? P.map(filaPend).join('') : '<div class="empty">Sin fecha anotada.</div>') + '</div><div class="tools"><button class="btn sec sm" data-r="nuevo" data-k="' + esc(tk) + '">+ Añadir fecha</button></div>' + historial(tk);
+  };
+
   /* ───── Lista ───── */
   U.vistas.resultados = () => {
     cargarCal(); U.cargarSEC && U.cargarSEC();
     const d = D(), R = d.resultados || [], hechas = R.filter(r => r.estado === 'revisado').sort((a, b) => (b.revisado || '').localeCompare(a.revisado || ''));
     const pend = R.filter(r => r.estado !== 'revisado').sort((a, b) => (publico(b) - publico(a)) || (a.fecha || '9').localeCompare(b.fecha || '9'));
     const conFecha = new Set(pend.map(r => r.tk)), sin = seguidas().filter(k => !conFecha.has(k));
-    let h = (U.lineaPrecios ? U.lineaPrecios() : '') + '<div class="tools"><button class="btn" data-r="nuevo">+ Añadir fecha</button></div>';
-    h += '<p class="small mut" style="margin:0 2px 8px">Lo importante de cada resultado: ¿la empresa va como suponía tu valoración? Abre una fila para ver las cifras de los últimos 12 meses frente a lo esperado y cómo cambia la rentabilidad a 5 años. Las fechas de EE. UU. se rellenan solas (calendario diario); las cifras, con la SEC. En el resto, una IA te saca fechas y cifras.</p>';
-    h += '<h3 style="margin:8px 2px 6px">Próximos resultados <span class="mut small">' + pend.length + '</span></h3><div class="card">' + (pend.length ? pend.map(r => {
-      const n = r.fecha ? dif(r.fecha) : null, pub = publico(r), v = pub || r.doce ? revDe(r) : null;
-      const tag = pub ? 'ya publicó' : n == null ? 'sin fecha' : n < 0 ? 'hace ' + (-n) + ' d: ¿ya publicó?' : n === 0 ? 'hoy' : 'en ' + n + ' d';
-      return '<div class="row click" data-r="rev" data-id="' + esc(r.id) + '"><div class="main"><div class="name">' + esc(nombre(r.tk)) + '</div><div class="meta">' + (v ? pillVer(v) + ' ' : '') + esc(r.tk) + ' · ' + esc(r.periodo || '') + ' · ' + (enCartera(r.tk) ? 'cartera' : 'watchlist') + (v && !v.error && isN(v.antes) && isN(v.despues) ? ' · rentab. ' + pc0(v.antes) + ' → ' + pc0(v.despues) : '') + '</div></div><div class="num"><span class="pill ' + (pub ? 'warn' : n != null && n < 0 ? 'warn' : n != null && n <= 7 ? 'ok' : '') + '">' + esc(r.fecha || '—') + '</span><div class="meta">' + tag + (r.estimada ? ' · estimada' : '') + '</div></div></div>';
-    }).join('') : '<div class="empty">Ninguna fecha anotada. Añade la de las empresas que quieras seguir.</div>') + '</div>';
+    let h = (U.avisoPrecios ? U.avisoPrecios() : '') + '<div class="tools"><button class="btn" data-r="nuevo">+ Añadir fecha</button></div>';
+    h += '<details class="ayuda small mut"><summary>Cómo se usa</summary><p>Lo importante de cada resultado: ¿la empresa va como suponía tu valoración? Abre una fila para ver las cifras de los últimos 12 meses frente a lo esperado y cómo cambia la rentabilidad a 5 años. Las fechas de EE. UU. se rellenan solas (calendario diario); las cifras, con la SEC. En el resto, una IA te saca fechas y cifras.</p></details>';
+    h += '<h3 style="margin:8px 2px 6px">Próximos resultados <span class="mut small">' + pend.length + '</span></h3><div class="card">' + (pend.length ? pend.map(filaPend).join('') : '<div class="empty">Ninguna fecha anotada. Añade la de las empresas que quieras seguir.</div>') + '</div>';
     const simP = U.simbPend ? U.simbPend() : [];
     if (simP.length) h += '<div class="alert warn"><b>' + simP.map(esc).join(', ') + '</b>: sin símbolo en la lista de precios. Sin él no hay precio automático, ni calendario de resultados, ni datos de la SEC. <div class="acts" style="margin-top:6px"><button class="btn sm" data-c="simbolos">Añadir y actualizar precios</button></div></div>';
     const sinFicha = seguidas().filter(k => !D().fichas[k]);

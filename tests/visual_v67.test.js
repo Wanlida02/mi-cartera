@@ -52,7 +52,7 @@ const srv = http.createServer((q, r) => {
     /* Evolución: 3 M por defecto (4 días), 1 M deja 3; hover y teclado muestran el día */
     assert(await pg.$('.evo-plot svg .lv'));
     assert(/Ver datos \(4 días\)/.test(await pg.textContent('.evo')));
-    assert(/2885 €/.test(await pg.textContent('.evo-top')) && /\+725 €/.test(await pg.textContent('.evo-top')), await pg.textContent('.evo-top'));
+    assert(/2885 €/.test(await pg.textContent('.kpis')) && /\+725 €/.test(await pg.textContent('.evo-top')), await pg.textContent('.evo-top'));
     await pg.click('[data-evo=m1]'); assert(/Ver datos \(3 días\)/.test(await pg.textContent('.evo')));
     const bx = await pg.locator('.evo-plot').boundingBox(); await pg.mouse.move(bx.x + 2, bx.y + bx.height / 2);
     assert(await pg.isVisible('.evo-tip')); assert((await pg.textContent('.evo-tip')).includes('Valor 2300 €'), await pg.textContent('.evo-tip'));
@@ -64,7 +64,7 @@ const srv = http.createServer((q, r) => {
     await pg.evaluate(() => { Store.get().historico = Store.get().historico.slice(-1); UI.render(); });
     assert(!(await pg.$('.evo-plot'))); assert(/aparece en cuanto haya dos días/.test(await pg.textContent('.evo')));
     /* Watchlist: medidor con el precio entre las zonas */
-    assert(await pg.$('.med b'), 'medidor de la watchlist'); assert(await pg.$('.med-ley'));
+    await pg.click('[data-tab=ideas]'); assert(await pg.$('.med b'), 'medidor de la watchlist'); assert(await pg.$('.med-ley'));
     /* Cartera: aviso único de «sin precio», sin pastillas por fila */
     await pg.click('[data-tab=cartera]');
     assert(/1 posición sin precio/.test(await pg.textContent('#vista'))); assert(!/sin fecha/.test(await pg.textContent('#vista')));

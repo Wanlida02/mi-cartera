@@ -62,6 +62,8 @@
   function catVer(k) { let R; try { R = evaluar(k); } catch (e) { return 'otras'; } const v = (R && R.veredicto) || ''; return /^Pasa/.test(v) ? 'pasa' : /^Vigilar/.test(v) ? 'vigilar' : /^Descartar/.test(v) ? 'descartar' : 'otras'; }
   let SIMB = null, simbCarga = false;
   U.tickerRenombrado = (viejo, nuevo) => { if (sel === viejo) sel = nuevo; };
+  U.sel.cribado = { get: () => ((D().cribado || {})[sel] ? sel : null), set: k => { sel = k; } };
+  U.resumenCribado = tk => { if (!((D().cribado || {})[tk])) return null; try { const R = evaluar(tk); return { veredicto: R.veredicto, calidad: R.calidad, provisional: R.provisional, tono: TONO[R.tono] }; } catch (e) { return null; } };
   U.abrirCribado = tk => { if (!((D().cribado || {})[tk])) return; sel = tk; U.irA('cribado'); };
   U.simbolos = () => SIMB; U.cargarSimb = () => cargarSimb();
   function cargarSimb() { if (SIMB || simbCarga) return; simbCarga = true; DatosWeb.leerArchivo('simbolos.json').then(j => { SIMB = (j && j.simbolos) || {}; simbCarga = false; U.render(); }).catch(() => { simbCarga = false; }); }
@@ -81,7 +83,7 @@
   U.actualizarPrecios = async () => {
     cargarSimb(); if (SIMB && DatosWeb.planSimbolos(SIMB, deseadosSimb()).cambios) return aplicarSimb();
     const r = await DatosWeb.lanzarWorkflow('precios.yml', { forzar: 'true' });
-    U.toast(r.sinToken ? 'Falta el token de GitHub (Cartera → Actualizar precios). Debe tener permisos Contents y Actions: Read and write.' : r.ok ? 'Precios pedidos; llegan en 1–2 min (Cartera → Actualizar precios → Traer lo último)' : (r.msg || 'No se pudo lanzar'));
+    U.toast(r.sinToken ? 'Falta el token de GitHub (botón ↻ Actualizar precios de la cabecera). Debe tener permisos Contents y Actions: Read and write.' : r.ok ? 'Precios pedidos; llegan en 1–2 min (botón ↻ Actualizar precios de la cabecera → Traer lo último)' : (r.msg || 'No se pudo lanzar'));
   };
   U.simbPend = () => { cargarSimb(); return SIMB ? DatosWeb.planSimbolos(SIMB, deseadosSimb()).anadir : []; };
   function simbolosCard() {
@@ -96,9 +98,9 @@
     const cfg = await DatosWeb.leerArchivo('simbolos.json'); cfg.simbolos = DatosWeb.planSimbolos(cfg.simbolos, deseadosSimb()).nuevo;
     U.toast('Guardando lista de precios…');
     const r = await DatosWeb.escribirArchivo('simbolos.json', JSON.stringify(cfg, null, 2) + '\n', 'Símbolos: candidatas del cribado (' + p.anadir.length + ' nuevas, ' + p.pausar.length + ' pausadas)');
-    if (r.sinToken) return U.toast('Falta el token de GitHub (Cartera → Actualizar precios). Debe tener permisos Contents y Actions: Read and write.');
+    if (r.sinToken) return U.toast('Falta el token de GitHub (botón ↻ Actualizar precios de la cabecera). Debe tener permisos Contents y Actions: Read and write.');
     if (!r.ok) return U.toast(r.msg);
-    SIMB = null; DatosWeb.lanzarWorkflow('precios.yml', { forzar: 'true' }); U.toast('Lista guardada; los precios nuevos llegan en 1–2 min (Cartera → Actualizar precios → Traer lo último)'); U.render();
+    SIMB = null; DatosWeb.lanzarWorkflow('precios.yml', { forzar: 'true' }); U.toast('Lista guardada; los precios nuevos llegan en 1–2 min (botón ↻ Actualizar precios de la cabecera → Traer lo último)'); U.render();
   }
 
   /* ───── Lista ───── */
@@ -106,13 +108,13 @@
     const d = D(), cr = d.cribado || {}, q = L.norm(filtro);
     const tks = Object.keys(cr).filter(k => !q || L.norm(k + ' ' + (cr[k].nombre || '')).includes(q)).sort();
     const sin = Object.keys(d.fichas).filter(k => !cr[k]).sort();
-    let h = (U.lineaPrecios ? U.lineaPrecios() : '') + '<div class="tools"><input id="cr-new" placeholder="Ticker (p. ej. AZO) para analizar" autocapitalize="characters" style="flex:2 1 160px"><button class="btn" data-c="nuevo">Cribar</button></div><p class="small mut" style="margin:-4px 0 10px">Si no tiene ficha, se buscan sus cuentas en internet (SEC): <b>solo empresas de EE. UU.</b> Para otras bolsas usa «Pedir a una IA» o los informes anuales.</p>' +
+    let h = (U.avisoPrecios ? U.avisoPrecios() : '') + '<div class="tools"><input id="cr-new" placeholder="Ticker (p. ej. AZO) para analizar" autocapitalize="characters" style="flex:2 1 160px"><button class="btn" data-c="nuevo">Cribar</button></div><p class="small mut" style="margin:-4px 0 10px">Si no tiene ficha, se buscan sus cuentas en internet (SEC): <b>solo empresas de EE. UU.</b> Para otras bolsas usa «Pedir a una IA» o los informes anuales.</p>' +
       (tks.length > 4 || q ? '<div class="tools"><input id="cr-q" type="search" placeholder="Buscar" value="' + esc(filtro) + '"></div>' : '');
     const enC = k => d.posiciones.some(p => L.tickerDe(d, p) === k);
     const fila = k => {
       let R; try { R = evaluar(k); } catch (e) { R = null; }
       const c = cr[k], ed = c.origen === 'verificado' ? dias(c.fecha_verificacion) : null, px = R && R.px;
-      return '<div class="row click" data-c="abrir" data-k="' + esc(k) + '"><div class="main"><div class="name">' + esc(c.nombre || k) + '</div><div class="meta">' + esc(k) + ' · ' + ({ verificado: 'verificado', ficha: 'cuentas de la ficha', manual: 'manual', ia: 'asistente de IA' }[c.origen] || c.origen || '') + (ed != null ? ' hace ' + ed + ' d' : '') + (px && px.fecha ? ' · precio ' + esc(px.fecha) : '') + '</div></div>' +
+      return '<div class="row click" data-c="abrir" data-k="' + esc(k) + '"><div class="main"><div class="name">' + esc(c.nombre || k) + '</div><div class="meta">' + esc(k) + ' · ' + ({ verificado: 'verificado', ficha: 'cuentas de la ficha', manual: 'manual', ia: 'asistente de IA' }[c.origen] || c.origen || '') + (ed != null ? ' hace ' + ed + ' d' : '') + (px && px.fecha ? ' · precio ' + esc(U.fcorta(px.fecha) || px.fecha) : '') + '</div></div>' +
         '<div class="num">' + (R ? '<span class="pill ' + TONO[R.tono] + '">' + esc(R.veredicto.replace(' · ', ' · ')) + '</span><div class="meta">calidad ' + (R.calidad == null ? '—' : nf(R.calidad, 0) + '%') + (R.provisional ? ' · provisional' : '') + '</div>' : '<span class="pill">sin evaluar</span>') + '</div></div>';
     };
     const fuera = tks.filter(k => !enC(k)), dentro = tks.filter(enC);
@@ -188,14 +190,13 @@
   }
   function vistaDetalle() {
     const d = D(), c = (d.cribado || {})[sel]; if (!c) { sel = null; return vistaLista(); }
-    let R; try { R = evaluar(sel); } catch (e) { return '<button class="btn sec sm" data-c="volver">← Volver</button><div class="alert bad" style="margin-top:10px">No se pudo evaluar: ' + esc(e.message) + '</div>'; }
+    let R; try { R = evaluar(sel); } catch (e) { return '<div class="alert bad" style="margin-top:10px">No se pudo evaluar: ' + esc(e.message) + '</div>'; }
     const calif = [].concat(R.A, R.B, R.C.filter(x => x.id !== 'C4'), R.S.filter(x => x.id !== 'S7' && x.id !== 'S8'));
     const cc = count(calif.filter(x => x.estado !== 'n')), cd = count(R.D.filter(x => ['D1', 'D3'].includes(x.id)));
     const chips = [c.pais_sede, c.sector_cartera, R.tier ? TIER[R.tier] + (R.cap != null ? ' · ' + nf(R.cap, 0) + ' M€' : '') : null, c.divisa_cotizacion].filter(Boolean).map(x => '<span class="pill">' + esc(x) + '</span>').join(' ');
     const px = R.px ? nf(R.px.precio, 2) + ' ' + esc(c.divisa_cotizacion || d.fichas[sel] && d.fichas[sel].divisa || '') + ' · ' + esc(R.px.fuente) : 'sin precio';
-    let h = '<button class="btn sec sm" data-c="volver">← Cribado</button>' +
-      '<div class="card" style="margin-top:10px;border-left:6px solid var(--' + ({ g: 'ok', y: 'warn', r: 'bad', n: 'mut' }[R.tono]) + ')"><div class="meta">' + esc(sel) + (c.nombre ? ' — ' + esc(c.nombre) : '') + '</div>' + (U.enlaces ? U.enlaces(sel, 'cri') : '') +
-      '<h2 style="font-size:22px;margin:4px 0">' + esc(R.veredicto) + (R.provisional ? ' (provisional)' : '') + '</h2><p style="margin:0 0 8px">' + esc(R.sub) + '</p>' +
+    let h = '<div class="card ver" style="--t:var(--' + ({ g: 'ok', y: 'warn', r: 'bad', n: 'mut' }[R.tono]) + ')"><div class="meta">' + esc(sel) + (c.nombre ? ' — ' + esc(c.nombre) : '') + '</div>' + (U.enlaces ? U.enlaces(sel, 'cri') : '') +
+      '<h2 class="ver-t">' + esc(R.veredicto) + (R.provisional ? ' (provisional)' : '') + '</h2><p style="margin:0 0 8px">' + esc(R.sub) + '</p>' +
       (R.manual ? '<div class="tools" style="margin:0 0 8px"><button class="btn sec sm" data-c="despasar">Volver a «Vigilar» (quitar el paso manual)</button></div>' : /^Vigilar/.test(R.veredicto) ? '<div class="tools" style="margin:0 0 8px"><button class="btn sm" data-c="pasar">Pasar a «Pasan el cribado»</button></div>' : '') +
       (R.manualIgnorado ? '<div class="alert warn">La pasaste a mano el ' + esc(R.manualIgnorado.fecha) + ', pero con los datos actuales se descarta: el paso manual no se aplica. <button class="btn sec sm" data-c="despasar">Quitar el paso manual</button></div>' : '') + '<div class="chips">' + chips + '</div>' +
       '<div style="margin-top:10px"><div class="small" style="display:flex;justify-content:space-between"><span>Calidad (A, B, C' + (R.S.length ? ', S' : '') + ')</span><b>' + (R.calidad == null ? '—' : nf(R.calidad, 0) + ' %') + '</b></div>' + barH(cc, calif.filter(x => x.estado !== 'n').length) +
@@ -274,7 +275,7 @@
     tk = clave(tk); if (!tk) return U.toast('Escribe un ticker');
     const d = D(), cr = crib();
     if (!cr[tk]) { const f = d.fichas[tk]; cr[tk] = { ticker: tk, nombre: f ? f.nombre : tk, origen: f ? 'ficha' : 'manual' }; if (f) desdeFicha(tk, true); Store.save(); }
-    sel = tk; U.render(); window.scrollTo(0, 0);
+    sel = tk; U.irA('cribado');
     if (!d.fichas[tk]) web(tk);
   }
   /* Busca las cuentas en internet (SEC vía GitHub Actions) y construye ficha borrador + cribado */

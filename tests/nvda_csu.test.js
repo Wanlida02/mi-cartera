@@ -15,7 +15,7 @@ const srv = http.createServer((q, r) => { const u = q.url.split('?')[0]; if (u =
   await pg.goto('http://localhost:' + srv.address().port + '/'); await pg.click('#btn-ajustes'); await pg.setInputFiles('#a-imp', f); await pg.waitForTimeout(800);
   const I = await pg.evaluate(() => { const i = Logic.informes(Store.get()); return { csu: i.lista.find(e => e.tk === 'CSU'), nvda: i.lista.find(e => e.tk === 'NVDA'), sin: i.sin.map(o => o.tk) }; });
   assert(I.csu && I.csu.carpeta === 'Constellation annual report', 'CSU enlazada con Constellation: ' + JSON.stringify(I)); assert.equal(I.csu.estado, 'watchlist'); assert(I.nvda && I.nvda.estado === 'cartera');
-  await pg.evaluate(() => UI.irA('resultados')); await pg.waitForTimeout(1000);
+  await pg.evaluate(() => document.querySelector('[data-tab=resultados]').click()); await pg.waitForTimeout(1000);
   const R = await pg.evaluate(() => ({ pend: Store.get().resultados.filter(r => r.estado !== 'revisado').map(r => [r.tk, r.estimada]), html: document.body.innerText }));
   assert.deepEqual(R.pend, [['NVDA', true]], JSON.stringify(R.pend)); assert(/NVDA[\s\S]*sin ficha de valoración/.test(R.html), 'aviso sin ficha'); assert(/NVDA[\s\S]*sin símbolo/.test(R.html), 'aviso de símbolo pendiente');
   await pg.click('[data-r="rev"]'); await pg.waitForTimeout(300); assert(/Aún no hay ficha de valoración de NVDA/.test(await pg.evaluate(() => document.body.innerText)), 'revisión sin ficha no revienta');
