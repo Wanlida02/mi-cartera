@@ -126,7 +126,7 @@ function leerStockAnalysis(html, uid) {
   const u = q[0].match(/uid:"([^"]+)"/); if (!u || u[1].toUpperCase() !== uid.toUpperCase()) throw new Error('StockAnalysis devuelve otro valor');
   const p = q[0].match(/[{,]p:([\d.]+)/), td = q[0].match(/[{,]td:"(\d{4}-\d\d-\d\d)"/), ts = q[0].match(/[{,]ts:(\d+)/);
   const precio = p && num(Number(p[1])); if (!precio || !td) throw new Error('StockAnalysis sin precio o fecha');
-  return { precio, divisa: c[1], fecha: td[1], hora: ts ? new Date(Number(ts[1])).toISOString() : null };
+  return { precio, divisa: c[1], fecha: td[1], hora: ts && Number(ts[1]) % 864e5 ? new Date(Number(ts[1])).toISOString() : null };   // a veces solo trae el día (medianoche)
 }
 async function stockanalysis(sym) {
   const m = sym.match(/^(.+)\.([A-Z]+)$/), x = m && SAEX[m[2]]; if (!x) throw new Error('StockAnalysis: bolsa no cubierta');
