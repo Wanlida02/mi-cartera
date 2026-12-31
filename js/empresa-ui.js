@@ -22,11 +22,11 @@
   const filaIdea = x => '<details class="idea"><summary><div class="main"><div class="name">' + esc(x.nombre) + '</div><div class="meta">' + esc(x.que || '') + ' · ' + esc(x.bolsa || '') + '</div>' +
     '<div class="meta">Precio ' + money(x.precio, x.divisa) + ' · entrada ' + money(x.entrada, x.divisa) + '</div>' + U.medidor(x) + '</div><div class="num">' + distPill(x.dist) + '</div></summary>' +
     '<div class="idea-d"><p><b>Por qué</b> ' + esc(x.por || '') + '</p><p><b>Riesgo</b> ' + esc(x.riesgo || '') + '</p><p class="mut small">' + esc(x.tk) + ' · precio del ' + esc(U.fLarga(x.fecha || L.today())) + '. Entradas de una valoración rápida: falta el análisis a fondo.</p>' +
-    '<div class="tools">' + (D().cribado && D().cribado[x.tk] || D().fichas[x.tk] ? '<button class="btn sm" data-go="pos" data-tk="' + esc(x.tk) + '">Abrir</button>' : U.encargoHtml ? U.encargoHtml(x.tk, true) : '') + '</div></div></details>';
+    '<div class="tools">' + (D().cribado && D().cribado[x.tk] || D().fichas[x.tk] ? '<button class="btn sm" data-go="pos" data-tk="' + esc(x.tk) + '">Abrir</button>' : U.encargoHtml ? U.encargoHtml(x.tk, true) : '') + '<button class="btn sec sm" data-a="comprar" data-tk="' + esc(x.tk) + '">Comprar</button></div></div></details>';
 
   U.vistas.ideas = () => {
     const d = D(), Da = L.dashboard(d), ag = U.ideasAgente(), W = Da.watch.concat(Da.watchResto);
-    const sinVal = Object.keys(d.fichas).filter(k => d.fichas[k].estado === 'watchlist' && !W.some(v => v.tk === k));
+    const sinVal = Object.keys(d.fichas).filter(k => d.fichas[k].estado === 'watchlist' && !posicionesDe(k).length && !W.some(v => v.tk === k));
     let h = U.avisoPrecios();
     const wl = '<section><div class="sec-t"><h2>Watchlist <span class="mut small">' + (W.length + sinVal.length) + '</span></h2></div><div class="card">' + (W.length ? ley + W.map(v => U.filaVal(v, distPill(v.distEntrada))).join('') : sinVal.length ? '' : '<div class="empty">Aún no sigues ninguna empresa.</div>') +
       sinVal.map(k => { const v = L.valoracion(d, k) || {}; return '<div class="row click" data-go="val" data-tk="' + esc(k) + '"><div class="main"><div class="name">' + esc(d.fichas[k].nombre || k) + '</div><div class="meta">' + esc(k) + ' · ' + esc(v.error || 'sin valorar') + '</div></div><span class="pill warn">sin valorar</span></div>'; }).join('') + '</div></section>';
@@ -65,6 +65,11 @@
   /* ───── Página de una empresa ───── */
   const tono = v => { const A = D().ajustes; return v.revisar ? 'warn' : v.ref * 100 >= A.objetivo ? 'ok' : v.ref * 100 >= A.minimo ? '' : 'bad'; };
   U.nombreDe = tk => { const d = D(), p = posicionesDe(tk)[0]; return (p && p.p.empresa) || (d.fichas[tk] || {}).nombre || ((d.cribado || {})[tk] || {}).nombre || ((IDEAS && IDEAS.ideas.find(x => x.tk === tk)) || {}).nombre || tk; };
+  /* Nombre para el título: sin la forma jurídica y sin gritar («ORGANIGRAM HOLDINGS INC.» → «Organigram Holdings») */
+  U.nombreCorto = tk => {
+    const n = U.nombreDe(tk), c = n.replace(/(?:,?\s+(?:inc|corp|corporation|co|ltd|limited|plc|llc|n\.?v|s\.?a|s\.?e|s\.?p\.?a|ag)\.?)+(?:\s*\/\w+)?$/i, '').trim() || n;
+    return c !== tk && c.length > 5 && c === c.toUpperCase() ? c.toLowerCase().replace(/(^|[\s\-&.])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : c;
+  };
   U.subEmpresa = tk => {
     const d = D(), po = posicionesDe(tk), pr = po[0] && L.precioPos(d, po[0].p), f = d.fichas[tk], pf = !pr && f ? L.precioFicha(d, tk) : null;
     const px = pr ? money(pr.precio, po[0].p.moneda) : pf && pf.precio > 0 ? money(pf.precio, f.divisa) : null;
