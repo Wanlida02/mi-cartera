@@ -1,0 +1,11 @@
+name: Prueba Danieli
+on: { push: { branches: [claude/prueba-danieli] } }
+permissions: { contents: read }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node -e 'const P=require("./scripts/actualizar_precios.js");(async()=>{console.log("DANR",await P.precioDe(["DANR.MI"]));for(const s of ["AIR.PA","FNX.L"])console.log(s,await P.stockanalysis(s).then(P.subunidad).catch(e=>e.message))})()'
