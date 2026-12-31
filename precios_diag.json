@@ -1,11 +1,11 @@
 {
- "generado": "2026-12-31T08:04:01.499Z",
+ "generado": "2026-12-31T08:07:07.499Z",
  "sonda": {
   "google": {
    "status": 200,
-   "url": "https://www.google.com/sgsync?url=https://www.google.com/finance/quote/AAPL:NASDAQ?hl%3Den&sig=1798704378_AeR99zmCxnV8PRs3-sk4FteKQV6JBXD0aX2exv96xUer-AfwdA&sg_fe=finance&ei=-gw2a-LuHvy4n88Psr64wA0",
-   "largo": 82550,
-   "inicio": "<html lang=\"en\"><head><title>Verifying...</title><style>.vVcr7c{animation-name:sgsync-verification-message-fade-in;animation-duration:200ms;animation-delay:2s;animation-fill-mode:both}@keyframes sgsync-verification-message-fade-in {from{opacity:0}to{opacity:1}}</style><script nonce=\"wPbJKqMngQhdgapq",
+   "url": "https://www.google.com/sgsync?url=https://www.google.com/finance/quote/AAPL:NASDAQ?hl%3Den&sig=1798704561_AeR99znQQ35NaFuJpFFZM9xpNDBw8vjWwIuNfSauoh1RhccV6w&sg_fe=finance&ei=sQ02a9LsOI-opb0P1bGUgQY",
+   "largo": 84247,
+   "inicio": "<html lang=\"en\"><head><title>Verifying...</title><style>.vVcr7c{animation-name:sgsync-verification-message-fade-in;animation-duration:200ms;animation-delay:2s;animation-fill-mode:both}@keyframes sgsync-verification-message-fade-in {from{opacity:0}to{opacity:1}}</style><script nonce=\"ss7dbGWkQftYy4W0",
    "atributos": [],
    "tiene_consent": false
   },
@@ -37,7 +37,7 @@
    "status": 200,
    "url": "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=AAPL&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1",
    "largo": 1843,
-   "inicio": "{\"FormattedQuoteResult\":{\"FormattedQuote\":[{\"DEBTEQTYQ\":\"71.47%\",\"EventData\":{\"announce_time\":\"A\",\"div_amount\":\"0.27\",\"div_ex_date\":\"11/12/2026\",\"div_ex_date_today\":\"N\",\"is_halted\":\"N\",\"next_earnings_date\":\"01/27/2027(est)\",\"next_earnings_date_today\":\"N\",\"yrhiind\":\"N\",\"yrloind\":\"N\"},\"ExtendedMktQuote\":{\"change\":\"-1.27\",\"change_pct\":\"-0.37%\",\"changetype\":\"DOWN\",\"last\":\"338.71\",\"last_time\":\"2026-12-31T03:05:06.684-0500\",\"last_timedate\":\"3:05 AM EST\",\"mktcapView\":\"4.922T\",\"source\":\"Last NYSE Arca, VOL From CTA\",\"type\":\"PRE_MKT\",\"volume\":\"36,030\",\"volume_alt\":\"36.0K\"},\"GROSMGNTTM\":\"48.79%\",\"NETPROFTTM\":\"27.60%\",\"ROETTM\":\"142.26%\",\"TTMEBITD\":\"171.486B\",\"altName\":\"Apple Inc.\",\"altSymbol\":\"AAPL.O\",",
+   "inicio": "{\"FormattedQuoteResult\":{\"FormattedQuote\":[{\"DEBTEQTYQ\":\"71.47%\",\"EventData\":{\"announce_time\":\"A\",\"div_amount\":\"0.27\",\"div_ex_date\":\"11/12/2026\",\"div_ex_date_today\":\"N\",\"is_halted\":\"N\",\"next_earnings_date\":\"01/27/2027(est)\",\"next_earnings_date_today\":\"N\",\"yrhiind\":\"N\",\"yrloind\":\"N\"},\"ExtendedMktQuote\":{\"change\":\"-1.24\",\"change_pct\":\"-0.36%\",\"changetype\":\"DOWN\",\"last\":\"338.74\",\"last_time\":\"2026-12-31T03:08:04.263-0500\",\"last_timedate\":\"3:08 AM EST\",\"mktcapView\":\"4.923T\",\"source\":\"Last NASDAQ LS, VOL From CTA\",\"type\":\"PRE_MKT\",\"volume\":\"36,320\",\"volume_alt\":\"36.3K\"},\"GROSMGNTTM\":\"48.79%\",\"NETPROFTTM\":\"27.60%\",\"ROETTM\":\"142.26%\",\"TTMEBITD\":\"171.486B\",\"altName\":\"Apple Inc.\",\"altSymbol\":\"AAPL.O\",",
    "atributos": [],
    "tiene_consent": false
   },
@@ -60,7 +60,7 @@
    "status": 401,
    "url": "https://www.marketwatch.com/investing/stock/aapl",
    "largo": 454,
-   "inicio": "{\"url\":\"https://geo.captcha-delivery.com/captcha/?initialCid=AHrlqAAAAAMARRfG9MkCNLgArLbD4A==&cid=b6x4K4P6mFNgW0GWd5uooou80zx7kIrDSeYaaaMNt24HSAp2GZKzZgo~jd0nezG6d6afFnaxHJG6rlM2KGzpsPbHUJIJIWwr41eStNhLkKlBEKO7x4YWA9cyeifP4l8H&referer=http%3A%2F%2Fwww.marketwatch.com%2Finvesting%2Fstock%2Faapl&hash=",
+   "inicio": "{\"url\":\"https://geo.captcha-delivery.com/captcha/?initialCid=AHrlqAAAAAMAyx9F73xqT_wArMsHOw==&cid=j_rDfUHG0M7KowrEzVIWJ4PWY3heOuvHH8~tsVn9gtf0AHF2oG2A1khM3~RaI2ORYZhvFFxUWgOMKMGpTLmbVpfldSF89Xmv6KpA5G69Is7G_GJD9JVhVKD8qPpdaVwD&referer=http%3A%2F%2Fwww.marketwatch.com%2Finvesting%2Fstock%2Faapl&hash=",
    "atributos": [],
    "tiene_consent": false
   },
@@ -131,11 +131,11 @@
   "sa_epa/AIR": {
    "status": 200,
    "url": "https://stockanalysis.com/quote/epa/AIR/",
-   "largo": 144926,
+   "largo": 145602,
    "inicio": "<!doctype html>\n<html lang=\"en\">\n\t<head>\n\t\t<meta charset=\"utf-8\" />\n\t\t<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n\t\t<!-- Stop iOS Safari turning numbers into phone links: it rewrites the server HTML before Svelte\n\t\t     hydrates it, a hydration mismatch (STO-3675) -->\n\t\t<m",
    "contexto": [
-    " xs:space-x-3 bp:space-x-5\"><div><div translate=\"no\" class=\"text-4xl font-bold transition-colors duration-300 inline-block\">209.55</div> <div translate=\"no\" class=\"font-semibold inline-block text-2xl text-green-vivid\">+0.60 (0.2",
-    "-default\">Price Target</div> <div class=\"mb-0.5 text-center text-4xl font-semibold text-green-vivid\"><!--[0-->€233.20<!--]--></div> <!--[0--><div class=\"mb-1.5 text-center text-xl\">(11.29% upside)</div><!--]--> <!--[0--><div cla"
+    " xs:space-x-3 bp:space-x-5\"><div><div translate=\"no\" class=\"text-4xl font-bold transition-colors duration-300 inline-block\">207.90</div> <div translate=\"no\" class=\"font-semibold inline-block text-2xl text-red-vivid\">-1.65 (-0.79",
+    "-default\">Price Target</div> <div class=\"mb-0.5 text-center text-4xl font-semibold text-green-vivid\"><!--[0-->€233.20<!--]--></div> <!--[0--><div class=\"mb-1.5 text-center text-xl\">(12.17% upside)</div><!--]--> <!--[0--><div cla"
    ],
    "atributos": [],
    "tiene_consent": false
