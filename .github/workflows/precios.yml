@@ -29,6 +29,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # lo último de main al empezar, no el commit del lanzamiento: si dos ejecuciones hacen cola, la segunda parte de lo que guardó la primera
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -56,11 +58,17 @@ jobs:
         run: |
           git config user.name "precios-bot"
           git config user.email "precios-bot@users.noreply.github.com"
-          for f in precios.json precios_diag.json datos/splits.json; do if [ -f "$f" ]; then git add "$f"; fi; done
-          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
-          git commit -m "Precios $(TZ=Europe/Madrid date '+%Y-%m-%d %H:%M')"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          # Si main avanza durante la descarga, se recoloca sobre lo último conservando los archivos recién generados (solo los escribe este workflow): nunca hay conflicto
+          for i in 1 2 3; do
+            git fetch origin main
+            git reset -q --mixed origin/main
+            for f in precios.json precios_diag.json datos/splits.json; do if [ -f "$f" ]; then git add "$f"; fi; done
+            if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+            git commit -m "Precios $(TZ=Europe/Madrid date '+%Y-%m-%d %H:%M')"
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          echo "No se pudo guardar tras 3 intentos"; exit 1
       - name: Avisar si falló la descarga
         if: steps.act.outcome == 'failure'
         run: exit 1
