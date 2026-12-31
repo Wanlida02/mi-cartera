@@ -1227,8 +1227,8 @@ const Logic = (function () {
       if (v.ref * 100 >= A.umbral_barata) baratas.push(fila); else if (v.ref * 100 <= A.umbral_cara) caras.push(fila); else ocultas++;
     });
     baratas.sort((a, b) => b.ref - a.ref); caras.sort((a, b) => a.ref - b.ref);
-    const watch = [], watchResto = [];
-    Object.keys(d.fichas).filter(k => d.fichas[k].estado === 'watchlist').forEach(k => {
+    const watch = [], watchResto = [], yaTengo = new Set(d.posiciones.map(p => tickerDe(d, p)));   // lo comprado sale de la watchlist (vuelve si se vende todo)
+    Object.keys(d.fichas).filter(k => d.fichas[k].estado === 'watchlist' && !yaTengo.has(k)).forEach(k => {
       const v = valoracion(d, k, hoy); if (!v || v.noSoportado || v.error) return;
       (v.distEntrada != null && v.distEntrada <= 0 ? watch : watchResto).push(v);
     });
