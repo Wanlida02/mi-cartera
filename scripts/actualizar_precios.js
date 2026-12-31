@@ -96,17 +96,18 @@ async function tencent(sym) {
 }
 /* CNBC (JSON, sin clave; funciona desde GitHub). US: símbolo tal cual; resto: SIMBOLO-PAÍS */
 const CPAIS = { MC: ['ES', 'EUR'], PA: ['FR', 'EUR'], AT: ['GR', 'EUR'], TW: ['TW', 'TWD'], HK: ['HK', 'HKD'], L: ['GB', 'GBP'], DE: ['DE', 'EUR'], MI: ['IT', 'EUR'], AS: ['NL', 'EUR'], SW: ['CH', 'CHF'], T: ['JP', 'JPY'], SZ: ['CN', 'CNY'], ST: ['SE', 'SEK'], CO: ['DK', 'DKK'], OL: ['NO', 'NOK'], HE: ['FI', 'EUR'] };
-function leerCnbc(j, divDef) {
+function leerCnbc(j, divDef, pais) {
   const q = j && j.FormattedQuoteResult && j.FormattedQuoteResult.FormattedQuote && j.FormattedQuoteResult.FormattedQuote[0];
   if (!q || (q.code && q.code !== 0)) throw new Error('CNBC sin datos');
+  if (pais && q.countryCode === 'US') throw new Error('CNBC devuelve otro valor (' + (q.name || 'EE. UU.') + ')');   // DANR-IT devolvía Dana Resources Peru, de EE. UU.
   const precio = num(Number(String(q.last || '').replace(/,/g, ''))); const div = q.currencyCode || divDef; if (!precio || !div) throw new Error('CNBC sin precio o divisa');
   const lt = q.last_time || ''; return { precio, divisa: div, fecha: /^\d{4}-\d\d-\d\d/.test(lt) ? lt.slice(0, 10) : new Date().toISOString().slice(0, 10), hora: lt ? new Date(lt).toISOString() : null };
 }
 async function cnbc(sym) {
-  const m = sym.match(/^(.+)\.([A-Z]+)$/); let c = sym, div = 'USD';
-  if (m) { const x = CPAIS[m[2]]; if (!x) throw new Error('CNBC: bolsa desconocida'); c = m[1] + '-' + x[0]; div = x[1]; }
+  const m = sym.match(/^(.+)\.([A-Z]+)$/); let c = sym, div = 'USD', pais = null;
+  if (m) { const x = CPAIS[m[2]]; if (!x) throw new Error('CNBC: bolsa desconocida'); c = m[1] + '-' + x[0]; div = x[1]; pais = x[0]; }
   const r = await pedir('https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=' + encodeURIComponent(c) + '&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1', 2);
-  return leerCnbc(await r.json(), div);
+  return leerCnbc(await r.json(), div, pais);
 }
 /* Nasdaq (JSON): solo EE. UU. */
 function leerNasdaq(j) {
@@ -118,10 +119,24 @@ async function nasdaq(sym) {
   if (sym.includes('.')) throw new Error('Nasdaq solo EE. UU.');
   const r = await pedir('https://api.nasdaq.com/api/quote/' + encodeURIComponent(sym) + '/info?assetclass=stocks', 2); return leerNasdaq(await r.json());
 }
+/* StockAnalysis (HTML con los datos incrustados; funciona desde GitHub): último respaldo fuera de EE. UU. Cubre clases de acción que CNBC no tiene (DANR.MI, Danieli de ahorro) */
+const SAEX = { MC: 'bme', PA: 'epa', AT: 'ath', TW: 'tpe', HK: 'hkg', L: 'lon', DE: 'etr', MI: 'bit', AS: 'ams', SW: 'swx', T: 'tyo', ST: 'sto', CO: 'cph', OL: 'osl', HE: 'hel' };
+function leerStockAnalysis(html, uid) {
+  const q = html.match(/quote:\{[^{}]*\}/), c = html.match(/curr:\{[^{}]*?price:"([A-Za-z]{3})"/); if (!q || !c) throw new Error('StockAnalysis sin datos');
+  const u = q[0].match(/uid:"([^"]+)"/); if (!u || u[1].toUpperCase() !== uid.toUpperCase()) throw new Error('StockAnalysis devuelve otro valor');
+  const p = q[0].match(/[{,]p:([\d.]+)/), td = q[0].match(/[{,]td:"(\d{4}-\d\d-\d\d)"/), ts = q[0].match(/[{,]ts:(\d+)/);
+  const precio = p && num(Number(p[1])); if (!precio || !td) throw new Error('StockAnalysis sin precio o fecha');
+  return { precio, divisa: c[1], fecha: td[1], hora: ts ? new Date(Number(ts[1])).toISOString() : null };
+}
+async function stockanalysis(sym) {
+  const m = sym.match(/^(.+)\.([A-Z]+)$/), x = m && SAEX[m[2]]; if (!x) throw new Error('StockAnalysis: bolsa no cubierta');
+  const tk = m[2] === 'HK' ? m[1].replace(/^0+(?=\d)/, '') : m[1];
+  const r = await pedir('https://stockanalysis.com/quote/' + x + '/' + encodeURIComponent(tk) + '/', 2); return leerStockAnalysis(await r.text(), x + '-' + tk);
+}
 async function precioDe(candidatos) {
   const errores = [];
   for (const s of candidatos) {
-    for (const [nombre, f] of [['yahoo', yahoo], ['tencent', tencent], ['cnbc', cnbc], ['nasdaq', nasdaq]]) {
+    for (const [nombre, f] of [['yahoo', yahoo], ['tencent', tencent], ['cnbc', cnbc], ['nasdaq', nasdaq], ['stockanalysis', stockanalysis]]) {
       try { const p = await f(s); return Object.assign(p, { simbolo: s, fuente: nombre }); } catch (e) { errores.push(s + '/' + nombre + ': ' + e.message); }
     }
   }
@@ -219,4 +234,4 @@ async function principal() {
   if (fallos.length > tareas.length / 2) process.exit(1);                    // casi todo falla: que el Action avise
 }
 if (require.main === module) principal().catch(e => { console.error(e); process.exit(1); });
-module.exports = { subunidad, cnbc, nasdaq, yahoo, leerYahoo, leerStooq, leerGoogle, leerTencent, leerCnbc, leerNasdaq, fechaLocal };
+module.exports = { precioDe, stockanalysis, leerStockAnalysis, subunidad, cnbc, nasdaq, yahoo, leerYahoo, leerStooq, leerGoogle, leerTencent, leerCnbc, leerNasdaq, fechaLocal };

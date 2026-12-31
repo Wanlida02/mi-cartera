@@ -13,6 +13,12 @@ r = P.leerGoogle('<div class="x" data-source="AIR" data-currency-code="EUR" data
 assert.throws(() => P.leerGoogle('<html>nada</html>'));
 r = P.leerCnbc({ FormattedQuoteResult: { FormattedQuote: [{ symbol: 'AAPL', code: 0, last: '1,347.10', last_time: '2026-10-27T16:00:00.000-0400' }] } }, 'USD'); assert.equal(r.precio, 1347.1); assert.equal(r.fecha, '2026-10-27'); assert.equal(r.divisa, 'USD');
 assert.throws(() => P.leerCnbc({ FormattedQuoteResult: { FormattedQuote: [{ code: 1 }] } }, 'USD'));
+// CNBC: DANR-IT devuelve un valor de EE. UU. que no es Danieli → se rechaza aunque tuviera precio
+assert.throws(() => P.leerCnbc({ FormattedQuoteResult: { FormattedQuote: [{ code: 0, last: '0.05', currencyCode: 'USD', countryCode: 'US', name: 'Dana Resources Peru SAC' }] } }, 'EUR', 'IT'), /otro valor/);
+// StockAnalysis: Danieli de ahorro (página real del 30-12-2026)
+const sa = 'x,quote:{e:false,p:42.36,c:.12,cp:.28,cdr:1,cl:42.24,o:42.42,h:42.52,l:41.78,v:65874,u:"Dec 30, 2026, 5:35 PM CET",td:"2026-12-30",ts:1798648515000,uid:"BIT-DANR"},archived:false,curr:{main:"EUR",price:"EUR",dividend:"EUR"}';
+r = P.leerStockAnalysis(sa, 'bit-DANR'); assert.equal(r.precio, 42.36); assert.equal(r.divisa, 'EUR'); assert.equal(r.fecha, '2026-12-30');
+assert.throws(() => P.leerStockAnalysis(sa, 'bit-DAN'), /otro valor/); assert.throws(() => P.leerStockAnalysis('<html></html>', 'bit-DANR'));
 r = P.leerNasdaq({ data: { primaryData: { lastSalePrice: '$347.25', lastTradeTimestamp: 'Oct 27, 2026 4:00 PM ET' } } }); assert.equal(r.precio, 347.25); assert.equal(r.fecha, '2026-10-27');
 r = P.leerTencent('v_sz300750="51~CATL~300750~220.41~219.50~219.00~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~20261027161400~1.2";', 'CNY'); assert.equal(r.precio, 220.41); assert.equal(r.fecha, '2026-10-27'); assert.equal(r.divisa, 'CNY');
 r = P.leerTencent('v_hk03750="100~CATL~03750~348.60~340~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~0~2026/10/27 16:08:48~1";', 'HKD'); assert.equal(r.fecha, '2026-10-27');
