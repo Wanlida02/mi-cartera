@@ -61,7 +61,7 @@
   const BORR = 'mi-cartera:borrador:';
   const leerBorrador = k => { try { const b = JSON.parse(localStorage.getItem(BORR + k) || 'null'); return b && Date.now() - b.t < 7 * 864e5 ? b : null; } catch (e) { return null; } };
   const borrarBorrador = k => { try { localStorage.removeItem(BORR + k); } catch (e) { } };
-  const UI = window.UI = { vistas: {}, clicks: [], changes: [], pies: {}, trasRender: [] };   // enganches para módulos que añaden pestañas (cribado, valoración…)
+  const UI = window.UI = { vistas: {}, clicks: [], changes: [], pies: {}, trasRender: [], sel: {} };   // enganches para módulos que añaden pestañas (cribado, valoración…)
   function guardar(res, ok) {
     if (!res.ok) { toast(res.msg); return false; }
     Store.save(); const av = Store.aviso(); cerrar(); render(); toast(av || res.msg); if (ok) ok(); return true;
@@ -89,32 +89,26 @@
     if (!d.posiciones.length && !Object.keys(d.fichas).length)
       return ac + '<div class="card empty"><p><b>Aún no hay datos en este dispositivo.</b></p><p>Abre ⚙ Ajustes e importa tu archivo <code>datos.json</code> (o empieza añadiendo una compra en Cartera).</p><button class="btn" data-a="ajustes">Abrir ajustes</button></div>';
     const eurS = n => n == null || !isFinite(n) ? '—' : (n > 0 ? '+' : n < 0 ? '-' : '') + nf(Math.abs(n), 0) + ' €';
-    let h = '<div class="kpis">' +
+    let h = '<div class="kpis hero">' +
       '<div class="kpi"><span>Valor de la cartera</span><b>' + eur(R.valorEur) + '</b><small>' + R.nPos + ' empresas</small></div>' +
       '<div class="kpi" title="Valor de mercado menos coste, ambos en € al cambio actual (no incluye el efecto divisa)"><span>Plusvalía latente</span><b class="' + cls(R.plusEur) + '">' + eurS(R.plusEur) + '</b><small>' +
         (R.plusPct == null ? 'sin coste o precio' : '<span class="' + cls(R.plusPct) + '">' + pct(R.plusPct) + '</span> sobre coste' + (R.nPlus < R.nTotal ? ' · ' + R.nPlus + ' de ' + R.nTotal + ' pos.' : '')) + '</small></div>' +
-      '<div class="kpi"><span>Rentab. esperada (pond.)</span><b>' + (R.refPond == null ? '—' : nf(R.refPond * 100, 1) + '%') + '</b></div>' +
-      '<div class="kpi"><span>Cartera valorada</span><b>' + (R.cubierto == null ? '—' : nf(R.cubierto * 100, 0) + '%') + '</b></div></div>';
-    h += lineaPrecios();
+      '<div class="kpi"><span>Rentab. esperada</span><b>' + (R.refPond == null ? '—' : nf(R.refPond * 100, 1) + '%') + '</b><small>anual, ponderada</small></div>' +
+      '<div class="kpi"><span>Cartera valorada</span><b>' + (R.cubierto == null ? '—' : nf(R.cubierto * 100, 0) + '%') + '</b><small>con ficha</small></div></div>';
+    h += avisoPrecios() + (UI.analisisGeneral ? UI.analisisGeneral(D) : '');
     D.alertas.forEach(a => h += '<div class="alert bad">⚠ ' + esc(a.nombre) + ' pesa ' + nf(a.pct, 1) + '% (límite ' + (a.tipo === 'empresa' ? 'por empresa' : 'por sector') + ' ' + a.lim + '%)</div>');
     const sinFx = [...new Set(d.posiciones.filter(p => p.moneda && L.fxPorEur(d, p.moneda) == null).map(p => p.moneda))];
     if (sinFx.length) h += '<div class="alert warn">Sin tipo de cambio para ' + esc(sinFx.join(', ')) + ': esas posiciones no cuentan en el valor ni en los pesos. Añádelo en ⚙ Ajustes o pulsa «Actualizar precios».</div>';
     if (R.preciosViejos) h += '<div class="alert warn">' + R.preciosViejos + ' posición(es) con precio de hace más de ' + d.ajustes.dias_precio_viejo + ' días.</div>';
-    h += vistaEvolucion(d);
-    h += vistaReparto(D);
+    { const ev = vistaEvolucion(d), rp = vistaReparto(D); h += '<div class="duo">' + (ev ? '<section>' + ev + '</section>' : '') + (rp ? '<section>' + rp + '</section>' : '') + '</div>'; }
     if (UI.cargarSEC) UI.cargarSEC();
     if (UI.avisosResultados) h += UI.avisosResultados();
     if (UI.calidadDatos) h += UI.calidadDatos();
     const A = d.ajustes;
-    h += '<div class="sec-t"><h2>Muy baratas <span class="mut small">≥ ' + A.umbral_barata + '% anual</span></h2></div><div class="card">' +
-      (D.baratas.length ? D.baratas.map(v => filaVal(v, v.revisar ? '<span class="pill warn" title="La compra depende de recuperar un múltiplo alto">' + nf(v.ref * 100, 1) + '% · revisar</span>' : '<span class="pill ok">' + nf(v.ref * 100, 1) + '%</span>')).join('') : '<div class="empty">Ninguna posición supera el umbral.</div>') + '</div>';
-    h += '<div class="sec-t"><h2>Caras <span class="mut small">≤ ' + A.umbral_cara + '% anual</span></h2></div><div class="card">' +
-      (D.caras.length ? D.caras.map(v => filaVal(v, '<span class="pill bad">' + nf(v.ref * 100, 1) + '%</span>')).join('') : '<div class="empty">Ninguna posición está cara.</div>') + '</div>';
-    const leyMed = '<p class="med-ley mut small"><span><i class="z1"></i>hasta el precio de entrada</span><span><i class="z2"></i>hasta el máximo</span><span><b></b>precio actual</span></p>';
-    h += '<div class="sec-t"><h2>Watchlist en precio de entrada</h2></div><div class="card">' + (D.watch.length ? leyMed : '') +
-      (D.watch.length ? D.watch.map(v => filaVal(v, '<span class="pill ok">' + pct(v.distEntrada, 0) + '</span><div class="meta">vs entrada</div>')).join('') : '<div class="empty">Ninguna llega aún a su precio de entrada.</div>') + '</div>';
-    if (D.watchResto.length) h += '<details class="card"><summary>Watchlist: el resto (' + D.watchResto.length + ')</summary>' + leyMed +
-      D.watchResto.map(v => filaVal(v, '<span class="pill">' + pct(v.distEntrada, 0) + '</span><div class="meta">vs entrada</div>')).join('') + '</details>';
+    h += '<div class="duo"><section><div class="sec-t"><h2>Muy baratas <span class="mut small">≥ ' + A.umbral_barata + '% anual</span></h2></div><div class="card">' +
+      (D.baratas.length ? D.baratas.map(v => filaVal(v, v.revisar ? '<span class="pill warn" title="La compra depende de recuperar un múltiplo alto">' + nf(v.ref * 100, 1) + '% · revisar</span>' : '<span class="pill ok">' + nf(v.ref * 100, 1) + '%</span>')).join('') : '<div class="empty">Ninguna posición supera el umbral.</div>') + '</div></section>';
+    h += '<section><div class="sec-t"><h2>Caras <span class="mut small">≤ ' + A.umbral_cara + '% anual</span></h2></div><div class="card">' +
+      (D.caras.length ? (l => l.slice(0, 5).join('') + (l.length > 5 ? '<details class="resto"><summary>Ver las otras ' + (l.length - 5) + '</summary>' + l.slice(5).join('') + '</details>' : ''))(D.caras.map(v => filaVal(v, '<span class="pill bad">' + nf(v.ref * 100, 1) + '%</span>'))) : '<div class="empty">Ninguna posición está cara.</div>') + '</div></section></div>';
     const aparte = D.sinFicha.concat(D.sinCalcular);
     h += '<p class="mut small">' + D.ocultas + ' posiciones en zona intermedia (ocultas).' + (aparte.length ? ' Sin valorar: ' + aparte.map(x => esc(x.nombre)).join(', ') + '.' : '') + '</p>';
     const pi = Store.preciosInfo();
@@ -140,17 +134,17 @@
     const P = evoPts = H.filter(x => x.f >= desde);
     let h = '<div class="sec-t"><h2>Evolución</h2><div class="seg" role="group" aria-label="Periodo">' + Object.keys(EVO_T).map(k => '<button type="button" data-evo="' + k + '" aria-pressed="' + (k === evo) + '">' + EVO_T[k][0] + '</button>').join('') + '</div></div><div class="card evo">';
     if (P.length < 2) { evoXY = []; return h + '<p class="mut small" style="margin:0">La app guarda una foto del valor de tu cartera cada día que la abres (' + H.length + ' hasta ahora, desde el ' + fLarga(H[0].f) + '). El gráfico aparece en cuanto haya dos días' + (dias && H.length >= 2 ? ' en este periodo' : '') + '.</p></div>'; }
-    const u = P[P.length - 1], p0 = P[0], plus = u.v - u.c, dPlus = plus - (p0.v - p0.c);
+    const u = P[P.length - 1], p0 = P[0], dPlus = (u.v - u.c) - (p0.v - p0.c);
     const vals = P.flatMap(x => [x.v, x.c]), E = escala(Math.min.apply(null, vals), Math.max.apply(null, vals));
     const t0 = Date.parse(p0.f), t1 = Date.parse(u.f), X = f => (Date.parse(f) - t0) / (t1 - t0 || 1) * 100, Y = n => (1 - (n - E.a) / (E.b - E.a || 1)) * 100;
     evoXY = P.map(x => ({ x: X(x.f), v: Y(x.v), c: Y(x.c) }));
     const linea = k => evoXY.map((q, i) => (i ? 'L' : 'M') + q.x.toFixed(2) + ' ' + q[k].toFixed(2)).join(' ');
     const sg = n => (n > 0 ? '+' : '') + eur(n);
-    h += '<div class="evo-top"><div><b>' + eur(u.v) + '</b> <span class="mut small">valor el ' + fLarga(u.f) + '</span></div><div class="small">Plusvalía <b class="' + cls(plus) + '">' + sg(plus) + '</b> · <span class="' + cls(dPlus) + '">' + sg(dPlus) + '</span> <span class="mut">en el periodo</span></div></div>';
+    h += '<div class="evo-top"><b class="' + cls(dPlus) + '">' + sg(dPlus) + '</b> <span class="mut small">de plusvalía desde el ' + fLarga(p0.f) + '</span></div>';
     h += '<div class="evo-ley small"><span><i class="sw v"></i>Valor</span><span><i class="sw c"></i>Invertido (coste)</span></div>';
     h += '<div class="evo-g"><div class="evo-y">' + E.t.map(x => '<span style="top:' + Y(x).toFixed(2) + '%">' + (Math.abs(E.b) >= 1e4 ? nf(x / 1000, x % 1000 ? 1 : 0) + ' k' : nf(x, 0)) + '</span>').join('') + '</div>' +
       '<div class="evo-plot" tabindex="0" aria-label="Gráfico de evolución: usa las flechas para recorrer los días">' + E.t.map(x => '<i class="gl" style="top:' + Y(x).toFixed(2) + '%"></i>').join('') +
-      '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="lc" d="' + linea('c') + '"/><path class="lv" d="' + linea('v') + '"/></svg>' +
+      '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="la" d="' + linea('v') + ' ' + evoXY.slice().reverse().map(q => 'L' + q.x.toFixed(2) + ' ' + q.c.toFixed(2)).join(' ') + 'Z"/><path class="lc" d="' + linea('c') + '"/><path class="lv" d="' + linea('v') + '"/></svg>' +
       '<i class="evo-x" hidden></i><b class="evo-p v" hidden></b><b class="evo-p c" hidden></b><div class="evo-tip" hidden></div></div></div>' +
       '<div class="evo-f mut small"><span>' + fLarga(p0.f) + '</span><span>' + fLarga(u.f) + '</span></div>';
     h += '<details class="small evo-tabla"><summary>Ver datos (' + P.length + ' días)</summary><div class="tw"><table class="tbl"><tr><th>Día</th><th>Valor</th><th>Invertido</th><th>Plusvalía</th></tr>' +
@@ -186,7 +180,7 @@
     const todos = D.reparto[rep] || [], lim = D.lim[rep], N = 8;
     if (!todos.length) return '';
     const filas = todos.length > N + 1 ? todos.slice(0, N).concat([{ nombre: 'Otras (' + (todos.length - N) + ')', otras: true, eur: todos.slice(N).reduce((a, x) => a + x.eur, 0), pct: todos.slice(N).reduce((a, x) => a + x.pct, 0) }]) : todos;
-    const tope = Math.max.apply(null, filas.map(x => x.pct).concat(lim ? [lim / 100 * 1.15] : [])) || 1;
+    const tope = Math.max.apply(null, filas.filter(x => !x.otras).map(x => x.pct).concat(lim ? [lim / 100 * 1.15] : [])) || 1;
     const nExc = lim ? todos.filter(x => x.pct * 100 > lim).length : 0;
     let h = '<div class="sec-t"><h2>Reparto</h2><div class="seg" role="group" aria-label="Reparto por">' + Object.keys(REP_T).map(k => '<button type="button" data-rep="' + k + '" aria-pressed="' + (k === rep) + '">' + REP_T[k] + '</button>').join('') + '</div></div>';
     h += '<div class="card rep">' + (lim ? '<p class="mut small rep-lim"><i></i>Límite ' + nf(lim, 0) + '% por ' + rep + (nExc ? ' · <b class="down">' + nExc + ' lo supera' + (nExc > 1 ? 'n' : '') + '</b>' : ' · ninguna lo supera') + '</p>' : '');
@@ -194,7 +188,7 @@
       const over = lim && !x.otras && x.pct * 100 > lim;
       return '<div class="rb' + (over ? ' over' : '') + '" title="' + esc(x.nombre) + ': ' + nf(x.pct * 100, 1) + '% · ' + eur(x.eur) + (over ? ' · supera el límite del ' + lim + '%' : '') + '">' +
         '<div class="rb-l"><span class="rb-n">' + esc(x.nombre) + (over ? ' <span class="pill bad">⚠ supera</span>' : '') + '</span><span class="rb-v"><b>' + nf(x.pct * 100, 1) + '%</b> · ' + eur(x.eur) + '</span></div>' +
-        '<div class="rb-t"><i style="width:' + (x.pct / tope * 100).toFixed(2) + '%"></i>' + (lim ? '<b style="left:' + (lim / 100 / tope * 100).toFixed(2) + '%"></b>' : '') + '</div></div>';
+        (x.otras ? '' : '<div class="rb-t"><i style="width:' + (x.pct / tope * 100).toFixed(2) + '%"></i>' + (lim ? '<b style="left:' + (lim / 100 / tope * 100).toFixed(2) + '%"></b>' : '') + '</div>') + '</div>';   // «Otras» sin barra: sumaría más que ninguna y aplastaría la escala
     }).join('') + '</div>';
     return h;
   }
@@ -209,8 +203,14 @@
   }
   function lineaPrecios() {
     const pi = Store.preciosInfo() || {}, est = pi.estado || {};
-    return '<div class="tools" style="align-items:center;gap:8px"><span class="mut small" style="flex:1">Precios automáticos: ' + (pi.generado ? new Date(pi.generado).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) + ' · ' + (est.ok || 0) + '/' + (est.total || 0) + ' valores' : 'sin datos aún') +
-      '</span><button class="btn sec sm" data-a="precios">Actualizar precios</button></div>';
+    return '<p class="mut small l-pre">Precios automáticos: ' + (pi.generado ? new Date(pi.generado).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) + ' · ' + (est.ok || 0) + '/' + (est.total || 0) + ' valores' : 'sin datos aún') +
+      '</p>';
+  }
+  /* En las demás pestañas solo se habla de precios si alguno no ha llegado (la hora ya está en la cabecera, junto al botón de actualizar) */
+  function avisoPrecios() {
+    const pi = Store.preciosInfo(); if (!pi || !pi.generado) return '';
+    const n = ((pi.estado || {}).fallos || []).length; if (!n) return '';
+    return '<div class="alert warn con-bt"><span>' + (n > 1 ? n + ' precios no han llegado' : '1 precio no ha llegado') + ' en la última descarga.</span><button class="btn sec sm" data-a="precios">Ver cuáles</button></div>';
   }
   /* Valores cuyo precio no ha llegado en la última descarga, con el motivo y lo que hace falta para la IA */
   function itemsFallos() {
@@ -319,12 +319,13 @@
     const key = { peso: r => -(r.eur || 0), nombre: r => L.norm(r.p.empresa), var: r => -(L.variacion(d, r.p) ?? -9), ref: r => -(refDe[r.tk] ?? -9), broker: r => L.norm(r.p.broker || '~') }[orden];
     filas.sort((a, b) => { const x = key(a), y = key(b); return x < y ? -1 : x > y ? 1 : orden === 'broker' ? (b.eur || 0) - (a.eur || 0) : 0; });
     const sinPrecio = filas.filter(r => !L.precioPos(d, r.p)).length;
-    let h = '<div class="tools"><input id="q" type="search" placeholder="Buscar empresa, ticker o broker" value="' + esc(filtro) + '">' +
-      '<select id="ord"><option value="peso"' + (orden === 'peso' ? ' selected' : '') + '>Mayor peso</option><option value="nombre"' + (orden === 'nombre' ? ' selected' : '') + '>Nombre</option><option value="var"' + (orden === 'var' ? ' selected' : '') + '>Mejor rentab.</option><option value="ref"' + (orden === 'ref' ? ' selected' : '') + '>Rentab. esperada</option><option value="broker"' + (orden === 'broker' ? ' selected' : '') + '>Por broker</option></select></div>';
+    let h = '<div class="tools"><input id="q" type="search" placeholder="Buscar empresa…" aria-label="Buscar empresa, ticker o broker" value="' + esc(filtro) + '">' +
+      '<select id="ord" aria-label="Ordenar por"><option value="peso"' + (orden === 'peso' ? ' selected' : '') + '>Mayor peso</option><option value="nombre"' + (orden === 'nombre' ? ' selected' : '') + '>Nombre</option><option value="var"' + (orden === 'var' ? ' selected' : '') + '>Mejor rentab.</option><option value="ref"' + (orden === 'ref' ? ' selected' : '') + '>Rentab. esperada</option><option value="broker"' + (orden === 'broker' ? ' selected' : '') + '>Por broker</option></select></div>';
     h += lineaPrecios();
     if (sinPrecio) h += '<div class="alert warn">' + sinPrecio + (sinPrecio > 1 ? ' posiciones sin precio: cuentan' : ' posición sin precio: cuenta') + ' a su precio de compra. Pulsa «Actualizar precios» o abre la posición y usa «Precio».</div>';
     const subt = {}; if (orden === 'broker') filas.forEach(r => { const k = r.p.broker || 'Sin broker'; subt[k] = (subt[k] || 0) + (r.eur || 0); });
     let brAnt = null;
+    if (filas.length) h += '<div class="cab-l"><span>' + (q ? filas.length + (filas.length === 1 ? ' posición' : ' posiciones') : 'Empresa') + '</span><span>Valor<br>Ganancia · Peso</span></div>';
     h += '<div class="card">' + (filas.length ? filas.map(r => {
       const brk = r.p.broker || 'Sin broker', cab = orden === 'broker' && brk !== brAnt ? '<div class="grp"><b>' + esc(brk) + '</b><span>' + eur(subt[brk]) + ' · ' + (W.total ? nf(subt[brk] / W.total * 100, 1) + '%' : '—') + '</span></div>' : ''; brAnt = brk;
       const ref = orden === 'ref' ? refDe[r.tk] : undefined;
@@ -335,7 +336,7 @@
     h += '<button class="btn fab" data-a="compra">+ Compra</button>';
     const mv = d.movimientos.slice().reverse().slice(0, 30);
     h += '<div class="sec-t"><h2>Últimas operaciones</h2></div><div class="card">' + (mv.length ? mv.map(m =>
-      '<div class="row"><div class="main"><div class="name">' + (m.tipo === 'venta' ? '🔴 Venta' : '🟢 Compra') + ' · ' + esc(m.empresa) + '</div><div class="meta">' + esc(m.fecha || '') + ' · ' + nf(m.cantidad, 4).replace(/,?0+$/, '') + (m.precio != null ? ' a ' + money(m.precio, m.moneda) : '') + ' · ' + esc(m.broker || '') + '</div></div>' +
+      '<div class="row"><div class="main"><div class="name">' + esc(m.empresa) + ' <span class="pill' + (m.tipo === 'venta' ? ' warn' : '') + '">' + (m.tipo === 'venta' ? 'Venta' : 'Compra') + '</span></div><div class="meta">' + esc(m.fecha || '') + ' · ' + nf(m.cantidad, 4).replace(/,?0+$/, '') + (m.precio != null ? ' a ' + money(m.precio, m.moneda) : '') + ' · ' + esc(m.broker || '') + '</div></div>' +
       '<button class="btn sec sm" data-undo="' + esc(m.id) + '">Deshacer</button></div>').join('') : '<div class="empty">Sin operaciones registradas.</div>') + '</div>';
     return h;
   }
@@ -400,7 +401,7 @@
   }
 
   /* ───── Ajustes ───── */
-  const APP_VERSION = '96 · Cifras que faltan: tu PC las saca de los PDF de los informes y las contrasta entre sí; las dudosas llevan asterisco · 94 · Botón «Pasar a valoración»: tu PC baja los informes, saca las cifras y la ficha se crea sola · 93 · Crecimiento automático a medio camino entre el histórico y el 4 % (acierta más las ventas en 487 empresas); acciones bien ajustadas cuando hay split y recompras; backtest nuevo · 92 · Fichas para las empresas del cribado que no tenían (REPX, COLL, SMWB, ASX, OGI ya; BZU, DEZ y ATYM en cuanto lleguen sus cuentas europeas); la SEC lee también 20-F y 40-F (US-GAAP o IFRS, en su moneda) · 91 · Revisión de la auditoría: «Revisar» por prima también en la lista, Inicio y el informe; TIR exacta con el dividendo; HCI y KINS como aseguradoras; VICI y CTRE como REIT; UBER y OSCR corregidas; precios de CAT, HCI y KINS · 90 · Informe de valoración (Ajustes): un archivo con la base del método, lo valorado para cartera y watchlist y los datos que faltan para que valoración y cribado sean fiables · 89 · «Tu PER» propuesto en AIR, GCT, GS, KRI, MU, SNDK, RGLD y AER (si no tenían uno tuyo) · 88 · Ninguna ventana pierde lo escrito: Precio, Múltiplos históricos y Editar posición se guardan solos al cerrar (con Deshacer); compras y ventas a medias quedan como borrador y se recuperan al volver a abrir · 87 · Lo cambiado a mano no se pierde: «Editar datos» se guarda solo al cerrar la ventana (Cancelar descarta) y al salir de la app se guarda el campo que estabas escribiendo · 86 · «Tu PER» en la ficha: con el PER de salida que tú crees razonable, segunda valoración (rentabilidad, objetivo y precios de entrada) junto a la del sistema, también en la lista · 85 · Restricciones económicas: aviso si la compra depende de recuperar un múltiplo de prima (PER justificado por el ROIC), aviso si el crecimiento se pagó con acciones nuevas, EPV sin crecimiento como contraste · 84 · Adobe con múltiplos de salida normalizados (PER 20, P/FCF 18, EV/EBITDA 15, EV/EBIT 17) y pesimista/optimista derivados · 83 · Supuestos: cambiar una celda fija solo esa (resaltada), vaciarla vuelve al automático y todo se puede deshacer; «Múltiplos históricos» editable desde la ficha y con vuelta a los calculados; Adobe con mes de cierre, múltiplos propios y supuestos prudentes · 82 · Splits automáticos: se detectan al actualizar precios, se confirman con el histórico ajustado y se aplican solos (fichas, posiciones, movimientos, cribado, resultados); aviso si el precio salta sin split registrado; Sandisk 8 por 1 · 81 · STRL con minoritarios, intereses y supuestos de la auditoría; AVAV con el año base en EBITA (sin contar dos veces la amortización de BlueHalo) y supuestos revisados; VICI con supuestos de REIT; la SEC trae los minoritarios · 80 · Múltiplos propios de VICI y CTRE; precios de MIPS, Indra y AeroVironment; histórico de Atalaya en libras · 79 · Ficha duplicada de Neurones unida a NRO; mes de cierre fiscal y múltiplos históricos recalculados (AZO, V, AAPL); deuda de Danieli y líneas de Constellation de sus cuentas oficiales; últimos 12 meses de Indra y Constellation · 78 · Caja de NVDA y capex de CTRE del 10-K; Neurones, SOL, MIPS, Vidrala e Indra contrastadas con sus cuentas oficiales (ESEF) · 77 · 12 fichas de EE. UU. contrastadas con los 10-K de la SEC; «Contrastar con la SEC» entiende los ejercicios que acaban en enero · 76 · Pasar a mano al grupo «Pasan el cribado»; Valoración plegable; watchlist = pasan el cribado + estuvieron en cartera · 75 · Precios que no llegan: diagnóstico, precios con una IA y corrección de símbolos · 74 · Botones «Ver …» llevan a su sitio (DCF inverso), cuentas sin id editables, el aviso de Deshacer no tapa la última fila · 73 · Nunca en blanco al abrir: aviso de rescate y datos raros que se limpian · 72 · Respuestas de IA: fuentes agrupadas por bloques de años o por documento, JSON con texto alrededor o comas de más · 71 · Múltiplos de salida: pega la respuesta de la IA y rellena las medianas · 70 · La IA puede citar documentos con página (URD2025.pdf#p79) como fuente · 69 · Ajustes más claros en el móvil · 68 · Borrar con «Deshacer», filas usables con teclado · 67 · Inicio más rápido, evolución del valor, medidor de la watchlist, cartera por broker y por rentab. esperada · 66 · Inicio con plusvalía y reparto, pestañas abajo en el móvil · 65 · Arreglos: precio manual, precios al importar, fecha local, divisas en Ajustes, caché · 64 · Cifras de 12 meses: la IA busca sola y da fuentes · 63 · Caja de calidad: cada botón hace algo (avisos, verificar, guía de múltiplos, precio del feed) · 62 · Informes: una empresa con dos nombres comparte carpeta · 61 · Completar fichas con una IA que busca sola en los informes (con fuentes, fase 2 y deshacer)';
+  const APP_VERSION = '97 · Lavado de cara: cabecera, colores y letra nuevos; menú lateral en el ordenador; Resumen, Cartera e Ideas (watchlist y agente) y una página por empresa con todo lo suyo; actualizar precios, desde el botón de la cabecera · 96 · Cifras que faltan: tu PC las saca de los PDF de los informes y las contrasta entre sí; las dudosas llevan asterisco · 94 · Botón «Pasar a valoración»: tu PC baja los informes, saca las cifras y la ficha se crea sola · 93 · Crecimiento automático a medio camino entre el histórico y el 4 % (acierta más las ventas en 487 empresas); acciones bien ajustadas cuando hay split y recompras; backtest nuevo · 92 · Fichas para las empresas del cribado que no tenían (REPX, COLL, SMWB, ASX, OGI ya; BZU, DEZ y ATYM en cuanto lleguen sus cuentas europeas); la SEC lee también 20-F y 40-F (US-GAAP o IFRS, en su moneda) · 91 · Revisión de la auditoría: «Revisar» por prima también en la lista, Inicio y el informe; TIR exacta con el dividendo; HCI y KINS como aseguradoras; VICI y CTRE como REIT; UBER y OSCR corregidas; precios de CAT, HCI y KINS · 90 · Informe de valoración (Ajustes): un archivo con la base del método, lo valorado para cartera y watchlist y los datos que faltan para que valoración y cribado sean fiables · 89 · «Tu PER» propuesto en AIR, GCT, GS, KRI, MU, SNDK, RGLD y AER (si no tenían uno tuyo) · 88 · Ninguna ventana pierde lo escrito: Precio, Múltiplos históricos y Editar posición se guardan solos al cerrar (con Deshacer); compras y ventas a medias quedan como borrador y se recuperan al volver a abrir · 87 · Lo cambiado a mano no se pierde: «Editar datos» se guarda solo al cerrar la ventana (Cancelar descarta) y al salir de la app se guarda el campo que estabas escribiendo · 86 · «Tu PER» en la ficha: con el PER de salida que tú crees razonable, segunda valoración (rentabilidad, objetivo y precios de entrada) junto a la del sistema, también en la lista · 85 · Restricciones económicas: aviso si la compra depende de recuperar un múltiplo de prima (PER justificado por el ROIC), aviso si el crecimiento se pagó con acciones nuevas, EPV sin crecimiento como contraste · 84 · Adobe con múltiplos de salida normalizados (PER 20, P/FCF 18, EV/EBITDA 15, EV/EBIT 17) y pesimista/optimista derivados · 83 · Supuestos: cambiar una celda fija solo esa (resaltada), vaciarla vuelve al automático y todo se puede deshacer; «Múltiplos históricos» editable desde la ficha y con vuelta a los calculados; Adobe con mes de cierre, múltiplos propios y supuestos prudentes · 82 · Splits automáticos: se detectan al actualizar precios, se confirman con el histórico ajustado y se aplican solos (fichas, posiciones, movimientos, cribado, resultados); aviso si el precio salta sin split registrado; Sandisk 8 por 1 · 81 · STRL con minoritarios, intereses y supuestos de la auditoría; AVAV con el año base en EBITA (sin contar dos veces la amortización de BlueHalo) y supuestos revisados; VICI con supuestos de REIT; la SEC trae los minoritarios · 80 · Múltiplos propios de VICI y CTRE; precios de MIPS, Indra y AeroVironment; histórico de Atalaya en libras · 79 · Ficha duplicada de Neurones unida a NRO; mes de cierre fiscal y múltiplos históricos recalculados (AZO, V, AAPL); deuda de Danieli y líneas de Constellation de sus cuentas oficiales; últimos 12 meses de Indra y Constellation · 78 · Caja de NVDA y capex de CTRE del 10-K; Neurones, SOL, MIPS, Vidrala e Indra contrastadas con sus cuentas oficiales (ESEF) · 77 · 12 fichas de EE. UU. contrastadas con los 10-K de la SEC; «Contrastar con la SEC» entiende los ejercicios que acaban en enero · 76 · Pasar a mano al grupo «Pasan el cribado»; Valoración plegable; watchlist = pasan el cribado + estuvieron en cartera · 75 · Precios que no llegan: diagnóstico, precios con una IA y corrección de símbolos · 74 · Botones «Ver …» llevan a su sitio (DCF inverso), cuentas sin id editables, el aviso de Deshacer no tapa la última fila · 73 · Nunca en blanco al abrir: aviso de rescate y datos raros que se limpian · 72 · Respuestas de IA: fuentes agrupadas por bloques de años o por documento, JSON con texto alrededor o comas de más · 71 · Múltiplos de salida: pega la respuesta de la IA y rellena las medianas · 70 · La IA puede citar documentos con página (URD2025.pdf#p79) como fuente · 69 · Ajustes más claros en el móvil · 68 · Borrar con «Deshacer», filas usables con teclado · 67 · Inicio más rápido, evolución del valor, medidor de la watchlist, cartera por broker y por rentab. esperada · 66 · Inicio con plusvalía y reparto, pestañas abajo en el móvil · 65 · Arreglos: precio manual, precios al importar, fecha local, divisas en Ajustes, caché · 64 · Cifras de 12 meses: la IA busca sola y da fuentes · 63 · Caja de calidad: cada botón hace algo (avisos, verificar, guía de múltiplos, precio del feed) · 62 · Informes: una empresa con dos nombres comparte carpeta · 61 · Completar fichas con una IA que busca sola en los informes (con fuentes, fase 2 y deshacer)';
   function ajustes() {
     const d = Store.get(), A = d.ajustes, cp = Store.ultimaCopia();
     const DIVS = [...new Set(Object.keys(A.fx).concat(d.posiciones.map(p => p.moneda)).filter(k => k && /^[A-Z]{3}$/.test(k) && k !== 'EUR'))].sort();   // todas las divisas del feed y de tus posiciones (antes solo USD, CNY y TWD)
@@ -478,9 +479,14 @@
   }
   function detalleInforme(i) {
     const e = infLista[i]; if (!e) return;
+    if (e.tk) return abrirEmpresa(e.tk, 'inf');
+    const [h, alMontar] = informeHtml(e); dlg('<h2>' + esc(e.nombre) + '</h2>' + h, alMontar);
+  }
+  /* Informes de una empresa: contenido y sus botones (en su página o, si la carpeta no tiene ticker, en una ventana) */
+  function informeHtml(e) {
     const dt = e.datos && e.datos.metricas && e.datos.anios ? e.datos : null;
     const f = (v, m) => v == null ? '—' : nf(v, /%|\/|BPA/.test(m) ? 2 : 0), tr = (e.trimestrales || []).slice().reverse();
-    dlg('<h2>' + esc(e.nombre) + '</h2><p class="mut small">' + esc(e.tk || '') + (e.ident ? ' · ' + esc(e.ident) : '') + '</p>' + (UI.enlaces ? UI.enlaces(e.tk, 'inf') : '') +
+    return ['<p class="mut small">' + esc(e.carpeta || '') + (e.ident ? ' · ' + esc(e.ident) : '') + '</p>' +
       '<h3>Informes anuales</h3><div>' + e.documentos.slice().reverse().map(x =>
         '<div class="row"><div class="main"><div class="name">' + esc(x.anio) + ' · ' + esc(x.tipo || '') + (x.idioma ? ' (' + esc(x.idioma) + ')' : '') + '</div><div class="meta">' + esc(x.archivo || 'solo enlace') + (x.kb ? ' · ' + nf(x.kb / 1024, 1) + ' MB' : '') + '</div></div>' +
         (urlSegura(x.url) ? '<a class="btn sec sm" href="' + esc(urlSegura(x.url)) + '" target="_blank" rel="noopener">Abrir original</a>' : '') + '</div>').join('') + '</div>' +
@@ -489,11 +495,11 @@
       (dt ? '<h3 style="margin-top:12px">Cifras clave (' + esc(dt.divisa || '') + ' millones)</h3><div style="overflow:auto"><table style="border-collapse:collapse;font-size:13px;width:100%"><tr><th></th>' + dt.anios.map(a => '<th style="text-align:right;padding:3px 6px">' + a + '</th>').join('') + '</tr>' +
         Object.keys(dt.metricas).map(m => '<tr><td style="padding:3px 6px 3px 0;white-space:nowrap">' + esc(m) + '</td>' + dt.metricas[m].map(v => '<td style="text-align:right;padding:3px 6px">' + f(v, m) + '</td>').join('') + '</tr>').join('') + '</table></div>' +
         '<p class="small mut">Detalle completo en ' + esc(e.csv || 'el CSV') + '.</p>' : '') +
-      '<div class="acts"><button class="btn sec" data-a="cerrar">Cerrar</button>' + (e.tk ? '<button class="btn sec" id="inf-ia">Completar con IA</button>' : '') + (dt && e.tk ? '<button class="btn" id="inf-ficha">Crear ficha y cribado con estas cifras</button>' : '') + '</div>', dd => {
+      '<div class="acts">' + (e.tk ? '' : '<button class="btn sec" data-a="cerrar">Cerrar</button>') + (e.tk ? '<button class="btn sec" id="inf-ia">Completar con IA</button>' : '') + (dt && e.tk ? '<button class="btn" id="inf-ficha">Crear ficha y cribado con estas cifras</button>' : '') + '</div>', dd => {
         const b = dd.querySelector('#inf-ficha'); if (b) b.onclick = () => { if (UI.fichaDeInformes(e)) cerrar(); };
         const c = dd.querySelector('#inf-ia'); if (c) c.onclick = () => { cerrar(); UI.completarIA(e); };
         dd.querySelectorAll('[data-trim]').forEach(b => { b.onclick = () => { const p = b.dataset.trim; cerrar(); UI.revisarTrimestre(e.tk, p); }; });
-      });
+      }];
   }
   function cargarIndiceInformes(file) {
     file.text().then(t => {
@@ -505,7 +511,7 @@
   }
 
   /* ───── Drive ───── */
-  const TXT = { off: 'Sin conectar. Conecta para tener los mismos datos en el móvil y en el PC.', on: 'Conectado', sync: 'Sincronizando…', reconectar: 'Hay que volver a dar permiso (toca el icono ☁).', error: 'Error', conflicto: 'Hay cambios distintos en Drive y aquí.' };
+  const TXT = { off: 'Sin conectar. Conecta para tener los mismos datos en el móvil y en el PC.', on: 'Conectado', sync: 'Sincronizando…', reconectar: 'Hay que volver a dar permiso (toca el icono de la nube).', error: 'Error', conflicto: 'Hay cambios distintos en Drive y aquí.' };
   function textoDrive() { const e = Drive.estado(); return esc((TXT[e.estado] || '') + (e.detalle && e.estado !== 'off' ? ' · ' + e.detalle : '')); }
   /* Cabecera: cuántas posiciones, de cuándo son los precios y cómo está Drive */
   function hace(t) {
@@ -519,7 +525,7 @@
     const pi = Store.preciosInfo(), e = Drive.estado(), partes = [d.posiciones.length ? d.posiciones.length + (d.posiciones.length === 1 ? ' posición' : ' posiciones') : 'sin datos'];
     if (pi && pi.generado) partes.push('precios ' + hace(pi.generado));
     if (e.conectado && DRV[e.estado]) partes.push(DRV[e.estado]);
-    $('#sub').textContent = partes.join(' · '); $('#sub').title = 'Divisas del ' + (d.ajustes.fx.fecha || '—') + (pi && pi.generado ? ' · precios automáticos del ' + new Date(pi.generado).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : '');
+    const E = empresaActual(); $('#sub').textContent = E && UI.subEmpresa ? UI.subEmpresa(E.tk) : partes.join(' · '); $('#sub').title = 'Divisas del ' + (d.ajustes.fx.fecha || '—') + (pi && pi.generado ? ' · precios automáticos del ' + new Date(pi.generado).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : '');
   }
   function pintaSync(est) {
     pintaSub();
@@ -543,15 +549,40 @@
     resultados: ['Resultados trimestrales', 'Calendario y revisión de resultados de posiciones y watchlist. Llega en la fase 4.']
   };
 
+  /* ───── Página de una empresa ─────
+     «empresa» guarda la que se mira en los apartados propios (Resumen, Resultados, Informes); Valoración y Cribado llevan su propia selección.
+     «origen» es la última lista vista: a ella vuelve la flecha, en el mismo punto. */
+  const LISTAS = { inicio: 'Mi Cartera', cartera: 'Cartera', ideas: 'Ideas', valoracion: 'Valoración', cribado: 'Cribado', resultados: 'Resultados', informes: 'Informes', mas: 'Más' };
+  let empresa = null, origen = 'inicio', yOrigen = 0;
+  function empresaActual() {
+    if (tab === 'empresa' && empresa) return empresa;
+    const k = UI.sel[tab] && UI.sel[tab].get(); return k ? { tk: k, sec: tab === 'valoracion' ? 'val' : 'cri' } : null;
+  }
+  const soltarSel = () => { empresa = null; Object.values(UI.sel).forEach(x => x.set(null)); };
+  function abrirEmpresa(tk, sec) { empresa = { tk, sec: sec || 'pos' }; tab = 'empresa'; render(); window.scrollTo(0, 0); }
+  function volver() { const y = yOrigen; tab = origen; soltarSel(); render(); window.scrollTo(0, y); }
+  /* El gesto o botón «atrás» del móvil vuelve a la lista en vez de cerrar la app */
+  const enHist = () => !!(history.state && history.state.empresa);
+  addEventListener('popstate', () => { if (empresaActual()) volver(); });
+  addEventListener('scroll', () => { if (!empresaActual()) yOrigen = scrollY; }, { passive: true });
+  function vistaEmpresa(E) {
+    if (E.sec === 'res') return UI.resultadosEmpresa(E.tk);
+    if (E.sec === 'inf') { const I = L.informes(Store.get()), e = I && I.lista.find(x => (x.tk || '').toUpperCase() === String(E.tk).toUpperCase()); if (e) { const [h, f] = informeHtml(e); E.montar = f; return '<div class="card inf-e">' + h + '</div>'; } }
+    return UI.resumenEmpresa(E.tk);
+  }
+
   function render() {
     const d = Store.get(); if (!d) return;
+    const E = empresaActual(); if (!E) { if (tab === 'empresa') tab = origen; origen = tab; } else if (!enHist()) history.pushState({ empresa: 1 }, '');
+    document.body.classList.toggle('en-empresa', !!E); $('#emp-atras').hidden = !E; $('#tit').textContent = E ? UI.nombreDe(E.tk) : LISTAS[tab] || 'Mi Cartera';
     try { Store.foto(); } catch (e) { console.error(e); }   // foto del día del valor (solo guarda si cambia); antes de dibujar, para que el gráfico la incluya. Si falla, la pantalla se dibuja igual
-    document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    document.querySelectorAll('#tabs button').forEach(b => { const on = b.dataset.tab === origen; b.classList.toggle('on', on || (b.dataset.tab === 'mas' && ['valoracion', 'cribado', 'resultados', 'informes'].includes(origen))); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     const v = $('#vista'), keep = document.activeElement && document.activeElement.id === 'q';
     const keepI = document.activeElement && document.activeElement.id === 'qi';
     try {
-      v.innerHTML = tab === 'inicio' ? vistaInicio() : tab === 'cartera' ? vistaCartera() : tab === 'informes' ? vistaInformes() : UI.vistas[tab] ? UI.vistas[tab]() :
-        '<div class="card empty"><h2>' + PEND[tab][0] + '</h2><p>' + PEND[tab][1] + '</p></div>';
+      v.innerHTML = (E && UI.navEmpresa ? UI.navEmpresa(E.tk, E.sec) : '') + (tab === 'empresa' ? vistaEmpresa(E) : tab === 'inicio' ? vistaInicio() : tab === 'cartera' ? vistaCartera() : tab === 'informes' ? vistaInformes() : UI.vistas[tab] ? UI.vistas[tab]() :
+        '<div class="card empty"><h2>' + PEND[tab][0] + '</h2><p>' + PEND[tab][1] + '</p></div>');
+      if (tab === 'empresa' && E.montar) { E.montar(v); E.montar = null; }
     } catch (err) {   // un fallo al dibujar una pestaña no debe dejarla en blanco sin explicación
       console.error(err); v.innerHTML = '<div class="alert bad"><b>Error al mostrar esta pestaña:</b> ' + esc(err && err.message || String(err)) + '<br><small>Tus datos están intactos. Cuéntame este mensaje y la pestaña (versión ' + esc(APP_VERSION) + ').</small></div>';
     }
@@ -568,8 +599,8 @@
     if (t.dataset.evo) { evo = t.dataset.evo; try { localStorage.setItem(EVO_K, evo); } catch (er) { } return render(); }
     if (t.dataset.rep) { rep = t.dataset.rep; try { localStorage.setItem(REP_K, rep); } catch (er) { } return render(); }
     if (t.dataset.inf != null) return detalleInforme(+t.dataset.inf);
-    if (t.dataset.tab) { tab = t.dataset.tab; render(); window.scrollTo(0, 0); return; }
-    if (t.dataset.pos) return detalle(+t.dataset.pos);
+    if (t.dataset.tab) { soltarSel(); tab = t.dataset.tab; render(); window.scrollTo(0, 0); return; }
+    if (t.dataset.pos) { const tk = L.tickerDe(Store.get(), Store.get().posiciones[+t.dataset.pos]); return tk ? abrirEmpresa(tk) : detalle(+t.dataset.pos); }
     if (t.dataset.undo) {
       return conDeshacer(() => L.borrarMov(Store.get(), t.dataset.undo));
     }
@@ -584,7 +615,7 @@
       case 'vender': formVenta(i); break;
       case 'editar': formEditar(i); break;
       case 'precio': formPrecio(i); break;
-      case 'eliminar': conDeshacer(() => L.eliminar(Store.get(), i)); break;   // sin registrar venta (para vender, «Vender»)
+      case 'eliminar': { const tk = empresa && empresa.tk; if (conDeshacer(() => L.eliminar(Store.get(), i)) && tk && !Store.get().posiciones.some(p => L.tickerDe(Store.get(), p) === tk)) volver(); break; }   // sin registrar venta (para vender, «Vender»)
     }
   });
   /* Filas clicables también con teclado y lector de pantalla: foco con Tab, se abren con Intro o Espacio */
@@ -602,12 +633,11 @@
   document.addEventListener('change', e => { if (e.target.id === 'ord') { orden = e.target.value; render(); } });
   document.addEventListener('input', e => UI.changes.forEach(f => f(e)));
   document.addEventListener('change', e => UI.changes.forEach(f => f(e)));
-  $('#btn-ajustes').onclick = ajustes;
+  $('#btn-ajustes').onclick = ajustes; $('#emp-atras').onclick = () => enHist() ? history.back() : volver(); try { history.scrollRestoration = 'manual'; } catch (e) { }
   $('#btn-sync').onclick = () => { const e = Drive.estado(); if (!e.conectado) ajustes(); else if (e.estado === 'conflicto' || e.estado === 'reconectar' || e.estado === 'error') Drive.ahora(); else toast(textoDrive()); };
 
-  Object.assign(UI, { autoguardar, conDeshacer, urlSegura, lineaPrecios: () => lineaPrecios(), dlg, cerrar, toast, esc, nf, pct, money, eur, guardar, render, campo, val, cls, irA: t => { tab = t; render(); window.scrollTo(0, 0); },
-    abrirPosicion: tk => { const d = Store.get(), i = d.posiciones.findIndex(p => L.tickerDe(d, p) === tk); if (i < 0) return; tab = 'cartera'; render(); window.scrollTo(0, 0); detalle(i); },
-    abrirInforme: tk => { const I = L.informes(Store.get()), i = I ? I.lista.findIndex(e => (e.tk || '').toUpperCase() === String(tk).toUpperCase()) : -1; tab = 'informes'; render(); window.scrollTo(0, 0); if (i >= 0) detalleInforme(i); } });
+  Object.assign(UI, { autoguardar, conDeshacer, urlSegura, avisoPrecios: () => avisoPrecios(), fLarga, fcorta, dlg, cerrar, toast, esc, nf, pct, money, eur, guardar, render, campo, val, cls, irA: t => { tab = t; render(); window.scrollTo(0, 0); },
+    abrirEmpresa, filaVal, medidor, abrirPosicion: tk => abrirEmpresa(tk), abrirInforme: tk => abrirEmpresa(tk, 'inf') });
   try { Store.load(); render(); } catch (e) { console.error(e); if (window.__rescate) window.__rescate(e); }   // si algo falla al arrancar, aviso con el error y salida (nunca pantalla en blanco)
   Drive.init({ onEstado: pintaSync, onDatos: () => { render(); toast('Datos actualizados desde Drive'); Store.cargarPreciosAuto().then(n => n && render()); }, preguntar: preguntarConflicto });
   if (Store.aviso()) toast(Store.aviso());

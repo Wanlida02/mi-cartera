@@ -57,6 +57,12 @@ with tempfile.TemporaryDirectory() as t:
     assert f.read_text(encoding="utf-8") == cab + "| 2024 | AR | x | [a](https://a) |\n| 2025 | AR | x | [n](https://n) |\n| 2026 | AR | x | [w](https://w) |\n\nNota: z\n", f.read_text(encoding="utf-8")
     # al terminar un encargo se repasan todas las empresas; si algo cambia, se vuelve a subir el índice
     orden.clear(); V.ejecutar = lambda a, m: (orden.append([str(x) for x in a]), (0, "Repaso: 2 empresas completadas A, B"))[1]
+    # ideas del agente: se suben a Drive solo cuando cambia el archivo, y nunca uno estropeado
+    f = base / "ideas.json"; d2 = type("D", (), {"n": [], "escribir": lambda self, n, o: self.n.append((n, o))})()
+    assert V.subir_ideas(d2, None, f) is None and not d2.n
+    f.write_text('{"ideas": [{"tk": "A"}]}', encoding="utf-8"); m = V.subir_ideas(d2, None, f)
+    assert m and d2.n == [("mi-cartera-ideas.json", {"ideas": [{"tk": "A"}]})] and V.subir_ideas(d2, m, f) == m and len(d2.n) == 1
+    f.write_text('{"ideas": ', encoding="utf-8"); V.subir_ideas(d2, 1, f); assert len(d2.n) == 1
     V.repaso(base); assert "--todas" in orden[0] and "--drive" in orden[1]
     orden.clear(); V.ejecutar = lambda a, m: (orden.append(a), (0, "Repaso: 0 empresas completadas "))[1]; V.repaso(base); assert len(orden) == 1
 print("vigilante ok")

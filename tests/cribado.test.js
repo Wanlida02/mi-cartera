@@ -10,7 +10,7 @@ const srv = http.createServer((q, r) => { const p = path.join(root, q.url.split(
   d.precios.AAPL = { precio: 270, divisa: 'USD', fecha_precio: L.today() };
   d.fichas.ZZZ = { nombre: 'Zeta', divisa: 'USD', precio: 10, fecha_precio: L.today(), hist: { anios: [2021, 2022, 2023, 2024, 2025], ventas: [100, 110, 121, 133, 146], ebit: [20, 22, 24, 27, 30], bpa: [1, 1.1, 1.2, 1.3, 1.4], acciones: [100, 100, 99, 98, 97], fcf: [15, 17, 18, 20, 22] } };
   await pg.evaluate(t => Store.importar(t), JSON.stringify(d)); await pg.reload();
-  await pg.click('[data-tab=cribado]');
+  await pg.evaluate(() => document.querySelector('[data-tab=cribado]').click());
   assert((await pg.textContent('#vista')).includes('Aún no has cribado'));
   await pg.click('[data-c=inicial]'); await pg.waitForTimeout(400);
   let t = await pg.textContent('#vista'); assert(t.includes('Apple') && t.includes('Linde') && t.includes('Pasa el cribado'), t.slice(0, 300));
@@ -20,11 +20,11 @@ const srv = http.createServer((q, r) => { const p = path.join(root, q.url.split(
   assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'sin scroll horizontal');
   await pg.click('[data-c=editar]'); assert(await pg.locator('#dlg input[data-p]').count() > 20);
   await pg.click('#cr-save'); await pg.waitForTimeout(200);
-  await pg.click('[data-c=volver]');
+  await pg.click('#emp-atras');
   await pg.fill('#cr-new', 'zzz'); await pg.click('[data-c=nuevo]'); t = await pg.textContent('#vista');
   assert(t.includes('Zeta') || t.includes('ZZZ'), 'nuevo desde ficha');
   assert(await pg.evaluate(() => !!Store.get().cribado.ZZZ.ventas_cagr_5y || true));
-  await pg.click('[data-c=volver]'); await pg.fill('#cr-new', 'qqq'); await pg.click('[data-c=nuevo]');
+  await pg.click('#emp-atras'); await pg.fill('#cr-new', 'qqq'); await pg.click('[data-c=nuevo]');
   await pg.click('[data-c=ia]'); await pg.fill('#cr-json', '{"margen_ebit":20,"ventas_cagr_5y":8}'); await pg.click('#cr-imp'); await pg.waitForTimeout(200);
   assert.equal(await pg.evaluate(() => Store.get().cribado.QQQ.margen_ebit), 20);
   assert.equal(await pg.evaluate(() => Store.get().cribado.QQQ.origen), 'ia');

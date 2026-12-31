@@ -20,7 +20,7 @@ const srv = http.createServer((q, r) => { let p = path.join(root, q.url.split('?
   console.log('tras compra:', await pg.textContent('#toast'), '| filas', n0, '->', await pg.locator('[data-pos]').count());
   pg.once('dialog', d => d.accept()); await pg.click('[data-undo]:first-of-type'); await pg.waitForTimeout(300);
   console.log('tras deshacer:', await pg.textContent('#toast'));
-  await pg.click('[data-tab=valoracion]'); console.log('pend:', (await pg.textContent('#vista')).slice(0, 60));
+  await pg.evaluate(() => document.querySelector('[data-tab=valoracion]').click()); console.log('pend:', (await pg.textContent('#vista')).slice(0, 60));
   await pg.reload(); await pg.waitForTimeout(300); console.log('persistencia kpi:', (await pg.textContent('.kpis')).replace(/\s+/g, ' ').slice(0, 60));
   const ov = await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth); console.log('scroll horizontal:', ov);
   console.log('errores:', errs.length ? errs : 'ninguno'); await b.close(); srv.close();

@@ -27,6 +27,7 @@ AQUI = Path(__file__).resolve().parent
 BASE = AQUI.parent
 SUFIJO = " annual report"
 F_ENC, F_EST = "mi-cartera-encargos.json", "mi-cartera-encargos-estado.json"
+F_IDEAS = "mi-cartera-ideas.json"     # copia en Drive de _herramientas/ideas.json (ideas del agente semanal; nunca van al repositorio)
 CADA, LATIDO, CANDADO = 8, 300, 8766
 FINAL = {"lista", "error", "confirmar"}
 MOTOR = 2          # versión del lector de cifras: al subirla se repiten solos los encargos que quedaron sin cifras
@@ -267,6 +268,26 @@ def vuelta(dr, est: dict, base: Path) -> int:
     return hechos
 
 
+def subir_ideas(dr, vista, ruta: Path = AQUI / "ideas.json"):
+    """Si ideas.json ha cambiado en el PC, lo sube a Drive. Devuelve la marca del archivo ya tratado."""
+    try:
+        marca = ruta.stat().st_mtime_ns
+    except FileNotFoundError:
+        return vista
+    if marca == vista:
+        return vista
+    try:
+        o = json.loads(ruta.read_text(encoding="utf-8-sig"))
+        if not isinstance(o, dict) or not isinstance(o.get("ideas"), list):
+            raise ValueError("falta la lista «ideas»")
+    except ValueError as e:
+        log.warning("ideas.json no se entiende (%s); no se sube", e)
+        return marca
+    dr.escribir(F_IDEAS, o)
+    log.info("Ideas del agente subidas a Drive: %s", len(o["ideas"]))
+    return marca
+
+
 def main():
     ap = argparse.ArgumentParser(description="Atiende los encargos «Pasar a valoración» de Mi Cartera.")
     ap.add_argument("--una", action="store_true", help="Atiende lo pendiente y termina")
@@ -286,7 +307,7 @@ def main():
         s.bind(("127.0.0.1", CANDADO)); s.listen(1)
     except OSError:
         log.info("Ya hay un vigilante en marcha"); return
-    dr, est, ult, fallos = Drive(), None, 0, 0
+    dr, est, ult, fallos, ideas = Drive(), None, 0, 0, None
     log.info("Vigilando %s", a.carpeta)
     while True:
         try:
@@ -294,6 +315,7 @@ def main():
                 if est is None:
                     est = dr.leer(F_EST) or {}
                     est.setdefault("encargos", {})
+                ideas = subir_ideas(dr, ideas)
                 vuelta(dr, est, a.carpeta)
                 if time.time() - ult > LATIDO:
                     est["latido"] = ahora(); dr.escribir(F_EST, est); ult = time.time()

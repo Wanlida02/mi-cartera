@@ -8,7 +8,7 @@ const srv = http.createServer((q, r) => { const p = path.join(root, q.url.split(
   const t = JSON.parse(fs.readFileSync(path.join(root, 'tests/fixture_TST.json')));
   await pg.evaluate(t => { const d = Store.get(); const f = tk => ({ ticker: tk, nombre: tk + ' Co', divisa: 'USD', anio_base: 2024, anios: t.anios, hist: t.hist, conf: {}, fuentes: [], notas: [], fecha_datos: '2026-01-01' });
     d.fichas.AAA = f('AAA'); d.fichas.BBB = f('BBB'); d.posiciones.push({ id: 'p1', ticker: 'AAA', nombre: 'AAA Co', cantidad: 1, precio_medio: 10, divisa: 'USD' }); }, t);
-  await pg.click('[data-tab=cribado]'); await pg.waitForTimeout(200);
+  await pg.evaluate(() => document.querySelector('[data-tab=cribado]').click()); await pg.waitForTimeout(200);
   let x = await pg.textContent('#vista'); assert(x.includes('Candidatas por cribar (1)') && x.includes('En cartera · ya analizadas'), x.slice(0, 400));
   await pg.click('[data-c=cribartodas]'); await pg.waitForTimeout(300);
   const r = await pg.evaluate(() => Object.keys(Store.get().cribado)); assert.deepEqual(r, ['BBB']);

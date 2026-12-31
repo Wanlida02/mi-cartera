@@ -51,7 +51,7 @@ const espera = async (fn, m) => { for (let i = 0; i < 80; i++) { if (await fn())
     const g = await pg.evaluate(() => Store.get().fichas.TFW); assert.equal(g.conf.ventas, 'E'); assert(g.notas.some(q => /asterisco: Ventas \(2026/.test(q)));
     await espera(() => !JSON.parse(F[ENC]).encargos.find(q => q.tk === 'TFW').falta, 'ya no falta'); }
   // Valoración: las pendientes llevan su botón o su estado
-  await pg.evaluate(() => { UI.cribadoPasa = () => true; }); await pg.click('[data-tab=valoracion]'); await pg.$$eval('details', ds => ds.forEach(x => { x.open = true; })); await pg.waitForTimeout(150); assert(await pg.locator('[data-enc=pedir][data-k=KEYS]').count(), 'botón en pendientes'); 
+  await pg.evaluate(() => { UI.cribadoPasa = () => true; }); await pg.evaluate(() => document.querySelector('[data-tab=valoracion]').click()); await pg.$$eval('details', ds => ds.forEach(x => { x.open = true; })); await pg.waitForTimeout(150); assert(await pg.locator('[data-enc=pedir][data-k=KEYS]').count(), 'botón en pendientes'); 
   if (process.argv[2]) await pg.screenshot({ path: process.argv[2] });
   assert.deepEqual(errs, []); console.log('encargos ok'); await b.close(); srv.close();
 })().catch(e => { console.error('FALLO', e.message); process.exit(1); });

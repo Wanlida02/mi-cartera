@@ -10,18 +10,20 @@ const srv = http.createServer((q, r) => { const p = path.join(root, q.url.split(
   const tk = await pg.evaluate(() => { const d = Store.get(); return d.posiciones.map(p => Logic.tickerDe(d, p)).find(t => t && d.fichas[t] && (d.cribado || {})[t]) || Object.keys(d.fichas)[0]; });
   // Inicio → fila clicable abre Valoración
   await pg.click('[data-tab=inicio]'); const n = await pg.locator('#vista .row.click[data-go=val]').count(); assert(n > 0, 'filas de Inicio clicables');
-  await pg.click('[data-tab=valoracion]'); await pg.click('[data-v=abrir][data-k="' + tk + '"]');
+  await pg.evaluate(() => document.querySelector('[data-tab=valoracion]').click()); await pg.click('[data-v=abrir][data-k="' + tk + '"]');
   assert(await pg.locator('.links .lk[data-go=pos]').count() === 1, 'enlace a Posición en Valoración');
   assert(await pg.locator('.links .lk[data-go=val]').count() === 0, 'no se enlaza a sí misma');
-  // Valoración → Posición (diálogo)
-  await pg.click('.links .lk[data-go=pos]'); await pg.waitForTimeout(150); assert((await pg.textContent('#dlg')).includes('Comprar más'), 'abre la posición');
-  assert(await pg.locator('#dlg .links .lk[data-go=val]').count() === 1, 'desde la posición se vuelve a Valoración');
-  await pg.click('#dlg .links .lk[data-go=val]'); await pg.waitForTimeout(150); assert((await pg.textContent('#vista')).includes('Escenarios'), 'vuelve a la valoración');
+  // Valoración → Resumen de la empresa
+  await pg.click('.links .lk[data-go=pos]'); await pg.waitForTimeout(150); assert((await pg.textContent('#vista')).includes('Comprar más'), 'abre la posición');
+  assert(await pg.locator('#vista .links .lk[data-go=val]').count() === 1, 'desde la posición se vuelve a Valoración');
+  await pg.click('#vista .links .lk[data-go=val]'); await pg.waitForTimeout(150); assert((await pg.textContent('#vista')).includes('Escenarios'), 'vuelve a la valoración');
   // Cribado
   if (await pg.locator('.links .lk[data-go=cri]').count()) { await pg.click('.links .lk[data-go=cri]'); await pg.waitForTimeout(150); assert((await pg.textContent('#vista')).includes('Cribado'), 'abre cribado'); }
   // Informes
-  await pg.click('[data-tab=valoracion]'); const hay = await pg.locator('.links .lk[data-go=inf]').count();
-  if (hay) { await pg.click('.links .lk[data-go=inf]'); await pg.waitForTimeout(150); assert((await pg.textContent('#dlg')).includes('Informes anuales'), 'abre informes'); }
+  const hay = await pg.locator('.links .lk[data-go=inf]').count();
+  if (hay) { await pg.click('.links .lk[data-go=inf]'); await pg.waitForTimeout(150); assert((await pg.textContent('#vista')).includes('Informes anuales'), 'abre informes'); }
+  // Volver a la lista de la que se salió
+  await pg.click('#emp-atras'); await pg.waitForTimeout(150); assert(await pg.isHidden('#emp-atras')); assert(await pg.locator('[data-v=abrir]').count() > 0, 'vuelve a la lista de Valoración');
   assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'sin scroll horizontal');
   assert.deepEqual(errs, []); console.log('enlaces ok'); await b.close(); srv.close();
 })().catch(e => { console.error('FALLO', e.message); process.exit(1); });

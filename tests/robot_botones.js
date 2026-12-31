@@ -28,7 +28,7 @@ function datosDePrueba() {
 }
 process.argv.splice(2, 0, path0.join(__dirname, '..'), datosDePrueba());   // raíz de la app y datos, como espera el robot
 const { chromium, devices } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
-const root = process.argv[2], DATOS = fs.readFileSync(process.argv[3], 'utf8'), TABS = (process.argv[4] || 'inicio,cartera,cribado,valoracion,resultados,informes').split(',');
+const root = process.argv[2], DATOS = fs.readFileSync(process.argv[3], 'utf8'), TABS = (process.argv[4] || 'inicio,cartera,ideas,mas,cribado,valoracion,resultados,informes').split(',');
 const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', png: 'image/png', svg: 'image/svg+xml', webmanifest: 'application/json' };
 const srv = http.createServer((q, r) => { const p = path.join(root, q.url.split('?')[0].replace(/\/$/, '/index.html')); fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'content-type': mime[p.split('.').pop()] || 'text/plain' }); r.end(b); } }); }).listen(0, run);
 const CAND = 'button, [data-a], [data-v], [data-go], [data-pos], [data-inf], [data-rep], [data-evo], [data-undo], .row.click, a.btn, label.btn, a[href], [data-c], [data-k]';
@@ -62,7 +62,7 @@ async function run() {
     .filter((el, k, a) => !a.some(o => o !== el && o.contains(el) && o.matches('[data-pos],[data-inf],.row.click,[data-go]'))); return all[i]; }, [CAND, scope, i]);
   const pulsar = async (h, ruta) => {
     if (await h.evaluate(el => el.disabled === true).catch(() => false)) return { ruta, nombre: await h.evaluate(el => el.textContent.trim()), r: 'ok (desactivado hasta tener datos)' };
-    if (await h.evaluate(el => el.getAttribute('aria-pressed') === 'true').catch(() => false)) return { ruta, nombre: await h.evaluate(el => el.textContent.trim()), r: 'ok (ya seleccionado)' };   // pulsar la opción ya elegida no tiene que hacer nada
+    if (await h.evaluate(el => el.getAttribute('aria-pressed') === 'true' || el.getAttribute('aria-current') === 'page').catch(() => false)) return { ruta, nombre: await h.evaluate(el => el.textContent.trim()), r: 'ok (ya seleccionado)' };   // pulsar la opción ya elegida no tiene que hacer nada
     const nombre = await h.evaluate(el => (el.textContent || el.getAttribute('aria-label') || el.title || '').trim().replace(/\s+/g, ' ').slice(0, 60) || el.outerHTML.slice(0, 60));
     await h.evaluate(el => el.scrollIntoView({ block: 'center' })).catch(() => {}); await pg.waitForTimeout(150);
     const e0 = await estado(), dl0 = dl;   // medido con el botón ya a la vista (como lo pulsaría una persona)

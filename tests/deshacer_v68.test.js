@@ -44,7 +44,7 @@ const srv = http.createServer((q, r) => {
     const fila = await pg.$eval('[data-pos]', el => ({ tab: el.tabIndex, role: el.getAttribute('role') }));
     assert.deepEqual(fila, { tab: 0, role: 'button' });
     await pg.focus('[data-pos]'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(100);
-    assert(await pg.evaluate(() => document.getElementById('dlg').open), 'Intro abre la posición');
+    assert(/Comprar más/.test(await pg.textContent('#vista')) || await pg.evaluate(() => document.getElementById('dlg').open), 'Intro abre la posición');
     await pg.evaluate(() => UI.cerrar()); await pg.click('[data-tab=inicio]');
     assert(await pg.evaluate(() => [...document.querySelectorAll('.row.click')].every(el => el.tabIndex === 0)), 'todas las filas del Inicio');
     assert.deepEqual(errs, []);

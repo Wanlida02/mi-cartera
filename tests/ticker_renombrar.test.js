@@ -17,7 +17,7 @@ const srv = http.createServer((q, r) => { const p = path.join(root, q.url.split(
   await pg.evaluate(() => { const d = Store.get(); d.resultados.push({ id: 'rt1', tk: 'NRO', periodo: 'T4 2026', fecha: '2027-02-01', estado: 'pendiente' }); d.ajustes.alias_informes = Object.assign({}, d.ajustes.alias_informes, { NRO: 'Neurones annual report' }); Store.save(); });
   const antes = await pg.evaluate(() => { const d = Store.get(); return { precio: d.precios.NRO && d.precios.NRO.precio, tieneFicha: !!d.fichas.NRO, crib: !!d.cribado.NRO }; });
   assert(antes.tieneFicha && antes.crib, 'NRO existe antes');
-  await pg.click('[data-tab=cribado]'); await pg.evaluate(() => window.UI.abrirCribado('NRO')); await pg.waitForTimeout(150);
+  await pg.evaluate(() => document.querySelector('[data-tab=cribado]').click()); await pg.evaluate(() => window.UI.abrirCribado('NRO')); await pg.waitForTimeout(150);
   await pg.evaluate(() => window.UI.abrirFicha('NRO')); await pg.waitForTimeout(200);
   await pg.click('[data-v=datos]'); await pg.waitForTimeout(200);
   assert.equal(await pg.inputValue('#v-tk'), 'NRO'); 
@@ -33,7 +33,7 @@ const srv = http.createServer((q, r) => { const p = path.join(root, q.url.split(
   // 3) simbolos.json: clave nueva, la vieja fuera, y se lanzó el workflow de precios
   assert.equal(puts.length, 1, 'una escritura de simbolos.json'); assert(puts[0].simbolos['NRO.PA'] && puts[0].simbolos['NRO.PA'].y.includes('NRO.PA') && !puts[0].simbolos.NRO, JSON.stringify(puts[0].simbolos['NRO.PA'])); assert(disp.some(u => /precios\.yml/.test(u)), 'workflow de precios');
   // 4) todas las pestañas y el detalle del cribado con el ticker nuevo
-  for (const t of ['inicio', 'cartera', 'cribado', 'valoracion', 'resultados', 'informes']) { await pg.click('[data-tab=' + t + ']'); await pg.waitForTimeout(150); const tx = await pg.textContent('#vista'); assert(!/undefined|NaN|Error al mostrar|\[object/.test(tx), t + ': ' + tx.match(/.{0,40}(undefined|NaN|Error al mostrar|\[object).{0,40}/)); }
+  for (const t of ['inicio', 'cartera', 'cribado', 'valoracion', 'resultados', 'informes']) { await pg.evaluate(x => document.querySelector('[data-tab=' + x + ']').click(), t); await pg.waitForTimeout(150); const tx = await pg.textContent('#vista'); assert(!/undefined|NaN|Error al mostrar|\[object/.test(tx), t + ': ' + tx.match(/.{0,40}(undefined|NaN|Error al mostrar|\[object).{0,40}/)); }
   await pg.evaluate(() => window.UI.abrirCribado('NRO.PA')); await pg.waitForTimeout(200); assert(/NRO\.PA|Neurones/i.test(await pg.textContent('#vista')));
   assert.deepEqual(errs, []); console.log('ticker_renombrar ok · token en', kt); await b.close(); srv.close();
 });

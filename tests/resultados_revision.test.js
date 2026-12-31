@@ -7,7 +7,7 @@ const srv = http.createServer((q, r) => { const p = path.join(root, q.url.split(
   pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => m.type() === 'error' && !/404/.test(m.text()) && errs.push(m.text())); pg.on('dialog', d => d.accept());
   await pg.route('https://api.github.com/**', r => r.fulfill({ status: 404, body: '' })); await pg.goto('http://localhost:' + srv.address().port + '/');
   await pg.click('#btn-ajustes'); await pg.setInputFiles('#a-imp', process.argv[2]); await pg.waitForTimeout(600);
-  await pg.click('[data-tab=resultados]'); await pg.waitForTimeout(800);
+  await pg.evaluate(() => document.querySelector('[data-tab=resultados]').click()); await pg.waitForTimeout(800);
   // 1) resumen de todas las pendientes: publicó + veredicto
   const res = await pg.evaluate(() => { const U = window.UI, d = Store.get(); return d.resultados.filter(r => r.estado !== 'revisado').map(r => { const f = d.fichas[r.tk]; let v = null; try { v = U._resultados.revDe(r); } catch (e) { v = { error: e.message }; } return { tk: r.tk, per: r.periodo, pub: U._resultados.publico(r), v: v ? (v.error ? 'ERR ' + v.error : v.veredicto + ' ' + (v.antes * 100).toFixed(1) + '→' + (v.despues * 100).toFixed(1) + ' dEbit ' + (v.desvEbit == null ? '-' : (v.desvEbit * 100).toFixed(0)) + ' dVen ' + (v.desvVentas * 100).toFixed(0)) : null }; }); });
   console.log(res.filter(x => x.pub || x.v).map(x => x.tk + ' ' + x.per + ' pub=' + x.pub + ' ' + x.v).join('\n'));

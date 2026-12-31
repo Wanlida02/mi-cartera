@@ -64,7 +64,7 @@
     const d = D(), ent = SECR && L.claves(d, tk).map(c => SECR[c]).find(Boolean);
     if (ent && !ent.error) {   // en la SEC: el workflow descarga las cifras; se ven al recargar
       const l = await DatosWeb.lanzar(tk);
-      if (l.sinToken) return U.toast('Falta el token de GitHub (Cartera → Actualizar precios). Debe tener permisos Contents y Actions: Read and write.');
+      if (l.sinToken) return U.toast('Falta el token de GitHub (botón ↻ Actualizar precios de la cabecera). Debe tener permisos Contents y Actions: Read and write.');
       return U.toast(l.ok ? 'Pedido a la SEC. En 1–2 minutos aparecen los últimos 12 meses (recarga la pestaña).' : (l.msg || 'No se pudo lanzar la descarga'));
     }
     if (U.cifras12) U.cifras12(tk); else U.toast('No se pudo abrir el diálogo de cifras');   // fuera de la SEC: IA o manual (mismo flujo de Resultados)
@@ -221,6 +221,7 @@
     const m = f ? secManual(tk, f) : null; if (!m) return out;
     return Object.assign(out || {}, { doce: Object.assign({ ebit: null }, m) });
   }
+  U.sel.valoracion = { get: () => (D().fichas[sel] ? sel : null), set: k => { sel = k; } };
   U.abrirFicha = tk => { sel = tk; U.irA('valoracion'); };
   /* Fichas pendientes de crear (v92): en cuanto el repositorio tiene las cuentas de la empresa en datos/ (SEC o ESEF), se crea su ficha sola
      (en la watchlist), con las notas de origen. Si aún no hay datos, se reintenta en el siguiente arranque. */
@@ -279,10 +280,10 @@
       const S = cfg.simbolos; if (S[nuevo]) return;
       const e = S[viejo]; S[nuevo] = e ? Object.assign({}, e, { y: (e.y || []).map(x => { if (x === viejo) return nuevo; const b = x.split('.')[0], suf = x.slice(b.length); return (suf && b === viejo.split('.')[0] && nuevo.indexOf('.') < 0) ? nuevo + suf : x; }) }) : { y: [nuevo] }; if (!(S[nuevo].y || []).length) S[nuevo].y = [nuevo]; delete S[viejo];
       const r = await DatosWeb.escribirArchivo('simbolos.json', JSON.stringify(cfg, null, 2) + '\n', 'Símbolos: ' + viejo + ' → ' + nuevo);
-      if (r.sinToken) return U.toast('Ticker cambiado. Para que lleguen los precios nuevos falta el token de GitHub (Cartera → Actualizar precios) y repetir el cambio en la lista de símbolos.');
+      if (r.sinToken) return U.toast('Ticker cambiado. Para que lleguen los precios nuevos falta el token de GitHub (botón ↻ Actualizar precios de la cabecera) y repetir el cambio en la lista de símbolos.');
       if (!r.ok) return U.toast('Ticker cambiado, pero no pude actualizar la lista de símbolos: ' + r.msg);
       if (U.simbolos && U.simbolos()) { const m = U.simbolos(); m[nuevo] = S[nuevo]; delete m[viejo]; }
-      DatosWeb.lanzarWorkflow('precios.yml', { forzar: 'true' }); U.toast('Ticker cambiado; el precio nuevo llega en 1–2 min (Cartera → Actualizar precios → Traer lo último)');
+      DatosWeb.lanzarWorkflow('precios.yml', { forzar: 'true' }); U.toast('Ticker cambiado; el precio nuevo llega en 1–2 min (botón ↻ Actualizar precios de la cabecera → Traer lo último)');
     } catch (e) { U.toast('Ticker cambiado, pero no pude actualizar la lista de símbolos'); }
   }
 
@@ -438,14 +439,14 @@
     const pend = Object.keys(d.cribado || {}).filter(k => !d.fichas[k] && pasa(k) && (!q || L.norm(k + ' ' + (d.cribado[k].nombre || '')).includes(q))).sort();
     const grupos = [['cartera', 'En cartera', ''], ['pasan', 'Watchlist · pasan el cribado', 'Empresas fuera de tu cartera que pasan el cribado (también las que pasaste tú a mano).'], ['excartera', 'Watchlist · estuvieron en cartera', 'Las vendiste: sigue su valoración por si vuelven a estar baratas.'],
       ['candidata', 'Candidatas', ''], ['otras', 'Otras fichas', 'Fuera de cartera, sin pasar el cribado y sin haber estado en cartera: no salen en la watchlist.']];
-    let h = (U.lineaPrecios ? U.lineaPrecios() : '') + '<div class="tools"><button class="btn" data-v="nueva">+ Nueva ficha</button><button class="btn sec" data-v="releer" title="Vuelve a leer el índice de informes y rehace las fichas borrador">↻ Releer informes</button><input id="v-q" type="search" placeholder="Buscar" value="' + esc(filtro) + '"></div>';
+    let h = (U.avisoPrecios ? U.avisoPrecios() : '') + '<div class="tools"><button class="btn" data-v="nueva">+ Nueva ficha</button><button class="btn sec" data-v="releer" title="Vuelve a leer el índice de informes y rehace las fichas borrador">↻ Releer informes</button><input id="v-q" type="search" placeholder="Buscar" value="' + esc(filtro) + '"></div>';
     const cal = panelCalidad(d) + calidadHtml(d), nc = x => CAL.filter(c => c.nivel === x).length;
     if (cal) h += bloque('calidad', 'Calidad de las fichas', '<span class="small"><span class="pill bad">' + nc('r') + ' poco fiables</span> <span class="pill warn">' + nc('y') + ' a revisar</span></span>', cal);
     const fila = ({ k, v }) => {
       const extra = (grupoDe({ k, est: estadoDe(k) }) === 'pasan' && exC(k) ? ' <span class="pill">estuvo en cartera</span>' : '');
       if (v.noSoportado || v.error) return '<div class="row click" data-v="abrir" data-k="' + esc(k) + '"><div class="main"><div class="name">' + esc(v.nombre) + extra + '</div><div class="meta">' + esc(k) + (v.incompleta ? ' · <span class="pill warn">ficha incompleta</span> faltan ' + esc(v.incompleta.join(', ')) : v.error ? ' · error: ' + esc(v.error) : ' · tipo sin método') + '</div></div></div>';
       return '<div class="row click" data-v="abrir" data-k="' + esc(k) + '"><div class="main"><div class="name">' + esc(v.nombre) + extra + calPill(k) + (v.graves ? ' <span class="pill warn">datos dudosos</span>' : '') + ((secDe(k, d.fichas[k]) || {}).nuevo ? ' <span class="pill">ejercicio ' + secDe(k, d.fichas[k]).nuevo + ' publicado</span>' : '') + '</div>' +
-        '<div class="meta">' + esc(k) + ' · ' + nf(v.precio, 2) + ' ' + esc(v.divisa) + (v.entrada ? ' · entrada ' + nf(v.entrada, 2) : '') + '</div></div>' +
+        '<div class="meta">' + esc(k) + ' · ' + esc(U.money(v.precio, v.divisa)) + (v.entrada ? ' · entrada ' + nf(v.entrada, 2) : '') + '</div></div>' +
         '<div class="num"><span class="pill ' + (v.revisar ? 'warn' : tono(v.ref, a)) + '"' + (v.revisar ? ' title="Revisar: la compra depende de recuperar un múltiplo alto"' : '') + '>' + (v.ref == null ? '—' : pc(v.ref)) + (v.revisar ? ' · revisar' : '') + '</span><div class="meta">anual · 5 años' + (v.refUsuario != null ? '<br>tu PER ' + nf(v.perUsuario, 0) + ': <b>' + pc(v.refUsuario) + '</b>' : '') + '</div></div></div>';
     };
     grupos.forEach(([g, t, ayuda]) => {
@@ -476,7 +477,7 @@
   function vistaDetalle() {
     const d = D(), a = d.ajustes, f0 = d.fichas[sel]; if (!f0) { sel = null; return vistaLista(); }
     const f = fichaCon(sel), fin = V.isFin(f), mo = V.esMO(f), fc = V.esFC(f), o = a.objetivo, m = a.minimo, pAviso = L.precioFicha(d, sel).aviso, pConv = L.precioFicha(d, sel).convertido;
-    let h = '<button class="btn sec sm" data-v="volver">← Valoración</button>';
+    let h = '';
     if (!V.soportado(f)) return h + '<div class="alert warn" style="margin-top:10px">Este tipo de empresa (REIT) no está soportado por el método de valoración.</div>' + acciones(f);
     if (!isN(f.precio)) return h + '<h2 style="margin:12px 0 4px">' + esc(sel) + ' — ' + esc(f.nombre || '') + '</h2><div class="alert warn" style="margin-top:10px">La ficha no tiene precio. Ponlo y revisa los datos para ver la valoración.</div><div class="tools"><button class="btn" data-v="precio">Poner precio</button></div>' + acciones(f);
     const calH = fichaCalidad(sel);
@@ -503,7 +504,7 @@
     if (fi.nivel !== 'profunda') sub += ' Valoración rápida: ' + (fi.nP + fi.nE) + ' de ' + (fi.nA + fi.nP + fi.nE) + ' líneas críticas sin contrastar con el informe anual.';
     if (mo) sub += ' Depende de una hipótesis de margen futuro.';
     const dp = L.diasDesde(f.fecha_precio, hoy());
-    h += '<div class="card" style="margin-top:10px;border-left:6px solid var(--' + { g: 'ok', y: 'warn', r: 'bad' }[t] + ')"><div class="meta">' + esc(sel) + ' — ' + esc(f.nombre || '') + ' · ' + estadoDe(sel) + '</div><h2 style="font-size:21px;margin:4px 0">' + title + '</h2><p style="margin:0 0 8px">' + sub + '</p>' + (U.enlaces ? U.enlaces(sel, 'val') : '') +
+    h += '<div class="card ver" style="--t:var(--' + { g: 'ok', y: 'warn', r: 'bad' }[t] + ')"><div class="meta">' + esc(sel) + ' — ' + esc(f.nombre || '') + ' · ' + estadoDe(sel) + '</div><h2 class="ver-t">' + title + '</h2><p style="margin:0 0 8px">' + sub + '</p>' + (U.enlaces ? U.enlaces(sel, 'val') : '') +
       '<p class="small mut" style="margin:0 0 8px">En el pesimista: ' + pc(R.pesimista.cagr[5].ref) + ' anual · en el optimista: ' + pc(R.optimista.cagr[5].ref) + '</p>' +
       (pAviso ? '<div class="alert warn" style="margin-bottom:8px">' + esc(pAviso) + '</div>' : '') + '<div class="kpis"><div class="kpi"><span>Precio actual</span><b>' + nf(f.precio, 2) + '</b><span>' + esc(f.divisa) + (pConv ? ' · convertido de ' + esc(pConv.split('→')[0]) : '') + (dp != null ? ' · hace ' + dp + ' d' : '') + '</span></div><div class="kpi"><span>Objetivo a 5 años</span><b>' + (cons.po[5].ref > 0 ? nf(cons.po[5].ref, 2) : '—') + '</b></div>' +
       '<div class="kpi"><span>Entrada para ' + nf(o, 0) + ' %</span><b>' + (pe ? nf(pe, 2) : '—') + '</b></div><div class="kpi"><span>Máximo para ' + nf(m, 0) + ' %</span><b>' + (pt ? nf(pt, 2) : '—') + '</b></div>' +
