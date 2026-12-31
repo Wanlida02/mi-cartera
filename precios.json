@@ -1,14 +1,9 @@
 {
- "generado": "2026-12-31T08:07:07.499Z",
+ "generado": "2026-12-31T09:17:10.544Z",
  "estado": {
-  "ok": 71,
+  "ok": 72,
   "total": 72,
-  "fallos": [
-   {
-    "ticker": "DANR",
-    "motivo": "DANR.MI/yahoo: Yahoo limitado (429): se omite | DANR.MI/tencent: Tencent solo bolsas chinas y HK | DANR.MI/cnbc: CNBC sin precio o divisa | DANR.MI/nasdaq: Nasdaq solo EE. UU. | 2.ª pasada: DANR.MI/yahoo: HTTP 429 | DANR.MI/tencent: Tencent solo bolsas chinas y HK | DANR.MI/cnbc: CNBC sin precio o divisa | DANR.MI/nasdaq: Nasdaq solo EE. UU."
-   }
-  ],
+  "fallos": [],
   "divisas_fallidas": []
  },
  "fx": {
@@ -32,7 +27,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "AAPL",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "ACMR": {
    "ticker": "ACMR",
@@ -42,7 +37,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "ACMR",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "ADBE": {
    "ticker": "ADBE",
@@ -52,17 +47,17 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "ADBE",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "AENA": {
    "ticker": "AENA",
-   "precio": 28.1,
+   "precio": 27.82,
    "divisa": "EUR",
-   "fecha_precio": "2026-12-30",
-   "hora": "2026-12-30T00:00:00.000Z",
+   "fecha_precio": "2026-12-31",
+   "hora": "2026-12-31T09:00:42.000Z",
    "simbolo": "AENA.MC",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "AER": {
    "ticker": "AER",
@@ -72,17 +67,17 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "AER",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "AIR": {
    "ticker": "AIR",
-   "precio": 209.55,
+   "precio": 208.45,
    "divisa": "EUR",
-   "fecha_precio": "2026-12-30",
-   "hora": "2026-12-30T00:00:00.000Z",
+   "fecha_precio": "2026-12-31",
+   "hora": "2026-12-31T09:02:13.000Z",
    "simbolo": "AIR.PA",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "AMZN": {
    "ticker": "AMZN",
@@ -92,7 +87,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "AMZN",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "ASX": {
    "ticker": "ASX",
@@ -102,7 +97,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "ASX",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "ASX@ficha": {
    "ticker": "ASX",
@@ -112,17 +107,17 @@
    "hora": "2026-12-31T06:30:00.000Z",
    "simbolo": "3711.TW",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "ATYM": {
    "ticker": "ATYM",
-   "precio": 8.02,
+   "precio": 7.995,
    "divisa": "GBP",
    "fecha_precio": "2026-12-31",
-   "hora": "2026-12-31T08:06:41.000Z",
+   "hora": "2026-12-31T09:16:55.000Z",
    "simbolo": "ATYM",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "AVAV": {
    "ticker": "AVAV",
@@ -132,7 +127,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "AVAV",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "AXIL": {
    "ticker": "AXIL",
@@ -142,7 +137,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "AXIL",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "AZO": {
    "ticker": "AZO",
@@ -152,7 +147,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "AZO",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "BA": {
    "ticker": "BA",
@@ -162,7 +157,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "BA",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "BELFA": {
    "ticker": "BELFA",
@@ -172,7 +167,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "BELFA",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "BIT:SOL": {
    "ticker": "BIT:SOL",
@@ -182,7 +177,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "SOL.MI",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "BZU": {
    "ticker": "BZU",
@@ -192,7 +187,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "BZU",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "CAT": {
    "ticker": "CAT",
@@ -202,7 +197,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "CAT",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "CATL": {
    "ticker": "CATL",
@@ -212,7 +207,7 @@
    "hora": null,
    "simbolo": "3750.HK",
    "fuente": "tencent",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "CATL@ficha": {
    "ticker": "CATL",
@@ -222,7 +217,7 @@
    "hora": null,
    "simbolo": "300750.SZ",
    "fuente": "tencent",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "CBNA": {
    "ticker": "CBNA",
@@ -232,7 +227,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "CBNA",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "CHE": {
    "ticker": "CHE",
@@ -242,7 +237,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "CHE",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "COLL": {
    "ticker": "COLL",
@@ -252,7 +247,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "COLL",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "CRWD": {
    "ticker": "CRWD",
@@ -262,7 +257,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "CRWD",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "CSU": {
    "ticker": "CSU",
@@ -272,7 +267,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "CSU",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "CTRE": {
    "ticker": "CTRE",
@@ -282,7 +277,17 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "CTRE",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
+  },
+  "DANR": {
+   "ticker": "DANR",
+   "precio": 42.36,
+   "divisa": "EUR",
+   "fecha_precio": "2026-12-30",
+   "hora": "2026-12-30T16:35:15.000Z",
+   "simbolo": "DANR.MI",
+   "fuente": "stockanalysis",
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "DEZ": {
    "ticker": "DEZ",
@@ -302,7 +307,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "ESEA",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "FDX": {
    "ticker": "FDX",
@@ -312,7 +317,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "FDX",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "FNX.L": {
    "ticker": "FNX.L",
@@ -322,7 +327,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "FNX.L",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "FSLR": {
    "ticker": "FSLR",
@@ -332,7 +337,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "FSLR",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "FTDR": {
    "ticker": "FTDR",
@@ -342,7 +347,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "FTDR",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "GCT": {
    "ticker": "GCT",
@@ -352,7 +357,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "GCT",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "GOOGL": {
    "ticker": "GOOGL",
@@ -362,7 +367,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "GOOGL",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "GS": {
    "ticker": "GS",
@@ -372,7 +377,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "GS",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "HALO": {
    "ticker": "HALO",
@@ -382,7 +387,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "HALO",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "HCI": {
    "ticker": "HCI",
@@ -392,17 +397,17 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "HCI",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "IDR": {
    "ticker": "IDR",
-   "precio": 72.62,
+   "precio": 72.24,
    "divisa": "EUR",
-   "fecha_precio": "2026-12-30",
-   "hora": "2026-12-30T00:00:00.000Z",
+   "fecha_precio": "2026-12-31",
+   "hora": "2026-12-31T09:00:03.000Z",
    "simbolo": "IDR.MC",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "KINS": {
    "ticker": "KINS",
@@ -412,17 +417,17 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "KINS",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "KRI": {
    "ticker": "KRI",
-   "precio": 40.2,
+   "precio": 40,
    "divisa": "EUR",
-   "fecha_precio": "2026-12-30",
-   "hora": "2026-12-30T00:00:00.000Z",
+   "fecha_precio": "2026-12-31",
+   "hora": "2026-12-31T08:47:51.864Z",
    "simbolo": "KRI.AT",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "LAUR": {
    "ticker": "LAUR",
@@ -432,7 +437,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "LAUR",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "LIN": {
    "ticker": "LIN",
@@ -442,7 +447,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "LIN",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "MCD": {
    "ticker": "MCD",
@@ -452,7 +457,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "MCD",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "MCO": {
    "ticker": "MCO",
@@ -462,7 +467,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "MCO",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "META": {
    "ticker": "META",
@@ -472,7 +477,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "META",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "MIPS": {
    "ticker": "MIPS",
@@ -482,7 +487,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "MIPS.ST",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "MSFT": {
    "ticker": "MSFT",
@@ -492,7 +497,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "MSFT",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "MU": {
    "ticker": "MU",
@@ -502,7 +507,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "MU",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "NET": {
    "ticker": "NET",
@@ -512,27 +517,27 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "NET",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "NEURONES": {
    "ticker": "NEURONES",
-   "precio": 45.15,
+   "precio": 45.65,
    "divisa": "EUR",
-   "fecha_precio": "2026-12-30",
-   "hora": "2026-12-30T00:00:00.000Z",
+   "fecha_precio": "2026-12-31",
+   "hora": "2026-12-31T09:00:00.000Z",
    "simbolo": "NRO.PA",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "NRO": {
    "ticker": "NRO",
-   "precio": 45.15,
+   "precio": 45.65,
    "divisa": "EUR",
-   "fecha_precio": "2026-12-30",
-   "hora": "2026-12-30T00:00:00.000Z",
+   "fecha_precio": "2026-12-31",
+   "hora": "2026-12-31T09:00:00.000Z",
    "simbolo": "NRO.PA",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "NVDA": {
    "ticker": "NVDA",
@@ -542,7 +547,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "NVDA",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "OGI": {
    "ticker": "OGI",
@@ -552,7 +557,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "OGI",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "OSCR": {
    "ticker": "OSCR",
@@ -562,7 +567,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "OSCR",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "PRDO": {
    "ticker": "PRDO",
@@ -572,7 +577,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "PRDO",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "REPX": {
    "ticker": "REPX",
@@ -582,7 +587,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "REPX",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "RGLD": {
    "ticker": "RGLD",
@@ -592,7 +597,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "RGLD",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "RTX": {
    "ticker": "RTX",
@@ -602,17 +607,17 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "RTX",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "SAF": {
    "ticker": "SAF",
-   "precio": 330.7,
+   "precio": 327.5,
    "divisa": "EUR",
-   "fecha_precio": "2026-12-30",
-   "hora": "2026-12-30T00:00:00.000Z",
+   "fecha_precio": "2026-12-31",
+   "hora": "2026-12-31T09:02:13.000Z",
    "simbolo": "SAF.PA",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "SI": {
    "ticker": "SI",
@@ -622,7 +627,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "SI",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "SMWB": {
    "ticker": "SMWB",
@@ -632,7 +637,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "SMWB",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "SNDK": {
    "ticker": "SNDK",
@@ -642,7 +647,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "SNDK",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "SOL SPA": {
    "ticker": "SOL SPA",
@@ -652,7 +657,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "SOL.MI",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "STRL": {
    "ticker": "STRL",
@@ -662,7 +667,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "STRL",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "TBBK": {
    "ticker": "TBBK",
@@ -672,7 +677,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "TBBK",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "TSM": {
    "ticker": "TSM",
@@ -682,7 +687,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "TSM",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "TSM@ficha": {
    "ticker": "TSM",
@@ -692,7 +697,7 @@
    "hora": "2026-12-31T06:30:00.000Z",
    "simbolo": "2330.TW",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "UBER": {
    "ticker": "UBER",
@@ -702,7 +707,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "UBER",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "V": {
    "ticker": "V",
@@ -712,7 +717,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "V",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "VICI": {
    "ticker": "VICI",
@@ -722,17 +727,17 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "VICI",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "VID": {
    "ticker": "VID",
-   "precio": 95.5,
+   "precio": 94.7,
    "divisa": "EUR",
-   "fecha_precio": "2026-12-30",
-   "hora": "2026-12-30T00:00:00.000Z",
+   "fecha_precio": "2026-12-31",
+   "hora": "2026-12-31T08:56:28.000Z",
    "simbolo": "VID.MC",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   },
   "VITL": {
    "ticker": "VITL",
@@ -742,7 +747,7 @@
    "hora": "2026-12-30T00:00:00.000Z",
    "simbolo": "VITL",
    "fuente": "cnbc",
-   "actualizado": "2026-12-31T08:07:07.499Z"
+   "actualizado": "2026-12-31T09:17:10.544Z"
   }
  },
  "splits": {
